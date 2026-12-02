@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11151a">
-<meta name="description" content="Erjon Picari Longevity Coach V16 — allenamento adattivo, libreria esercizi, timer vocale e monitoraggio longevity offline.">
-<title>Erjon Picari Longevity Coach — V16 MASTER • Longevity & Hybrid Engine</title>
+<meta name="description" content="Erjon Picari Longevity Coach V17 — allenamento adattivo, libreria esercizi, timer vocale e monitoraggio longevity offline.">
+<title>Erjon Picari Longevity Coach — V17 iPhone Edition • Longevity & Hybrid Engine</title>
 <style>
 :root{--bg:#101419;--panel:#191f26;--panel2:#202832;--line:#303a45;--text:#f4f6f8;--muted:#aab4bf;--accent:#f07835;--accent2:#ff9a57;--good:#58c58a;--warn:#f2c15c;--bad:#ed7777;--r:18px}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#29313a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -29,14 +29,48 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 .longevity-stat{padding:10px;border:1px solid var(--line);border-radius:12px;background:#111820}.longevity-stat b{font-size:20px;color:var(--accent)}#voiceCommandStatus{display:block;margin-top:6px}@media(max-width:520px){#longevity .span6{grid-column:span 12}}
 
 .exercise-animation{background:#101820;border:1px solid #293541;border-radius:14px;padding:10px;margin:12px 0;overflow:hidden}.exercise-animation svg{display:block;width:100%;max-height:230px}.animation-top{display:flex;justify-content:space-between;color:#f28a32;font-size:10px;font-weight:900;letter-spacing:.12em;padding:3px 4px 8px}.animation-caption{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 4px 2px}.animation-caption small{color:#9ba8b5;font-size:10px;text-align:right}.animate-motion{transform-origin:150px 105px;animation:motionCycle 2.4s ease-in-out infinite alternate}.animate-fly{transform-origin:150px 105px;animation:flyCycle 2.4s ease-in-out infinite alternate}.animate-cardio{transform-origin:150px 105px;animation:cardioCycle .8s ease-in-out infinite alternate}@keyframes motionCycle{from{transform:translateY(0)}to{transform:translateY(9px) scale(.98)}}@keyframes flyCycle{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}@keyframes cardioCycle{from{transform:translate(-5px,4px)}to{transform:translate(5px,-4px)}}@media(prefers-reduced-motion:reduce){.exercise-animation *{animation:none!important}}
+
+/* V17 mobile-first interaction pass */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-width:320px;overscroll-behavior-y:contain}
+button,a,.check{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{min-height:44px}
+input,select{font-size:16px!important;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+#nav button{min-height:44px}
+.modal{padding: max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.modalinner{max-height:min(88dvh,900px);overscroll-behavior:contain}
+.toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(max-width:720px){
+ header{padding:9px 12px max(8px,env(safe-area-inset-top))}
+ .top{gap:7px}.brand{min-width:0}.brand b{font-size:11px;letter-spacing:.015em}.brand small{display:block;font-size:9px}
+ .top .actions{gap:5px}.top .actions button{min-height:40px;padding:8px 10px;font-size:12px}
+ #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:7px 8px max(7px,env(safe-area-inset-bottom));background:#101419f5;border-top:1px solid var(--line);backdrop-filter:blur(18px);max-width:none;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #nav::-webkit-scrollbar{display:none}
+ #nav button{flex:0 0 auto;min-width:76px;padding:8px 10px;font-size:11px;border-radius:12px;white-space:nowrap}
+ main{padding:14px 12px calc(92px + env(safe-area-inset-bottom));}
+ .card{border-radius:16px;padding:14px}
+ .grid{gap:10px}
+ .actions button{flex:1 1 auto}
+ .timerbox{padding:14px 10px}.timer{font-size:clamp(48px,15vw,68px)}
+ .timer-controls button{min-width:76px;min-height:48px}
+ .setrow{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 42px;gap:6px}
+ .setrow input{font-size:16px!important;min-height:44px;padding:8px 5px}
+ .exercise-sub button{min-height:44px}
+ .library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){.brand b{font-size:10px}.top .actions button{padding:7px 8px}.library-grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}}
+@media(orientation:landscape) and (max-height:520px){header{position:relative}#nav{position:sticky;top:0;bottom:auto}main{padding-bottom:24px}.modalinner{max-height:78dvh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
 <header><div class="top">
- <div class="brand"><div class="mark">EP</div><div><b>ERJON PICARI LONGEVITY COACH</b><small>V16 MASTER • ADAPTIVE LONGEVITY SYSTEM • OFFLINE FIRST</small></div></div>
- <div class="actions"><button class="ghost" id="installHelp">?</button><button class="secondary" id="backupBtn">Backup</button></div>
+ <div class="brand"><div class="mark">EP</div><div><b>ERJON PICARI LONGEVITY COACH</b><small>V17 iPHONE EDITION • ADAPTIVE LONGEVITY SYSTEM • OFFLINE FIRST</small></div></div>
+ <div class="actions"><button class="ghost" id="installHelp">?</button><button class="ghost" id="saveSoundBtn" type="button" aria-pressed="true">Audio ✓</button><button class="secondary" id="backupBtn">Backup</button></div>
 </div>
-<nav id="nav">
+<nav id="nav" aria-label="Navigazione principale">
  <button class="active" data-view="home">Panoramica</button><button data-view="longevity">Longevity</button><button data-view="library">Libreria esercizi</button><button data-view="workout">Allenamento</button><button data-view="plan">Programma</button><button data-view="history">Storico</button><button data-view="coach">Coach AI</button><button data-view="progress">Progressi</button><button data-view="equipment">Attrezzi</button><button data-view="settings">Impostazioni</button>
 </nav></header>
 <main>
@@ -60,7 +94,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
   <div class="card span6"><h2>Linee guida</h2><div class="step"><span class="num">1</span><div><b>Forza prima di tutto</b><div class="muted">Mantieni carichi e tecnica; lascia 1–3 ripetizioni in riserva.</div></div></div><div class="step"><span class="num">2</span><div><b>Dimagrimento graduale</b><div class="muted">Indicativamente 0,25–0,5 kg a settimana.</div></div></div><div class="step"><span class="num">3</span><div><b>Recupero intelligente</b><div class="muted">Se sei scarico, riduci gli accessori o fai riposo.</div></div></div></div>
  </div>
  <div class="card span12" id="recompCoachCard" style="margin-top:14px"><div class="eyebrow">V12 • RECOMP INTELLIGENCE</div><div class="row between wrap"><h2>La regia del Coach</h2><span class="pill orange">Obiettivo 72 kg</span></div><p class="muted">Il Coach mette insieme andamento del peso, allenamenti e check-in. Le proposte sono spiegate e non cambiano la scheda o i carichi senza il tuo consenso.</p><div id="recompCoachReport">Raccolta dati in corso…</div><div class="actions"><button class="secondary" id="recalcRecomp">Aggiorna analisi</button><button id="openPlanFromCoach">Vedi programmazione</button></div></div>
- <div class="card span12" id="learningPanel" style="margin-top:14px"><div class="eyebrow">V16 • LEARNING LOOP</div><h2>Progressi che insegnano al Coach</h2><p class="muted">Il Coach confronta le ultime prestazioni per esercizio, il trend del peso e la circonferenza vita. Le decisioni vengono registrate e restano modificabili: nessun aumento automatico dei carichi.</p><div id="learningReport"></div><button class="secondary" id="runLearningReview">Analizza e registra revisione</button></div>
+ <div class="card span12" id="learningPanel" style="margin-top:14px"><div class="eyebrow">V17 • LEARNING LOOP</div><h2>Progressi che insegnano al Coach</h2><p class="muted">Il Coach confronta le ultime prestazioni per esercizio, il trend del peso e la circonferenza vita. Le decisioni vengono registrate e restano modificabili: nessun aumento automatico dei carichi.</p><div id="learningReport"></div><button class="secondary" id="runLearningReview">Analizza e registra revisione</button></div>
 </section>
 <section class="view" id="workout">
  <div class="row between wrap"><div><div class="eyebrow">SESSIONE GUIDATA</div><h1 id="workoutHeading">Allenamento</h1></div><button class="ghost" id="exitWorkout">Esci</button></div>
@@ -179,7 +213,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
  <p class="bottomnote">V11 MASTER • Adaptive Engine • App web locale • Non sostituisce la valutazione di un professionista. Interrompi gli esercizi che provocano dolore.</p>
 </section>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="modal"><div class="modalinner"><div class="row between"><h2 id="modalTitle">Dettaglio</h2><button class="ghost" id="closeModal">Chiudi</button></div><div id="modalBody"></div></div></div>
 <script>
 window.GT_PHOTOS=[];
@@ -234,7 +268,13 @@ function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB_
 function dbGet(){return new Promise((resolve,reject)=>{let t=db.transaction("app","readonly").objectStore("app").get("state");t.onsuccess=()=>resolve(t.result);t.onerror=()=>reject(t.error);});}
 function dbPut(){return new Promise((resolve,reject)=>{let t=db.transaction("app","readwrite");t.objectStore("app").put(state,"state");t.oncomplete=resolve;t.onerror=()=>reject(t.error);});}
 let _saveCount=0;
-async function save(){const payload=JSON.stringify(state);try{await dbPut();try{localStorage.setItem("gtcoach_backup",payload)}catch(_){} _saveCount++;if(_saveCount%10===0&&db){await new Promise((resolve,reject)=>{const tx=db.transaction("snapshots","readwrite");tx.objectStore("snapshots").add({createdAt:new Date().toISOString(),state:JSON.parse(payload)});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});await pruneSnapshots();}}catch(e){try{localStorage.setItem("gtcoach_backup",payload);toast("IndexedDB non disponibile: aggiornata copia di emergenza")}catch(_){toast("ERRORE SALVATAGGIO: esporta subito un backup")}}}
+let saveAudioEnabled=localStorage.getItem('ep_save_audio')!=='0';
+let saveAudioContext=null;
+function updateSaveAudioButton(){const b=$('saveSoundBtn');if(b){b.textContent=saveAudioEnabled?'Audio ✓':'Audio OFF';b.setAttribute('aria-pressed',String(saveAudioEnabled));b.classList.toggle('secondary',!saveAudioEnabled);}}
+function playSaveConfirmation(){if(!saveAudioEnabled)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;saveAudioContext=saveAudioContext||new AC();if(saveAudioContext.state==='suspended')saveAudioContext.resume();const o=saveAudioContext.createOscillator(),g=saveAudioContext.createGain();o.type='sine';o.frequency.setValueAtTime(740,saveAudioContext.currentTime);o.frequency.exponentialRampToValueAtTime(990,saveAudioContext.currentTime+.09);g.gain.setValueAtTime(.0001,saveAudioContext.currentTime);g.gain.exponentialRampToValueAtTime(.055,saveAudioContext.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,saveAudioContext.currentTime+.16);o.connect(g);g.connect(saveAudioContext.destination);o.start();o.stop(saveAudioContext.currentTime+.17);}catch(_){}}
+$('saveSoundBtn')?.addEventListener('click',()=>{saveAudioEnabled=!saveAudioEnabled;localStorage.setItem('ep_save_audio',saveAudioEnabled?'1':'0');updateSaveAudioButton();if(saveAudioEnabled)playSaveConfirmation();toast(saveAudioEnabled?'Conferma audio attivata':'Conferma audio disattivata');});
+updateSaveAudioButton();
+async function save(){const payload=JSON.stringify(state);try{await dbPut();playSaveConfirmation();try{localStorage.setItem("gtcoach_backup",payload)}catch(_){} _saveCount++;if(_saveCount%10===0&&db){await new Promise((resolve,reject)=>{const tx=db.transaction("snapshots","readwrite");tx.objectStore("snapshots").add({createdAt:new Date().toISOString(),state:JSON.parse(payload)});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});await pruneSnapshots();}}catch(e){try{localStorage.setItem("gtcoach_backup",payload);toast("IndexedDB non disponibile: aggiornata copia di emergenza")}catch(_){toast("ERRORE SALVATAGGIO: esporta subito un backup")}}}
 function pruneSnapshots(){return new Promise((resolve,reject)=>{const tx=db.transaction("snapshots","readwrite"),st=tx.objectStore("snapshots"),r=st.getAll();r.onsuccess=()=>r.result.sort((a,b)=>a.id-b.id).slice(0,-20).forEach(x=>st.delete(x.id));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 function listSnapshots(){return new Promise((resolve,reject)=>{const tx=db.transaction("snapshots","readonly"),r=tx.objectStore("snapshots").getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.id-a.id));r.onerror=()=>reject(r.error)})}
 async function restoreLastSnapshot(){const rows=await listSnapshots();if(!rows.length){toast("Nessuno snapshot automatico disponibile");return}if(confirm("Ripristinare lo snapshot del "+new Date(rows[0].createdAt).toLocaleString("it-IT")+"?")){state=rows[0].state;await save();location.reload()}}
