@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11151a">
-<meta name="description" content="Erjon Picari Longevity Coach V7 — allenamento adattivo, libreria esercizi, timer vocale e monitoraggio longevity offline.">
-<title>Erjon Picari Longevity Coach — V11 MASTER Longevity Engine</title>
+<meta name="description" content="Erjon Picari Longevity Coach V16 — allenamento adattivo, libreria esercizi, timer vocale e monitoraggio longevity offline.">
+<title>Erjon Picari Longevity Coach — V16 MASTER • Longevity & Hybrid Engine</title>
 <style>
 :root{--bg:#101419;--panel:#191f26;--panel2:#202832;--line:#303a45;--text:#f4f6f8;--muted:#aab4bf;--accent:#f07835;--accent2:#ff9a57;--good:#58c58a;--warn:#f2c15c;--bad:#ed7777;--r:18px}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#29313a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </head>
 <body>
 <header><div class="top">
- <div class="brand"><div class="mark">EP</div><div><b>ERJON PICARI LONGEVITY COACH</b><small>MASTER V8 • GOAL-BASED LONGEVITY SYSTEM • OFFLINE FIRST</small></div></div>
+ <div class="brand"><div class="mark">EP</div><div><b>ERJON PICARI LONGEVITY COACH</b><small>V16 MASTER • ADAPTIVE LONGEVITY SYSTEM • OFFLINE FIRST</small></div></div>
  <div class="actions"><button class="ghost" id="installHelp">?</button><button class="secondary" id="backupBtn">Backup</button></div>
 </div>
 <nav id="nav">
@@ -56,10 +56,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
    <div class="actions"><button id="startNext">Inizia allenamento</button><button class="secondary" id="markRest">Segna riposo</button></div>
   </div>
   <div class="card span4"><div class="eyebrow">REGOLA D'ORO</div><h2>Niente recuperi doppi.</h2><p class="muted">Se salti un giorno, segna riposo e riprendi dalla prossima seduta in ordine. Non comprimere due allenamenti nello stesso giorno.</p></div>
-  <div class="card span6"><h2>Check-in rapido</h2><div class="field"><label>PESO DI OGGI (KG)</label><input id="weightInput" type="number" step=".1" placeholder="es. 77.6"></div><div class="field" style="margin-top:9px"><label>ENERGIA OGGI</label><select id="energyInput"><option value="5">5 • Ottima</option><option value="4" selected>4 • Buona</option><option value="3">3 • Normale</option><option value="2">2 • Bassa</option><option value="1">1 • Molto bassa</option></select></div><button style="margin-top:10px" id="saveCheckin">Salva check-in</button></div>
+  <div class="card span6"><h2>Check-in rapido</h2><div class="field"><label>PESO DI OGGI (KG)</label><input id="weightInput" type="number" step=".1" placeholder="es. 77.6"></div><div class="field" style="margin-top:9px"><label>ENERGIA OGGI</label><select id="energyInput"><option value="5">5 • Ottima</option><option value="4" selected>4 • Buona</option><option value="3">3 • Normale</option><option value="2">2 • Bassa</option><option value="1">1 • Molto bassa</option></select></div><div class="field" style="margin-top:9px"><label>CIRCONFERENZA VITA (CM) • FACOLTATIVA</label><input id="waistInput" type="number" step=".1" min="40" max="200" placeholder="es. 88.5"></div><button style="margin-top:10px" id="saveCheckin">Salva check-in</button></div>
   <div class="card span6"><h2>Linee guida</h2><div class="step"><span class="num">1</span><div><b>Forza prima di tutto</b><div class="muted">Mantieni carichi e tecnica; lascia 1–3 ripetizioni in riserva.</div></div></div><div class="step"><span class="num">2</span><div><b>Dimagrimento graduale</b><div class="muted">Indicativamente 0,25–0,5 kg a settimana.</div></div></div><div class="step"><span class="num">3</span><div><b>Recupero intelligente</b><div class="muted">Se sei scarico, riduci gli accessori o fai riposo.</div></div></div></div>
  </div>
  <div class="card span12" id="recompCoachCard" style="margin-top:14px"><div class="eyebrow">V12 • RECOMP INTELLIGENCE</div><div class="row between wrap"><h2>La regia del Coach</h2><span class="pill orange">Obiettivo 72 kg</span></div><p class="muted">Il Coach mette insieme andamento del peso, allenamenti e check-in. Le proposte sono spiegate e non cambiano la scheda o i carichi senza il tuo consenso.</p><div id="recompCoachReport">Raccolta dati in corso…</div><div class="actions"><button class="secondary" id="recalcRecomp">Aggiorna analisi</button><button id="openPlanFromCoach">Vedi programmazione</button></div></div>
+ <div class="card span12" id="learningPanel" style="margin-top:14px"><div class="eyebrow">V16 • LEARNING LOOP</div><h2>Progressi che insegnano al Coach</h2><p class="muted">Il Coach confronta le ultime prestazioni per esercizio, il trend del peso e la circonferenza vita. Le decisioni vengono registrate e restano modificabili: nessun aumento automatico dei carichi.</p><div id="learningReport"></div><button class="secondary" id="runLearningReview">Analizza e registra revisione</button></div>
 </section>
 <section class="view" id="workout">
  <div class="row between wrap"><div><div class="eyebrow">SESSIONE GUIDATA</div><h1 id="workoutHeading">Allenamento</h1></div><button class="ghost" id="exitWorkout">Esci</button></div>
@@ -239,7 +240,7 @@ function listSnapshots(){return new Promise((resolve,reject)=>{const tx=db.trans
 async function restoreLastSnapshot(){const rows=await listSnapshots();if(!rows.length){toast("Nessuno snapshot automatico disponibile");return}if(confirm("Ripristinare lo snapshot del "+new Date(rows[0].createdAt).toLocaleString("it-IT")+"?")){state=rows[0].state;await save();location.reload()}}
 
 async function load(){db=await openDB();let s=await dbGet();if(s)state=s;else{let b=localStorage.getItem("gtcoach_backup");if(b){try{state=JSON.parse(b)}catch(e){}}await save();}
- state.checkins=state.checkins||[];state.performanceLog=state.performanceLog||[];state.coachProfile=state.coachProfile||{primaryGoal:"recomposition",targetWeight:72,focus:"preserve-muscle"};if(!state.coachProfile.targetMigrated){state.settings.target=72;state.coachProfile.targetWeight=72;state.coachProfile.targetMigrated=true;}state.dailyCheckins=state.dailyCheckins||{};state.longevity=state.longevity||{checkins:[],activities:[]};state.longevity.checkins=state.longevity.checkins||[];state.longevity.activities=state.longevity.activities||[];state.equipment=state.equipment||{};state.activeWorkoutDraft=state.activeWorkoutDraft||null;state.sessions=state.sessions||[];state.weights=state.weights||[];state.performanceLog=state.performanceLog||[];state.coachLoadTargets=state.coachLoadTargets||{};state.rests=state.rests||[];state.settings=Object.assign({weight:78,target:72.5,height:170,rest:90,mode:"four"},state.settings||{});const dc=state.dailyCheckins?.[new Date().toISOString().slice(0,10)];if(dc){if(dc.weight!=null&&$('weightInput'))$('weightInput').value=dc.weight;if(dc.energy!=null){if($('energyInput'))$('energyInput').value=dc.energy;if($('lonEnergy'))$('lonEnergy').value=dc.energy;}if(dc.sleep!=null&&$('lonSleep'))$('lonSleep').value=dc.sleep;if(dc.soreness!=null&&$('lonSoreness'))$('lonSoreness').value=dc.soreness;if(dc.stress!=null&&$('lonStress'))$('lonStress').value=dc.stress;}if(!["four","three"].includes(state.settings.mode))state.settings.mode="four";}
+ state.checkins=state.checkins||[];state.performanceLog=state.performanceLog||[];state.waistMeasurements=state.waistMeasurements||[];state.coachReviewHistory=state.coachReviewHistory||[];state.coachProfile=state.coachProfile||{primaryGoal:"recomposition",targetWeight:72,focus:"preserve-muscle"};if(!state.coachProfile.targetMigrated){state.settings.target=72;state.coachProfile.targetWeight=72;state.coachProfile.targetMigrated=true;}state.dailyCheckins=state.dailyCheckins||{};state.longevity=state.longevity||{checkins:[],activities:[]};state.longevity.checkins=state.longevity.checkins||[];state.longevity.activities=state.longevity.activities||[];state.equipment=state.equipment||{};state.activeWorkoutDraft=state.activeWorkoutDraft||null;state.sessions=state.sessions||[];state.weights=state.weights||[];state.performanceLog=state.performanceLog||[];state.coachLoadTargets=state.coachLoadTargets||{};state.rests=state.rests||[];state.settings=Object.assign({weight:78,target:72.5,height:170,rest:90,mode:"four"},state.settings||{});const dc=state.dailyCheckins?.[new Date().toISOString().slice(0,10)];if(dc){if(dc.weight!=null&&$('weightInput'))$('weightInput').value=dc.weight;if(dc.energy!=null){if($('energyInput'))$('energyInput').value=dc.energy;if($('lonEnergy'))$('lonEnergy').value=dc.energy;}if(dc.sleep!=null&&$('lonSleep'))$('lonSleep').value=dc.sleep;if(dc.soreness!=null&&$('lonSoreness'))$('lonSoreness').value=dc.soreness;if(dc.stress!=null&&$('lonStress'))$('lonStress').value=dc.stress;}if(!["four","three"].includes(state.settings.mode))state.settings.mode="four";}
 function toast(s){let t=$("toast");t.textContent=s;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2200)}
 function today(){return new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});}
 function fmt(sec){sec=Math.max(0,sec|0);return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
@@ -276,6 +277,28 @@ function renderRecompCoach(){
  const weightLine=latest===null?"Peso non ancora registrato":`Ultimo peso: ${Number(latest).toFixed(1)} kg • obiettivo: ${target.toFixed(1)} kg${diff!==null?` • distanza: ${Math.max(0,diff).toFixed(1)} kg`:""}`;
  const el=$("recompCoachReport");if(!el)return;
  el.innerHTML=`<div class="grid"><div class="field"><b>${latest===null?"—":Number(latest).toFixed(1)+" kg"}</b><small>ultimo peso</small></div><div class="field"><b>${avg7===null?"—":avg7.toFixed(1)+" kg"}</b><small>media ultimi 7 giorni</small></div><div class="field"><b>${sessions.length}</b><small>sedute / 7 giorni</small></div><div class="field"><b>${energyAvg===null?"—":energyAvg.toFixed(1)+"/5"}</b><small>energia media registrata</small></div></div><p><b>Andamento corporeo.</b> ${weightText}</p><p class="muted">${weightLine}${weeklyChange===null?"":` • variazione media settimanale ${weeklyChange>0?"+":""}${weeklyChange.toFixed(2)} kg`}</p><p><b>Decisione allenamento.</b> ${trainingAdvice}</p><p><b>Cardio post-pesi.</b> ${cardioAdvice}</p><p class="muted">Analisi descrittiva, non diagnosi né prescrizione nutrizionale. Il peso va interpretato insieme a prestazioni, misure e recupero; nessun dato isolato determina un cambio di programma.</p>`;
+}
+function renderLearningLoop(){
+ const now=Date.now(),since=now-28*86400000;
+ const w=(state.weights||[]).filter(x=>new Date(x.date).getTime()>=since).sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const waist=(state.waistMeasurements||[]).filter(x=>new Date(x.date).getTime()>=since).sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const lastW=w.at(-1),firstW=w[0],lastWaist=waist.at(-1),firstWaist=waist[0];
+ const signals=coachExerciseSignals();
+ const improve=signals.filter(x=>x.action==="incremento prudente").length,check=signals.filter(x=>x.action==="riduci o verifica").length;
+ const sessions=(state.sessions||[]).filter(x=>new Date(x.date).getTime()>=since).length;
+ const trendW=firstW&&lastW?lastW.weight-firstW.weight:null,trendWaist=firstWaist&&lastWaist?lastWaist.cm-firstWaist.cm:null;
+ const lastReview=(state.coachReviewHistory||[]).at(-1);
+ const el=$("learningReport");if(!el)return;
+ const rows=signals.slice(0,5).map(x=>`<div class="row between"><span>${x.name}</span><b>${x.action}</b></div>`).join("");
+ el.innerHTML=`<div class="grid"><div class="field"><b>${sessions}</b><small>sedute / 28 giorni</small></div><div class="field"><b>${improve}</b><small>possibili progressioni</small></div><div class="field"><b>${check}</b><small>da verificare</small></div><div class="field"><b>${lastWaist?lastWaist.cm.toFixed(1)+" cm":"—"}</b><small>ultima vita</small></div></div><p><b>Trend peso:</b> ${trendW===null?"servono più misurazioni":(trendW>0?"+":"")+trendW.toFixed(1)+" kg nel periodo registrato"}.</p><p><b>Trend vita:</b> ${trendWaist===null?"servono almeno due misurazioni":(trendWaist>0?"+":"")+trendWaist.toFixed(1)+" cm nel periodo registrato"}.</p>${rows?`<div class="stack">${rows}</div>`:"<p class='muted'>Registra le sedute con carico, ripetizioni e RIR per permettere al Coach di valutare la progressione.</p>"}<p class="muted">Ultima revisione salvata: ${lastReview?new Date(lastReview.date).toLocaleString("it-IT"):"nessuna"}.</p>`;
+}
+function saveLearningReview(){
+ const review=buildAutoCoachReview();
+ state.lastAutoCoachReview=review;
+ state.coachReviewHistory=state.coachReviewHistory||[];
+ state.coachReviewHistory.push({date:review.date,goal:state.generatedProgram?.goal||"fatloss",signals:review.signals.map(x=>({name:x.name,action:x.action,lastLoad:x.lastLoad,meanRir:x.meanRir,reason:x.reason})),proposals:review.proposals});
+ if(state.coachReviewHistory.length>50)state.coachReviewHistory=state.coachReviewHistory.slice(-50);
+ save();renderLearningLoop();renderAutoCoachReview();toast("Revisione Coach registrata nello storico");
 }
 function renderHome(){
  $("todayLabel").textContent=today().toUpperCase();$("weightNow").textContent=(state.weights.at(-1)?.weight??state.settings.weight)+" kg";$("sessions").textContent=state.sessions.length;
@@ -493,7 +516,33 @@ function finish(){if(!workout)return;releaseWorkoutWakeLock();timerPause();clear
 function restDay(){state.rests.push({date:new Date().toISOString()});save();toast("Riposo registrato. Riparti dalla prossima seduta.");}
 function loadSettings(){$("initialWeight").value=state.settings.weight;$("targetWeight").value=state.settings.target;$("height").value=state.settings.height;$("defaultRest").value=state.settings.rest}
 function download(name,data){let blob=new Blob([data],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function exportBackup(){download("greentheory-coach-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({app:"Erjon Picari Longevity Coach V12 MASTER",version:12,schema:"gtcoach-v12",exportedAt:new Date().toISOString(),state},null,2))}
+function backupCounts(x){return {sessions:(x.sessions||[]).length,weights:(x.weights||[]).length,cardio:(x.performanceLog||[]).length,checkins:(x.checkins||[]).length,waist:(x.waistMeasurements||[]).length};}
+function validateBackupPayload(x){
+ if(!x||typeof x!=="object"||!x.state||typeof x.state!=="object")throw Error("Struttura backup mancante");
+ const q=x.state;
+ if(!q.settings||typeof q.settings!=="object"||!Array.isArray(q.sessions)||!Array.isArray(q.weights))throw Error("Dati principali mancanti o non validi");
+ const arrays=["performanceLog","checkins","waistMeasurements","coachReviewHistory","dailyLogs","rests"];
+ for(const k of arrays)if(q[k]!==undefined&&!Array.isArray(q[k]))throw Error("Sezione non valida: "+k);
+ if(q.sessions.length>100000||q.weights.length>100000)throw Error("Dimensione archivio non supportata");
+ return q;
+}
+async function archiveCurrentState(reason){
+ if(!db)return false;
+ return new Promise(resolve=>{
+  try{const tx=db.transaction("snapshots","readwrite");tx.objectStore("snapshots").add({createdAt:new Date().toISOString(),reason:reason||"safety-before-change",state:JSON.parse(JSON.stringify(state))});tx.oncomplete=()=>resolve(true);tx.onerror=()=>resolve(false);tx.onabort=()=>resolve(false)}catch(_){resolve(false)}
+ });
+}
+function migrateImportedState(q){
+ const defaults={performanceLog:[],checkins:[],waistMeasurements:[],coachReviewHistory:[],dailyCheckins:{},longevity:{checkins:[],activities:[]},coachProfile:{primaryGoal:"recomposition",targetWeight:72,focus:"preserve-muscle"}};
+ Object.entries(defaults).forEach(([k,v])=>{if(q[k]===undefined||q[k]===null)q[k]=Array.isArray(v)?[]:(typeof v==="object"?{...v}:v)});
+ q.sessions=q.sessions||[];q.weights=q.weights||[];q.settings={...{weight:76,target:72,height:170,rest:90,mode:"four"},...q.settings};
+ return q;
+}
+function exportBackup(){
+ const payload={app:"Erjon Picari Longevity Coach",version:16,schema:"erjon-longevity-v16",exportedAt:new Date().toISOString(),counts:backupCounts(state),state};
+ download("erjon-longevity-coach-backup-v16-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(payload,null,2));
+ toast("Backup V16 esportato • "+payload.counts.sessions+" sedute, "+payload.counts.weights+" pesate");
+}
 $("startNext").onclick=()=>startWorkout(nextPlan());$("markRest").onclick=()=>{restDay();renderHome()};$("beginWorkout").onclick=begin;$("sessionNote").onchange=()=>{if(workout){workout.notes=$("sessionNote").value;persistWorkoutDraft()}};$("exitWorkout").onclick=()=>{if(confirm("Mettere la seduta in pausa e tornare alla panoramica? La bozza verrà conservata.")){if(workout){workout.notes=$("sessionNote")?.value||workout.notes||"";persistWorkoutDraft();}timerPause();clearInterval(elapsedInterval);setView("home")}};
 $("prevExercise").onclick=()=>{if(exIndex>0){exIndex--;renderExercise();persistWorkoutDraft()}};$("nextExercise").onclick=()=>{if(exIndex<workout.plan.items.length-1){exIndex++;renderExercise();persistWorkoutDraft()}else openModal("Riepilogo seduta",`<p>Hai registrato i dati di ${workout.entries.length} esercizi. Premi “Termina e salva seduta” per archiviarli.</p>`)};$("finishWorkout").onclick=()=>{if(confirm("Salvare la seduta nello storico?"))finish()};$("cancelWorkout").onclick=()=>{if(confirm("Annullare questa seduta e cancellare la bozza?")){timerPause();clearInterval(elapsedInterval);workout=null;state.activeWorkoutDraft=null;save();setView("home")}};$("doneHome").onclick=()=>setView("home");
 function saveFinisher(minutes){const type=$("finisherType")?.value||"Cyclette";state.performanceLog=state.performanceLog||[];state.performanceLog.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:new Date().toISOString(),type,duration:minutes,rpe:3,notes:"Cardio facoltativo post-allenamento, intensità facile-moderata"});save();$("finisherSaved").textContent=`Registrati ${minutes} minuti di ${type}. Ottimo: conta la continuità, non strafare.`;$("finisher15").disabled=true;$("finisher30").disabled=true;toast("Cardio extra registrato");}
@@ -504,16 +553,31 @@ $("timerStart").onclick=()=>{if($("timerVoice")?.checked&&!("speechSynthesis" in
 function todayKey(){return new Date().toISOString().slice(0,10)}
 function syncDailyCheckin(partial){const key=todayKey();state.dailyCheckins=state.dailyCheckins||{};const old=state.dailyCheckins[key]||{};state.dailyCheckins[key]={...old,...partial,updatedAt:new Date().toISOString()};const c=state.dailyCheckins[key];if(c.weight!=null&&$('weightInput'))$('weightInput').value=c.weight;if(c.energy!=null){if($('energyInput'))$('energyInput').value=String(c.energy);if($('lonEnergy'))$('lonEnergy').value=String(c.energy);}if(c.sleep!=null&&$('lonSleep'))$('lonSleep').value=c.sleep;if(c.soreness!=null&&$('lonSoreness'))$('lonSoreness').value=String(c.soreness);if(c.stress!=null&&$('lonStress'))$('lonStress').value=String(c.stress);}
 ['weightInput','energyInput','lonSleep','lonEnergy','lonSoreness','lonStress'].forEach(id=>$(id)?.addEventListener('change',()=>{const v=$(id).value;const map={weightInput:{weight:+v||null},energyInput:{energy:+v},lonEnergy:{energy:+v},lonSleep:{sleep:+v},lonSoreness:{soreness:+v},lonStress:{stress:+v}};syncDailyCheckin(map[id]);}));
-$("recalcRecomp")?.addEventListener("click",()=>{renderRecompCoach();toast("Analisi ricomposizione aggiornata")});
+$("runLearningReview")?.addEventListener("click",saveLearningReview);$("recalcRecomp")?.addEventListener("click",()=>{renderRecompCoach();toast("Analisi ricomposizione aggiornata")});
 $("openPlanFromCoach")?.addEventListener("click",()=>setView("plan"));
-$("saveCheckin").onclick=async()=>{let w=parseFloat($("weightInput").value);if(!w||w<30||w>300){toast("Inserisci un peso valido");return}syncDailyCheckin({weight:w,energy:+$("energyInput").value});state.weights.push({date:new Date().toISOString(),weight:w,energy:+$("energyInput").value});state.settings.weight=w;await save();$("weightInput").value="";renderHome();toast("Check-in salvato")};
+$("saveCheckin").onclick=async()=>{let w=parseFloat($("weightInput").value);if(!w||w<30||w>300){toast("Inserisci un peso valido");return}syncDailyCheckin({weight:w,energy:+$("energyInput").value});state.weights.push({date:new Date().toISOString(),weight:w,energy:+$("energyInput").value});const waistValue=parseFloat($("waistInput")?.value);if(Number.isFinite(waistValue)&&waistValue>=40&&waistValue<=200){state.waistMeasurements=state.waistMeasurements||[];state.waistMeasurements.push({date:new Date().toISOString(),cm:waistValue});$("waistInput").value="";}state.settings.weight=w;await save();$("weightInput").value="";renderHome();toast("Check-in salvato")};
 $("savePerformance")?.addEventListener("click",savePerformanceRecord);
 $("runAutoReview")?.addEventListener("click",()=>{state.lastAutoCoachReview=buildAutoCoachReview();save();renderAutoCoachReview();toast("Analisi Coach completata")});$("applyAutoProgression")?.addEventListener("click",applyAutoCoachProgression);
 $("generateProgram").onclick=generateProgram;$("clearGenerated").onclick=()=>{if(confirm("Tornare alla scheda base? Il programma personalizzato verrà disattivato.")){state.generatedProgram=null;state.settings.mode="four";state.nextIndex=0;save();renderPlan();renderHome();}};
 $("mode4").onclick=()=>{state.generatedProgram=null;state.settings.mode="four";state.nextIndex=0;save();renderPlan();renderHome()};$("mode3").onclick=()=>{state.generatedProgram=null;state.settings.mode="three";state.nextIndex=0;save();renderPlan();renderHome()};
 $("saveSettings").onclick=async()=>{state.settings.weight=+$("initialWeight").value||78;state.settings.target=+$("targetWeight").value||72.5;state.settings.height=+$("height").value||170;state.settings.rest=+$("defaultRest").value||90;await save();toast("Impostazioni salvate")};
-$("backupBtn").onclick=exportBackup;$("refreshEngine").onclick=renderAdaptiveEngine;$("restoreSnapshot").onclick=restoreLastSnapshot;$("exportData").onclick=exportBackup;$("importData").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.state||!x.state.settings||!Array.isArray(x.state.sessions)||!Array.isArray(x.state.weights))throw Error();if(confirm("Importare il backup? I dati attuali verranno sostituiti.")){state=x.state;await save();renderHome();renderPlan();renderHistory();toast("Backup importato")}}catch(err){alert("File di backup non valido.")}e.target.value=""};
-$("resetData").onclick=async()=>{if(confirm("Eliminare tutti i dati di allenamento e le impostazioni? Esporta prima un backup se vuoi conservarli.")){state={settings:{weight:78,target:72,height:170,rest:90,mode:"four"},sessions:[],weights:[],rests:[],active:null,checkins:[],equipment:{},activeWorkoutDraft:null,longevity:{checkins:[],activities:[]}};state.nextIndex=0;await save();renderHome();renderHistory();loadSettings();toast("Dati azzerati")}};
+$("backupBtn").onclick=exportBackup;$("refreshEngine").onclick=renderAdaptiveEngine;$("restoreSnapshot").onclick=restoreLastSnapshot;$("exportData").onclick=exportBackup;$("importData").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  if(f.size>50*1024*1024)throw Error("File troppo grande");
+  const parsed=JSON.parse(await f.text()),incoming=migrateImportedState(validateBackupPayload(parsed));
+  const counts=backupCounts(incoming),when=parsed.exportedAt?new Date(parsed.exportedAt).toLocaleString("it-IT"):"data non indicata";
+  const summary=`Backup ${parsed.version||"precedente"} • ${when}\n${counts.sessions} sedute • ${counts.weights} pesate • ${counts.cardio} attività cardio\n\nI dati attuali saranno sostituiti. Prima dell'importazione verrà creato uno snapshot di sicurezza se IndexedDB è disponibile.`;
+  if(confirm(summary)){
+   const archived=await archiveCurrentState("safety-before-import");
+   state=incoming;await save();
+   renderHome();renderPlan();renderHistory();renderAdaptiveEngine();renderLearningLoop();
+   toast(archived?"Backup importato • snapshot precedente creato":"Backup importato • esporta subito una copia di sicurezza");
+  }
+ }catch(err){alert("Backup non importato: "+(err?.message||"file non valido")+". I dati attuali non sono stati sostituiti.");}
+ e.target.value="";
+};
+$("resetData").onclick=async()=>{if(confirm("Eliminare tutti i dati di allenamento e le impostazioni? Verrà tentato prima uno snapshot di sicurezza locale.")){const archived=await archiveCurrentState("safety-before-reset");state={settings:{weight:76,target:72,height:170,rest:90,mode:"four"},sessions:[],weights:[],rests:[],active:null,checkins:[],performanceLog:[],waistMeasurements:[],coachReviewHistory:[],equipment:{},activeWorkoutDraft:null,longevity:{checkins:[],activities:[]},dailyCheckins:{},coachProfile:{primaryGoal:"recomposition",targetWeight:72,focus:"preserve-muscle"}};state.nextIndex=0;await save();renderHome();renderHistory();loadSettings();toast(archived?"Dati azzerati • snapshot precedente conservato":"Dati azzerati • verifica di avere un backup esterno")}};
 $("closeModal").onclick=()=>$("modal").classList.remove("show");$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("show")};
 $("installHelp").onclick=()=>openModal("Uso offline e installazione","<p>Apri questo file con Safari o Chrome. Su iPhone puoi usare Condividi → Aggiungi alla schermata Home, se il browser lo consente. Per la massima affidabilità dei salvataggi, usa sempre lo stesso browser e non cancellare i dati del sito.</p><p>Nota: il file HTML è autosufficiente; i dati rimangono nel browser del dispositivo. Per spostare i dati su un altro telefono, esporta e importa il backup JSON.</p>");
 
@@ -598,31 +662,40 @@ function drawChart(canvasId,labels,values,suffix="",color="#f07835"){
 }
 
 function coachWeightTrend(){
- const a=(state.weights||[]).filter(x=>Number.isFinite(+x.weight)).slice(-21);
- if(a.length<2)return {count:a.length,delta:null,avg:null};
- const recent=a.slice(-7),older=a.slice(0,Math.max(1,a.length-7));
- const avg=x=>x.reduce((s,v)=>s+(+v.weight),0)/x.length;
- return {count:a.length,delta:avg(recent)-avg(older),avg:avg(recent)};
+ const a=(state.weights||[]).filter(x=>Number.isFinite(+x.weight)&&Number.isFinite(new Date(x.date).getTime())).sort((x,y)=>new Date(x.date)-new Date(y.date));
+ if(a.length<4)return {count:a.length,delta:null,avg:null,confidence:"dati insufficienti"};
+ const now=Date.now(),recent=a.filter(x=>now-new Date(x.date).getTime()<=7*86400000),prior=a.filter(x=>{const age=now-new Date(x.date).getTime();return age>7*86400000&&age<=14*86400000;});
+ const mean=xs=>xs.length?xs.reduce((s,v)=>s+(+v.weight),0)/xs.length:null;
+ const avg=mean(recent),old=mean(prior);
+ if(recent.length<3||prior.length<3||avg===null||old===null)return {count:a.length,delta:null,avg,confidence:"servono almeno 3 pesate in ciascuna delle due settimane"};
+ return {count:a.length,delta:avg-old,avg,confidence:"trend su medie settimanali (almeno 3 pesate per settimana)"};
 }
 function coachExerciseSignals(){
- const all=state.sessions||[],names=[...new Set(all.flatMap(s=>(s.entries||[]).map(e=>e.name)))],out=[];
+ const all=(state.sessions||[]).filter(s=>Number.isFinite(new Date(s.date).getTime())).sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const names=[...new Set(all.flatMap(s=>(s.entries||[]).map(e=>e.name)))],out=[];
+ const recentCheckins=(state.checkins||[]).slice(-7);
+ const painFlag=recentCheckins.some(x=>x.pain||x.shoulderPain);
+ const lowReadiness=recentCheckins.filter(x=>Number.isFinite(+x.score)).length>=2&&recentCheckins.filter(x=>Number.isFinite(+x.score)).slice(-3).every(x=>+x.score<45);
  for(const name of names){
   const logs=[];
   all.forEach(s=>(s.entries||[]).filter(e=>e.name===name).forEach(e=>{
-   const sets=(e.sets||[]).filter(x=>x.done&&+x.weight>=0&&+x.reps>0);
+   const sets=(e.sets||[]).filter(x=>x.done&&Number.isFinite(+x.weight)&&+x.weight>=0&&Number.isFinite(+x.reps)&&+x.reps>0);
    if(sets.length)logs.push({date:s.date,sets});
   }));
-  if(logs.length<2)continue;
-  const last=logs.slice(-2),flatten=last.map(x=>x.sets),top=flatten.map(ss=>Math.max(...ss.map(x=>+x.reps||0)));
-  const rirValues=flatten.flatMap(ss=>ss.map(x=>x.rir??null)).filter(x=>x!==null&&x!==''&&Number.isFinite(+x)).map(Number);
-  const completed=flatten[1].length,allTop=flatten[1].every(x=>+x.reps>=10);
-  const stable=top[1]>=top[0]&&completed>=Math.min(flatten[0].length,flatten[1].length);
-  const meanRir=rirValues.length?rirValues.reduce((a,b)=>a+b,0)/rirValues.length:null;
-  const lastLoad=Math.max(...flatten[1].map(x=>+x.weight||0));
-  let action='mantieni',reason='Consolida ripetizioni e tecnica prima di aumentare.';
-  if(stable&&allTop&&meanRir!==null&&meanRir>=2){action='incremento prudente';reason='Range alto raggiunto nelle ultime sedute con RIR adeguato: prova il minimo incremento disponibile mantenendo le ripetizioni nel range.';}
-  else if(!stable||(meanRir!==null&&meanRir<=0)){action='riduci o verifica';reason='Prestazione in calo o serie al limite: mantieni/abbassa il carico e controlla recupero e tecnica.';}
-  out.push({name,action,reason,lastLoad,meanRir,logs:logs.length});
+  if(!logs.length)continue;
+  const last=logs.slice(-3),planItem=(state.generatedProgram?.days||[]).flatMap(d=>d.items||[]).find(e=>e[0]===name);
+  const rangeMatch=String(planItem?.[2]||"8–12").match(/(\d+)\s*[–-]\s*(\d+)/),targetMax=rangeMatch?+rangeMatch[2]:12;
+  const calc=log=>{const reps=log.sets.map(x=>+x.reps),loads=log.sets.map(x=>+x.weight||0),rirs=log.sets.map(x=>x.rir).filter(x=>x!==null&&x!==''&&Number.isFinite(+x)).map(Number);return {sets:log.sets.length,top:Math.max(...reps),allTop:reps.every(x=>x>=targetMax),meanRir:rirs.length?rirs.reduce((a,b)=>a+b,0)/rirs.length:null,volume:log.sets.reduce((s,x)=>(s+(+x.weight||0)*(+x.reps||0)),0),loadMin:Math.min(...loads),loadMax:Math.max(...loads),lastLoad:loads.at(-1)||0};};
+  const metrics=last.map(calc),latest=metrics.at(-1),previous=metrics.at(-2),prior=metrics.at(-3);
+  let action='mantieni',reason='Consolida ripetizioni, carico e tecnica prima di aumentare.';
+  if(logs.length<3){reason='Servono almeno 3 sedute registrate per una valutazione prudente della progressione.';}
+  else if(painFlag||lowReadiness){action='riduci o verifica';reason=painFlag?'È presente un flag dolore nei check-in recenti: non proporre aumenti su questo esercizio.':'Readiness bassa nei check-in recenti: rimanda la progressione e rivaluta dopo il recupero.';}
+  else if(latest.meanRir!==null&&latest.meanRir<=0){action='riduci o verifica';reason='Ultime serie registrate a cedimento: verifica tecnica e recupero prima di progredire.';}
+  else if(latest.volume<previous.volume*0.85||latest.top<previous.top-1){action='riduci o verifica';reason='Volume o ripetizioni sono calati sensibilmente rispetto alla seduta precedente: verifica recupero, tecnica e condizioni della seduta.';}
+  else if(latest.allTop&&previous.allTop&&prior.allTop&&latest.meanRir!==null&&latest.meanRir>=2&&previous.meanRir!==null&&previous.meanRir>=2&&latest.loadMin===latest.loadMax){
+   action='incremento prudente';reason='Range alto raggiunto per 3 esposizioni, RIR adeguato nelle ultime 2 e carico uniforme: valuta il minimo incremento disponibile, senza forzare.';
+  }
+  out.push({name,action,reason,lastLoad:latest.lastLoad,meanRir:latest.meanRir,logs:logs.length,sets:latest.sets,volume:latest.volume,previousVolume:previous?.volume??null,targetMax});
  }
  return out;
 }
@@ -638,7 +711,7 @@ function buildAutoCoachReview(){
   if(['fatloss','recomp'].includes(goal)&&weight.delta>0.25)proposals.push('Peso medio in aumento di '+weight.delta.toFixed(2)+' kg: non aggiungo automaticamente cardio o volume; verifica prima andamento di 2–3 settimane, alimentazione e misurazione.');
   else if(['fatloss','recomp'].includes(goal)&&weight.delta<-.8)proposals.push('Calo medio rapido ('+weight.delta.toFixed(2)+' kg): proteggi recupero e prestazione; evita di aumentare il carico allenante.');
   else proposals.push('Trend peso recente: '+(weight.delta>0?'+':'')+weight.delta.toFixed(2)+' kg tra medie disponibili. Valutalo insieme a girovita e performance.');
- }else proposals.push('Per valutare la tendenza servono almeno due pesate distribuite nel tempo.');
+ }else proposals.push('Per valutare la tendenza servono almeno 3 pesate in ciascuna delle due settimane confrontate.');
  signals.filter(x=>x.action!=='mantieni').slice(0,6).forEach(x=>proposals.push(x.name+': '+x.action+'. '+x.reason));
  if(!signals.length)proposals.push('Per la progressione automatica servono almeno due registrazioni per esercizio con serie completate, carico, ripetizioni e RIR.');
  const recovery=(state.checkins||[]).slice(-7),avgRecovery=recovery.length?recovery.reduce((a,x)=>a+(+x.score||0),0)/recovery.length:null;
@@ -646,6 +719,7 @@ function buildAutoCoachReview(){
  else if(avgRecovery!==null)proposals.push('Readiness media recente '+Math.round(avgRecovery)+'/100: recupero compatibile con progressione prudente se la tecnica resta stabile.');
  const weekly=buildWeeklyPlanProposal();proposals.push('Decisione sul blocco: '+weekly.volume+'. '+weekly.reason);
  const perf=performanceRecords().filter(x=>Date.now()-new Date(x.date).getTime()<=28*86400000);proposals.push('Running/HYROX: '+perf.length+' risultati registrati negli ultimi 28 giorni. Il Coach confronta tempi e RPE solo per la stessa tipologia e condizioni comparabili.');
+ proposals.push('Affidabilità peso: '+weight.confidence+'. Le decisioni di progressione richiedono almeno 3 esposizioni e non modificano mai i carichi in automatico.');
  return {date:new Date().toISOString(),proposals,signals,weightDelta:weight.delta,avgRecovery,completed,goal,weekly};
 }
 
@@ -699,13 +773,41 @@ function applyAutoCoachProgression(){
  save();toast('Indicazioni di progressione salvate nello storico Coach.');
 }
 
-function renderAdaptiveEngine(){const since=Date.now()-28*86400000,ss=state.sessions.filter(x=>new Date(x.date).getTime()>=since),pp=(state.performanceLog||[]).filter(x=>new Date(x.date||x.createdAt||0).getTime()>=since),r=pp.map(x=>+x.rpe).filter(Number.isFinite),hard=r.filter(x=>x>=9).length;const groups={};ss.forEach(z=>(z.entries||[]).forEach(e=>{const ex=EXERCISE_LIBRARY.find(x=>x.name===e.name),g=ex?.group||"Altro";groups[g]=(groups[g]||0)+(e.sets||[]).filter(y=>y.done).length}));let advice=ss.length<4?"Frequenza contenuta: consolida la regolarità prima di aumentare il carico.":hard>=3?"Hai registrato almeno tre prove molto intense: valuta una settimana più leggera.":"Mantieni il carico; aumenta una sola variabile alla volta se tecnica, recupero e RIR restano buoni.";const last=(state.checkins||[]).at(-1);if(last&&(last.pain||last.shoulderPain||last.energy<=2))advice="Priorità al recupero: non forzare in presenza di dolore o energia molto bassa.";const top=Object.entries(groups).sort((a,b)=>b[1]-a[1]).slice(0,5);$("engineReport").innerHTML=`<div class="grid"><div class="field"><b>${ss.length}</b><small>sedute / 28 gg</small></div><div class="field"><b>${pp.length}</b><small>prove cardio / 28 gg</small></div><div class="field"><b>${r.length?r.reduce((a,b)=>a+b,0)/r.length|0:"—"}</b><small>RPE medio (arrotondato)</small></div><div class="field"><b>${hard}</b><small>prove RPE ≥ 9</small></div></div><p><b>Indicazione:</b> ${advice}</p><p><b>Serie completate per gruppo:</b> ${top.length?top.map(x=>x[0]+": "+x[1]).join(" • "):"dati insufficienti"}</p><p class="muted">Stima descrittiva basata sui dati inseriti; non misura direttamente il recupero muscolare.</p>`}
+function buildTrainingLoadSnapshot(){
+ const now=Date.now(),days=7,from=now-days*86400000;
+ const sessions=(state.sessions||[]).filter(x=>Number.isFinite(new Date(x.date).getTime())&&new Date(x.date).getTime()>=from);
+ const cardio=(state.performanceLog||[]).filter(x=>Number.isFinite(new Date(x.date||x.createdAt||0).getTime())&&new Date(x.date||x.createdAt||0).getTime()>=from);
+ const groups={};
+ sessions.forEach(session=>(session.entries||[]).forEach(entry=>{
+  const lib=(typeof EXERCISE_LIBRARY!=="undefined"?EXERCISE_LIBRARY:[]).find(x=>x.name===entry.name);
+  const group=lib?.group||"Altro";
+  const completed=(entry.sets||[]).filter(set=>set.done).length;
+  if(completed){groups[group]=groups[group]||{sets:0,last:null,exposures:0};groups[group].sets+=completed;groups[group].exposures+=1;
+   const dt=new Date(session.date);if(!groups[group].last||dt>groups[group].last)groups[group].last=dt;
+  }
+ }));
+ const minutes=cardio.reduce((sum,x)=>sum+(Number(x.duration)||0),0);
+ const byType={};cardio.forEach(x=>{const type=String(x.type||"altro");byType[type]=(byType[type]||0)+(Number(x.duration)||0);});
+ const groupRows=Object.entries(groups).map(([name,v])=>({name,sets:v.sets,exposures:v.exposures,daysSince:Math.max(0,Math.floor((now-v.last.getTime())/86400000))})).sort((a,b)=>b.sets-a.sets);
+ return {sessions:sessions.length,cardioCount:cardio.length,cardioMinutes:minutes,byType,groups:groupRows,from:new Date(from).toISOString()};
+}
+function renderAdaptiveEngine(){
+ const since=Date.now()-28*86400000,ss=state.sessions.filter(x=>new Date(x.date).getTime()>=since),pp=(state.performanceLog||[]).filter(x=>new Date(x.date||x.createdAt||0).getTime()>=since),r=pp.map(x=>+x.rpe).filter(Number.isFinite),hard=r.filter(x=>x>=9).length;
+ const groups={};ss.forEach(z=>(z.entries||[]).forEach(e=>{const ex=EXERCISE_LIBRARY.find(x=>x.name===e.name),g=ex?.group||"Altro";groups[g]=(groups[g]||0)+(e.sets||[]).filter(y=>y.done).length}));
+ let advice=ss.length<4?"Frequenza contenuta: consolida la regolarità prima di aumentare il carico.":hard>=3?"Hai registrato almeno tre prove molto intense: valuta una settimana più leggera.":"Mantieni il carico; aumenta una sola variabile alla volta se tecnica, recupero e RIR restano buoni.";
+ const last=(state.checkins||[]).at(-1);if(last&&(last.pain||last.shoulderPain||last.energy<=2))advice="Priorità al recupero: non forzare in presenza di dolore o energia molto bassa.";
+ const top=Object.entries(groups).sort((a,b)=>b[1]-a[1]).slice(0,5),w=buildTrainingLoadSnapshot();
+ const typeLabels={running:"Corsa",ski:"SkiErg",row:"Vogatore",hyrox:"HYROX",bike:"Cyclette",treadmill:"Tapis roulant",other:"Altro"};
+ const cardioText=Object.entries(w.byType).map(([k,v])=>(typeLabels[k]||k)+": "+v+" min").join(" • ");
+ const groupText=w.groups.length?w.groups.map(g=>`<div class="row between"><span>${g.name} <small class="muted">• ${g.sets} serie • ${g.exposures} esposizioni</small></span><b>${g.daysSince===0?"oggi":g.daysSince+" gg fa"}</b></div>`).join(""):"Nessuna esposizione muscolare registrata negli ultimi 7 giorni.";
+ $("engineReport").innerHTML=`<div class="grid"><div class="field"><b>${ss.length}</b><small>sedute / 28 gg</small></div><div class="field"><b>${pp.length}</b><small>prove cardio / 28 gg</small></div><div class="field"><b>${r.length?r.reduce((a,b)=>a+b,0)/r.length|0:"—"}</b><small>RPE medio (arrotondato)</small></div><div class="field"><b>${hard}</b><small>prove RPE ≥ 9</small></div></div><p><b>Indicazione:</b> ${advice}</p><p><b>Serie completate per gruppo / 28 gg:</b> ${top.length?top.map(x=>x[0]+": "+x[1]).join(" • "):"dati insufficienti"}</p><hr><h3>Distribuzione allenamento • ultimi 7 giorni</h3><div class="grid"><div class="field"><b>${w.sessions}</b><small>sedute forza</small></div><div class="field"><b>${w.cardioMinutes}</b><small>minuti cardio registrati</small></div><div class="field"><b>${w.cardioCount}</b><small>sessioni cardio</small></div></div><p>${cardioText||"Nessuna attività cardio registrata negli ultimi 7 giorni."}</p><h3>Esposizione muscolare recente</h3>${groupText}<p class="muted">Le serie e i giorni dall’ultima esposizione sono indicatori descrittivi, non una misura diretta del recupero biologico. La distribuzione non modifica automaticamente il programma.</p>`;
+}
 function renderProgress(){
  let ws=state.weights.slice(-12);drawChart("weightChart",ws.map(x=>new Date(x.date).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})),ws.map(x=>x.weight)," kg");
  if(ws.length>=2){let diff=ws.at(-1).weight-ws[0].weight;$("weightTrend").textContent=(diff>0?"+":"")+diff.toFixed(1)+" kg rispetto alla prima pesata visualizzata.";}
  let ss=state.sessions.slice(-8),vol=ss.map(s=>s.entries.reduce((sum,e)=>sum+e.sets.reduce((a,x)=>a+(x.done?((+x.weight||0)*(+x.reps||0)):0),0),0));drawChart("volumeChart",ss.map(s=>new Date(s.date).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})),vol,"");
  let names=[...new Set(state.sessions.flatMap(s=>s.entries.map(e=>e.name)))];$("exerciseHistorySelect").innerHTML=names.map(n=>`<option>${n}</option>`).join("");
- renderExerciseChart();renderAutoCoachReview();renderAdaptiveEngine();
+ renderExerciseChart();renderAutoCoachReview();renderAdaptiveEngine();renderLearningLoop();
 }
 function renderExerciseChart(){
  let name=$("exerciseHistorySelect").value,points=[];
