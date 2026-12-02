@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11151a">
-<meta name="description" content="Erjon Picari Longevity Coach V20 — allenamento adattivo, libreria esercizi, timer vocale e monitoraggio longevity offline.">
-<title>Erjon Picari Longevity Coach — V20 Quality & Intelligence • Longevity & Hybrid Engine</title>
+<meta name="description" content="Erjon Picari Longevity Coach V20.2 — allenamento adattivo, libreria esercizi, timer vocale e monitoraggio longevity offline.">
+<title>Erjon Picari Longevity Coach — V20.2 Stability & Adaptive Coach • Longevity & Hybrid Engine</title>
 <style>
 :root{--bg:#101419;--panel:#191f26;--panel2:#202832;--line:#303a45;--text:#f4f6f8;--muted:#aab4bf;--accent:#f07835;--accent2:#ff9a57;--good:#58c58a;--warn:#f2c15c;--bad:#ed7777;--r:18px}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#29313a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -125,6 +125,73 @@ html{scroll-padding-top:145px}body{overflow-x:hidden}.top{min-width:0;align-item
   button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
   button{min-height:48px}
 }
+
+/* V20.1 visual consolidation: all report grids become responsive and non-overlapping */
+#recompCoachReport>.grid,
+#learningReport>.grid,
+#recompCoachReport .grid,
+#learningReport .grid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;
+ align-items:stretch;
+}
+#recompCoachReport .grid>.field,
+#learningReport .grid>.field{
+ min-width:0!important;
+ width:auto!important;
+ max-width:100%!important;
+ padding:13px!important;
+ overflow:hidden;
+ border-radius:14px;
+}
+#recompCoachReport .grid>.field b,
+#learningReport .grid>.field b{
+ display:block;
+ min-width:0;
+ font-size:clamp(20px,5.5vw,27px);
+ line-height:1.15;
+ overflow-wrap:anywhere;
+ white-space:normal;
+}
+#recompCoachReport .grid>.field small,
+#learningReport .grid>.field small{
+ display:block;
+ margin-top:6px;
+ font-size:12px;
+ line-height:1.35;
+ white-space:normal;
+ overflow-wrap:anywhere;
+}
+.exercise-animation{width:100%;max-width:100%;overflow:hidden;border-radius:16px}
+.exercise-animation svg{display:block;width:100%;height:auto;max-height:270px}
+.animation-caption{display:flex;flex-direction:column;gap:4px;padding:8px 10px}
+.animation-caption small{line-height:1.4;overflow-wrap:anywhere}
+.library-item{min-width:0;overflow:hidden}
+.library-item .exercise-animation{margin:0 0 10px}
+.video-demo-panel{min-width:0;overflow-wrap:anywhere}
+.video-demo-panel a{min-height:48px;max-width:100%;white-space:normal;text-align:center}
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.guide-tip{min-width:0;overflow-wrap:anywhere}
+@keyframes v20-rep-press{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-5px)}}
+@keyframes v20-rep-squat{0%,100%{transform:translateY(-2px)}50%{transform:translateY(7px)}}
+@keyframes v20-rep-row{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@keyframes v20-rep-cardio{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.animate-motion{transform-box:fill-box;transform-origin:center;animation:v20-rep-press 2.4s ease-in-out infinite}
+.animate-fly{transform-box:fill-box;transform-origin:center;animation:v20-rep-row 2.4s ease-in-out infinite}
+.animate-cardio{transform-box:fill-box;transform-origin:center;animation:v20-rep-cardio 1.4s ease-in-out infinite}
+@media(max-width:700px){
+ #recompCoachReport>.grid,#learningReport>.grid,
+ #recompCoachReport .grid,#learningReport .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .guide-grid{grid-template-columns:minmax(0,1fr)}
+ .libraryGrid,.library-grid{grid-template-columns:minmax(0,1fr)!important}
+ .library-item .exercise-animation svg{max-height:220px}
+}
+@media(prefers-reduced-motion:reduce){
+ .animate-motion,.animate-fly,.animate-cardio{animation:none!important}
+ *{scroll-behavior:auto!important}
+}
+
 </style>
 </head>
 <body>
@@ -162,7 +229,7 @@ html{scroll-padding-top:145px}body{overflow-x:hidden}.top{min-width:0;align-item
   <div class="field"><label>SCHIENA</label><select id="homeBackSoreness"><option value="0">0 • Fresca</option><option value="1">1 • Lieve</option><option value="2">2 • Moderato</option><option value="3">3 • Alto</option><option value="4">4 • Molto alto</option></select></div>
   <div class="field"><label>SPALLE</label><select id="homeShoulderSoreness"><option value="0">0 • Fresche</option><option value="1">1 • Lieve</option><option value="2">2 • Moderato</option><option value="3">3 • Alto</option><option value="4">4 • Molto alto</option></select></div>
  </div>
- <div class="field" style="margin-top:10px"><label>DOLORE ARTICOLARE O MOVIMENTO DA EVITARE? (FACOLTATIVO)</label><input id="homePainNote" maxlength="160" placeholder="Es. spalla destra durante la spinta"></div>
+ <div class="field" style="margin-top:10px"><label>INDEBOLIMENTO ANOMALO? (non semplice stanchezza)</label><select id="homeWeakness"><option value="no" selected>No</option><option value="yes">Sì, debolezza insolita o perdita di forza</option></select><small class="muted">Se è improvviso, marcato o associato ad altri sintomi, interrompi l’allenamento e richiedi assistenza sanitaria.</small></div><div class="field" style="margin-top:10px"><label>DOLORE ARTICOLARE / DOLORE DURANTE UN MOVIMENTO? (FACOLTATIVO)</label><input id="homePainNote" maxlength="160" placeholder="Es. dolore spalla destra durante la spinta"></div>
 </div>
 <div class="v19-external" id="v19ExternalActivity">
  <h3>Hai già svolto un allenamento con un'altra app?</h3>
@@ -588,42 +655,89 @@ function exerciseMotionType(name,group){
  return 'general';
 }
 function exerciseAnimationSVG(name,group,equipment){
- const type=exerciseMotionType(name,group), safe=String(name).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const motions={
- press:['translate(0 0)','translate(25 -4)'],row:['translate(0 0)','translate(-22 0)'],pulldown:['translate(0 0)','translate(0 20)'],
- squat:['translate(0 0)','translate(0 24)'],hinge:['rotate(0 150 100)','rotate(-24 150 100)'],curl:['rotate(0 190 100)','rotate(-55 190 100)'],
- extension:['rotate(0 190 100)','rotate(45 190 100)'],fly:['translate(0 0)','translate(0 0)'],core:['translate(0 0)','translate(0 12)'],
- cardio:['translate(0 0)','translate(14 -8)'],general:['translate(0 0)','translate(12 -6)']};
- const [a,b]=motions[type];const seed=name.split('').reduce((v,c)=>v+c.charCodeAt(0),0);
- let gear= /macchina|press|pec deck|lat machine|leg press|leg curl|leg extension|pulley|row|hack/i.test(name)
- ? '<path d="M35 28V188M35 28H76M35 188H76M76 28V188" stroke="#66717d" stroke-width="8" fill="none"/><rect x="68" y="82" width="13" height="48" rx="5" fill="#f28a32"/>'
- : /bilanc|barbell|stacco|squat/i.test(name) ? '<path d="M54 82H246M62 65V109M238 65V109" stroke="#aab4bf" stroke-width="7" stroke-linecap="round"/>' : '<path d="M55 178H245" stroke="#596574" stroke-width="5"/>';
- let body=`<g stroke="#e9edf2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="150" cy="48" r="15" fill="#e9edf2" stroke="none"/><path d="M150 66L150 119M150 82L112 104M150 82L188 104M150 119L122 165M150 119L178 165"/></g>`;
- if(type==='squat') body=`<g stroke="#e9edf2" stroke-width="11" stroke-linecap="round" fill="none"><circle cx="150" cy="47" r="15" fill="#e9edf2" stroke="none"/><path d="M150 65L150 112L118 140L95 168M150 112L181 140L203 168M150 80L112 96M150 80L188 96"/></g>`;
- if(type==='hinge') body=`<g stroke="#e9edf2" stroke-width="11" stroke-linecap="round" fill="none"><circle cx="180" cy="50" r="15" fill="#e9edf2" stroke="none"/><path d="M166 67L126 112L100 166M126 112L164 145L190 170M145 94L105 122M145 94L178 112"/></g>`;
- if(type==='core') body=`<g stroke="#e9edf2" stroke-width="11" stroke-linecap="round" fill="none"><circle cx="75" cy="110" r="14" fill="#e9edf2" stroke="none"/><path d="M90 110L160 110L205 110M118 110L104 158M160 110L177 158"/></g>`;
- const movement=type==='fly'?'animate-fly':type==='cardio'?'animate-cardio':'animate-motion';
- return `<div class="exercise-animation" role="img" aria-label="Animazione tecnica schematica: ${safe}"><div class="animation-top"><span>ANIMAZIONE TECNICA</span><span>${type.toUpperCase()}</span></div><svg viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ag${Math.abs(name.split('').reduce((a,c)=>a+c.charCodeAt(0),0))}" x1="0" x2="1"><stop stop-color="#f28a32"/><stop offset="1" stop-color="#ffbd72"/></linearGradient></defs><rect x="5" y="5" width="290" height="200" rx="16" fill="#111820"/>${gear}<g class="${movement}">${body}</g><path d="M240 36V68M232 60L240 68L248 60" stroke="#f28a32" stroke-width="3" fill="none" stroke-linecap="round"/></svg><div class="animation-caption"><b>${safe}</b><small>${equipment||group||'Movimento controllato'} · ciclo lento e controllato</small></div></div>`;
+ const n=String(name||'').toLowerCase(), safe=String(name).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let kind='general', machine=false, bench=false, cable=false, bar=false, db=false, seated=false, unilateral=false;
+ const has=(...a)=>a.some(v=>n.includes(v));
+ machine=has('macchina','pec deck','multipower','leg press','hack squat','glute drive','reverse pec deck','ellittica','cyclette','air bike');
+ bench=has('panca','bench','inclinata','scott','floor press','chest-supported','back extension');
+ cable=has('cavi','cavo','pulley','cable','face pull','bayesian');
+ bar=has('bilanciere','bilanc','ez','multipower','barbell');
+ db=has('manubri','manubrio','dumbbell','hammer');
+ seated=has('seduto','seduta','seduto','macchina') || has('pulley','leg curl');
+ unilateral=has('unilaterali','unilaterale','single-leg','alternato','concentrato','kickback','bulgarian','affondi','step-up');
+ if(has('chest press','panca piana','panca inclinata','floor press','push-up','dip','jm press'))kind='horizontal-press';
+ if(has('croci','pec deck','reverse fly','reverse pec deck'))kind='fly';
+ if(has('lat machine','trazioni','pulley','rematore','row','high row'))kind='row-pull';
+ if(has('pullover','straight-arm'))kind='pullover';
+ if(has('leg press'))kind='leg-press';
+ if(has('squat','sissy'))kind='squat';
+ if(has('bulgarian','affondi','step-up'))kind='lunge';
+ if(has('leg extension'))kind='leg-extension';
+ if(has('leg curl','nordic'))kind='leg-curl';
+ if(has('romanian deadlift','stacco rumeno','good morning','pull-through','back extension'))kind='hinge';
+ if(has('hip thrust','glute drive','glute bridge'))kind='hip-thrust';
+ if(has('kickback','abductor','abduzioni'))kind='hip-abduction';
+ if(has('alzate laterali'))kind='lateral-raise';
+ if(has('face pull','y-raise','reverse pec deck','reverse fly'))kind='rear-delt';
+ if(has('shoulder press','landmine press','scaption'))kind='shoulder-press';
+ if(has('curl'))kind='curl';
+ if(has('leg curl','nordic'))kind='leg-curl';
+ if(has('pushdown','tricipiti','french press','kickback manubrio'))kind='triceps';
+ if(has('calf'))kind='calf';
+ if(has('plank','dead bug','bird dog','pallof','crunch','hollow','ab wheel','side plank'))kind='core';
+ if(has('farmer'))kind='carry';
+ if(has('tapis','camminata','cyclette','air bike','vogatore','skierg','ellittica'))kind='cardio';
+ if(has('sled'))kind='sled';
+ const cfg={
+ 'horizontal-press':{label:'SPINTA ORIZZONTALE',p1:'<circle cx="92" cy="104" r="11"/><path d="M104 108L157 108L173 126L190 126M121 108L111 145M158 108L169 145M119 100L92 78M145 100L174 78"/>',p2:'<circle cx="92" cy="104" r="11"/><path d="M104 108L157 108L173 126L190 126M121 108L111 145M158 108L169 145M119 100L66 82M145 100L202 82"/>',prop:'<path d="M45 154H208M62 145V164M193 145V164" />'},
+ fly:{label:'ADDUZIONE / APERTURA',p1:'<circle cx="115" cy="68" r="11"/><path d="M115 81L115 130L93 158M115 130L137 158M115 93L77 111M115 93L153 111"/>',p2:'<circle cx="115" cy="68" r="11"/><path d="M115 81L115 130L93 158M115 130L137 158M115 93L51 78M115 93L179 78"/>',prop:'<path d="M43 166H188M52 157V174M180 157V174" />'},
+ 'row-pull':{label:'TIRATA / TRAZIONE',p1:'<circle cx="113" cy="70" r="11"/><path d="M113 83L113 128L94 160M113 128L138 160M113 94L75 118M113 94L151 118"/>',p2:'<circle cx="113" cy="70" r="11"/><path d="M113 83L113 128L94 160M113 128L138 160M113 94L91 107M113 94L135 107"/>',prop:'<path d="M48 38V174M48 38H180M170 38V60M78 104L48 104" />'},
+ pullover:{label:'ESTENSIONE SPALLE',p1:'<circle cx="104" cy="67" r="11"/><path d="M104 80L104 130L86 160M104 130L128 160M104 92L68 62M104 92L140 62"/>',p2:'<circle cx="104" cy="67" r="11"/><path d="M104 80L104 130L86 160M104 130L128 160M104 92L70 120M104 92L138 120"/>',prop:'<path d="M190 35V166M190 35H160M160 35L139 62" />'},
+ 'leg-press':{label:'SPINTA GAMBE',p1:'<circle cx="93" cy="69" r="10"/><path d="M104 80L126 112L142 140M126 112L103 145M104 91L75 108M104 91L125 100"/>',p2:'<circle cx="93" cy="69" r="10"/><path d="M104 80L126 112L171 128M126 112L103 145M104 91L75 108M104 91L125 100"/>',prop:'<path d="M42 35L180 35L180 48L42 48ZM48 48L48 170M180 48L180 170M160 48L198 85" />'},
+ squat:{label:'ACCosciata',p1:'<circle cx="112" cy="45" r="11"/><path d="M112 58L112 104L86 135L75 162M112 104L140 133L153 162M112 72L84 91M112 72L140 91"/>',p2:'<circle cx="112" cy="75" r="11"/><path d="M112 88L112 124L81 143L75 162M112 124L145 143L153 162M112 98L84 112M112 98L140 112"/>',prop:'<path d="M58 56H166M64 45V67M160 45V67" />'},
+ lunge:{label:'AFFONDO / STEP',p1:'<circle cx="112" cy="45" r="11"/><path d="M112 58L112 104L82 140L63 160M112 104L151 124L168 160M112 72L83 92M112 72L140 92"/>',p2:'<circle cx="112" cy="45" r="11"/><path d="M112 58L112 104L75 128L63 160M112 104L151 140L168 160M112 72L83 92M112 72L140 92"/>',prop:'<path d="M43 160H190M145 160V132H190" />'},
+ 'leg-extension':{label:'ESTENSIONE GINOCCHIO',p1:'<circle cx="91" cy="67" r="10"/><path d="M102 78L115 112L145 119L161 149M115 112L102 149M102 90L76 109M102 90L125 99"/>',p2:'<circle cx="91" cy="67" r="10"/><path d="M102 78L115 112L159 112L178 112M115 112L102 149M102 90L76 109M102 90L125 99"/>',prop:'<path d="M48 155H175M52 145V165M145 117L145 145" />'},
+ 'leg-curl':{label:'FLESSIONE GINOCCHIO',p1:'<circle cx="75" cy="89" r="10"/><path d="M88 94L139 105L173 130L190 151M139 105L122 146M88 94L66 120"/>',p2:'<circle cx="75" cy="89" r="10"/><path d="M88 94L139 105L166 88L180 69M139 105L122 146M88 94L66 120"/>',prop:'<path d="M45 160H197M50 150V169M190 150V169" />'},
+ hinge:{label:'HIP HINGE',p1:'<circle cx="132" cy="48" r="11"/><path d="M125 61L100 105L89 148M100 105L133 132L160 160M116 81L77 106M116 81L151 93"/>',p2:'<circle cx="165" cy="62" r="11"/><path d="M151 72L112 111L89 148M112 111L142 137L160 160M135 91L92 111M135 91L171 108"/>',prop:'<path d="M58 148H186M67 139V158M178 139V158" />'},
+ 'hip-thrust':{label:'ESTENSIONE D’ANCA',p1:'<circle cx="70" cy="104" r="10"/><path d="M82 106L127 124L158 142L184 142M127 124L115 154M82 106L62 136"/>',p2:'<circle cx="70" cy="74" r="10"/><path d="M82 77L127 77L158 105L184 105M127 77L115 145M82 77L62 136"/>',prop:'<path d="M38 135H100M38 125V145M96 125V145M45 153H190" />'},
+ 'hip-abduction':{label:'ABDUZIONE D’ANCA',p1:'<circle cx="104" cy="55" r="10"/><path d="M104 67L104 115L89 153M104 115L119 153M104 81L76 99M104 81L132 99"/>',p2:'<circle cx="104" cy="55" r="10"/><path d="M104 67L104 115L64 153M104 115L145 153M104 81L76 99M104 81L132 99"/>',prop:'<path d="M44 164H170M54 154V174M160 154V174" />'},
+ 'lateral-raise':{label:'ABDUZIONE SPALLA',p1:'<circle cx="112" cy="48" r="11"/><path d="M112 61L112 120L91 158M112 120L133 158M112 77L84 102M112 77L140 102"/>',p2:'<circle cx="112" cy="48" r="11"/><path d="M112 61L112 120L91 158M112 120L133 158M112 77L58 72M112 77L166 72"/>',prop:'<path d="M49 73H63M161 73H175" />'},
+ 'rear-delt':{label:'RETRAZIONE / DELTOIDE POSTERIORE',p1:'<circle cx="112" cy="52" r="11"/><path d="M112 65L112 121L92 158M112 121L132 158M112 82L78 102M112 82L146 102"/>',p2:'<circle cx="112" cy="52" r="11"/><path d="M112 65L112 121L92 158M112 121L132 158M112 82L53 82M112 82L171 82"/>',prop:'<path d="M45 34V160M180 34V160M45 34H180" />'},
+ 'shoulder-press':{label:'SPINTA VERTICALE CONTROLLATA',p1:'<circle cx="112" cy="49" r="11"/><path d="M112 62L112 120L92 158M112 120L132 158M112 80L82 97M112 80L142 97"/>',p2:'<circle cx="112" cy="49" r="11"/><path d="M112 62L112 120L92 158M112 120L132 158M112 80L82 35M112 80L142 35"/>',prop:'<path d="M73 33H151M82 25V41M142 25V41" />'},
+ curl:{label:'FLESSIONE GOMITO',p1:'<circle cx="112" cy="48" r="11"/><path d="M112 61L112 120L92 158M112 120L132 158M112 79L80 108M112 79L144 108"/>',p2:'<circle cx="112" cy="48" r="11"/><path d="M112 61L112 120L92 158M112 120L132 158M112 79L91 54M112 79L133 54"/>',prop:'<path d="M78 49H146" />'},
+ triceps:{label:'ESTENSIONE GOMITO',p1:'<circle cx="112" cy="48" r="11"/><path d="M112 61L112 120L92 158M112 120L132 158M112 79L80 108M112 79L144 108"/>',p2:'<circle cx="112" cy="48" r="11"/><path d="M112 61L112 120L92 158M112 120L132 158M112 79L80 42M112 79L144 42"/>',prop:'<path d="M184 27V160M184 27H158" />'},
+ calf:{label:'ESTENSIONE CAVIGLIA',p1:'<circle cx="112" cy="48" r="11"/><path d="M112 61L112 118L99 154L91 165M112 118L126 154L134 165M112 78L84 98M112 78L140 98"/>',p2:'<circle cx="112" cy="48" r="11"/><path d="M112 61L112 118L99 142L91 153M112 118L126 142L134 153M112 78L84 98M112 78L140 98"/>',prop:'<path d="M67 164H157M72 154V174M152 154V174" />'},
+ core:{label:'CONTROLLO DEL TRONCO',p1:'<circle cx="62" cy="110" r="10"/><path d="M75 110L137 110L174 110M105 110L91 153M137 110L153 153"/>',p2:'<circle cx="62" cy="110" r="10"/><path d="M75 110L137 110L174 110M105 110L82 76M137 110L160 76"/>',prop:'<path d="M40 166H188" />'},
+ carry:{label:'TRASPORTO CARICHI',p1:'<circle cx="112" cy="45" r="11"/><path d="M112 58L112 120L92 158M112 120L132 158M112 76L82 112M112 76L142 112"/>',p2:'<circle cx="118" cy="45" r="11"/><path d="M118 58L118 120L98 158M118 120L138 158M118 76L88 112M118 76L148 112"/>',prop:'<rect x="60" y="106" width="18" height="28" rx="3"/><rect x="151" y="106" width="18" height="28" rx="3"/>'},
+ cardio:{label:'CARDIO CICLICO',p1:'<circle cx="105" cy="52" r="10"/><path d="M105 64L126 105L91 126M126 105L157 140M126 105L91 126M105 76L78 103M105 76L145 85"/>',p2:'<circle cx="105" cy="52" r="10"/><path d="M105 64L126 105L91 126M126 105L157 140M126 105L91 126M105 76L91 88M105 76L158 65"/>',prop:'<circle cx="180" cy="148" r="23"/><path d="M180 125V171M157 148H203M175 125L150 80H185" />'},
+ sled:{label:'SPINTA / TRAZIONE SLITTA',p1:'<circle cx="82" cy="55" r="10"/><path d="M94 64L126 100L155 132L177 154M126 100L100 145M94 78L66 105M94 78L126 91"/>',p2:'<circle cx="82" cy="55" r="10"/><path d="M94 64L126 100L155 132L177 154M126 100L100 145M94 78L66 105M94 78L126 91"/>',prop:'<path d="M160 142H215M170 132V158M205 132V158M178 142L164 92" />'}
+ };
+ const c=cfg[kind]||cfg.carry;
+ const apparatus=machine?'<path d="M35 32V174M35 32H65M35 174H65M65 32V174" stroke="#718091" stroke-width="5" fill="none"/><rect x="59" y="92" width="12" height="34" rx="4" fill="#f28a32"/>':(bar?'<path d="M42 82H198M50 68V96M190 68V96" stroke="#c5ced8" stroke-width="6" stroke-linecap="round"/>':(cable?'<path d="M205 25V174M205 25H180M180 25L145 75" stroke="#8392a3" stroke-width="4" fill="none"/>':(db?'<rect x="68" y="99" width="18" height="10" rx="3" fill="#f28a32"/><rect x="139" y="99" width="18" height="10" rx="3" fill="#f28a32"/>':'')));
+ const extra=unilateral?'<path d="M220 42L235 57L220 72" stroke="#f28a32" stroke-width="3" fill="none"/>':'';
+ const id='exsvg'+Array.from(String(name)).reduce((a,ch)=>((a*33)^ch.charCodeAt(0))>>>0,5381);
+ return `<div class="exercise-animation" role="img" aria-label="Illustrazione SVG specifica: ${esc(name)}"><div class="animation-top"><span>ILLUSTRAZIONE TECNICA SVG</span><span>${c.label}</span></div><svg viewBox="0 0 250 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><marker id="${id}" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#f28a32"/></marker></defs><rect x="3" y="3" width="244" height="184" rx="14" fill="#111820"/>${apparatus}<g stroke="#e9edf2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none">${c.p1}</g><g stroke="#f28a32" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".92">${c.p2}</g><g stroke="#f28a32" stroke-width="2.5" fill="none" marker-end="url(#${id})"><path d="M205 78Q224 92 205 108"/></g><g stroke="#8b98a8" stroke-width="3" fill="none">${c.prop}</g>${extra}<text x="12" y="178" fill="#aeb9c6" font-size="8">START</text><text x="202" y="178" fill="#f5a45e" font-size="8" text-anchor="end">END</text></svg><div class="animation-caption"><b>${esc(name)}</b><small>${esc(equipment||group||'Movimento controllato')} · posa iniziale e fase di movimento</small></div></div>`;
 }
 
-
 function exerciseVideoSearchUrl(name){
- const q=String(name||'').trim()+' esecuzione corretta tutorial palestra';
+ const n=String(name||'').trim();
+ const q=n+' tecnica corretta tutorial esecuzione completa palestra form';
  return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 }
 function exerciseVideoPanel(name){
  const url=exerciseVideoSearchUrl(name);
  return `<div class="video-demo-panel" style="margin:12px 0;padding:14px;border:1px solid rgba(242,138,50,.35);border-radius:14px;background:rgba(242,138,50,.07)">
- <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="font-size:20px">▶</span><b>VIDEO DIMOSTRATIVO</b><span class="pill orange">YouTube</span></div>
- <p class="muted" style="margin:0 0 10px">Ricerca dedicata a <b>${String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b>. Scegli un video che mostri lo stesso attrezzo e la stessa variante.</p>
- <a class="button" href="${url}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:11px 15px;border-radius:10px;background:#e6533d;color:#fff;font-weight:800">Guarda la dimostrazione su YouTube ↗</a>
+ <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="font-size:20px">▶</span><b>VIDEO DIMOSTRATIVO • RICERCA MIRATA</b><span class="pill orange">YouTube</span></div>
+ <p class="muted" style="margin:0 0 10px">Ricerca YouTube specifica per <b>${String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b>. Seleziona un video che mostri lo stesso attrezzo e la stessa variante; controlla autore, tecnica e corrispondenza prima di seguirlo.</p>
+ <a class="button" href="${url}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:11px 15px;border-radius:10px;background:#e6533d;color:#fff;font-weight:800">Cerca dimostrazioni su YouTube ↗</a>
  </div>`;
 }
 
 function renderExerciseGuide(name){
  const g=getExerciseGuide(name),x=EXERCISE_LIBRARY.find(v=>v.name===name)||{};
  const visual=exerciseAnimationSVG(name,x.group,x.equipment);
- $('exerciseGuide').innerHTML=`<div class="guide-card"><div class="row between"><b>GUIDA TECNICA • ${name}</b><span class="pill orange">ANIMAZIONE SVG</span></div>${visual}${exerciseVideoPanel(name)}<div class="guide-grid"><div class="guide-tip"><b>1 · Posizione</b>${g.setup}</div><div class="guide-tip"><b>2 · Esecuzione</b>${g.move}</div><div class="guide-tip"><b>3 · Respirazione</b>${g.breath}</div><div class="guide-tip"><b>4 · Errori da evitare</b>${g.avoid}</div></div><p class="bottomnote">Animazione biomeccanica schematica specifica per esercizio e schema motorio; non sostituisce la dimostrazione dal vivo né le istruzioni della macchina. Regola il movimento in base al comfort articolare.</p></div>`;
+ $('exerciseGuide').innerHTML=`<div class="guide-card"><div class="row between"><b>GUIDA TECNICA • ${name}</b><span class="pill orange">ANIMAZIONE SVG</span></div>${visual}${exerciseVideoPanel(name)}<div class="guide-grid"><div class="guide-tip"><b>1 · Posizione</b>${g.setup}</div><div class="guide-tip"><b>2 · Esecuzione</b>${g.move}</div><div class="guide-tip"><b>3 · Respirazione</b>${g.breath}</div><div class="guide-tip"><b>4 · Errori da evitare</b>${g.avoid}</div></div><p class="bottomnote">Animazione SVG schematica per famiglia di movimento; non sostituisce la dimostrazione dal vivo né le istruzioni della macchina. Regola il movimento in base al comfort articolare.</p></div>`;
 }
 function filterExerciseLibrary(){const q=($('librarySearch')?.value||'').trim().toLowerCase(),g=$('libraryGroup')?.value||'all';const items=EXERCISE_LIBRARY.filter(x=>(g==='all'||x.group===g)&&(!q||(x.name+' '+x.group+' '+x.equipment).toLowerCase().includes(q)));$('libraryCount').textContent=items.length+' esercizi disponibili';$('libraryGrid').innerHTML=items.map(x=>{const im=exerciseAnimationSVG(x.name,x.group,x.equipment);return `<article class="library-item">${im}<div class="libbody"><b>${x.name}</b><div class="library-meta"><span>${x.group}</span><span>${x.equipment}</span></div><p>${x.setup} ${x.move}</p><button class="secondary" onclick="showLibraryExercise(${EXERCISE_LIBRARY.indexOf(x)})">Dettagli tecnici</button><a href="${exerciseVideoSearchUrl(x.name)}" target="_blank" rel="noopener noreferrer" class="secondary" style="display:inline-block;text-decoration:none;margin-top:8px">▶ Video YouTube</a></div></article>`}).join('')||'<div class="empty">Nessun esercizio trovato. Prova un altro termine.</div>';}
 function showLibraryExercise(i){const x=EXERCISE_LIBRARY[i];if(!x)return;const im=exerciseAnimationSVG(x.name,x.group,x.equipment);openModal(x.name,`${im}${exerciseVideoPanel(x.name)}<p><b>Gruppo:</b> ${x.group}</p><p><b>Attrezzatura:</b> ${x.equipment}</p><p><b>Setup:</b> ${x.setup}</p><p><b>Esecuzione:</b> ${x.move}</p><p><b>Respirazione:</b> ${x.breath}</p><p><b>Errori da evitare:</b> ${x.avoid}</p>`);}
@@ -698,9 +812,9 @@ function migrateImportedState(q){
  return q;
 }
 function exportBackup(){
- const payload={app:"Erjon Picari Longevity Coach",version:16,schema:"erjon-longevity-v16",exportedAt:new Date().toISOString(),counts:backupCounts(state),state};
- download("erjon-longevity-coach-backup-v16-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(payload,null,2));
- toast("Backup V16 esportato • "+payload.counts.sessions+" sedute, "+payload.counts.weights+" pesate");
+ const payload={app:"Erjon Picari Longevity Coach",version:21,schema:"erjon-longevity-v21",exportedAt:new Date().toISOString(),counts:backupCounts(state),state};
+ download("erjon-longevity-coach-backup-v21-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(payload,null,2));
+ toast("Backup V20 esportato • "+payload.counts.sessions+" sedute, "+payload.counts.weights+" pesate");
 }
 $("startNext").onclick=()=>{if(!todayCheckin()){$("homeCheckinCard").scrollIntoView({behavior:"smooth"});toast("Prima completa il check-in di oggi");return;}startWorkout(nextPlan())};$("markRest").onclick=()=>{restDay();renderHome()};$("beginWorkout").onclick=begin;$("sessionNote").onchange=()=>{if(workout){workout.notes=$("sessionNote").value;persistWorkoutDraft()}};$("exitWorkout").onclick=()=>{if(confirm("Mettere la seduta in pausa e tornare alla panoramica? La bozza verrà conservata.")){if(workout){workout.notes=$("sessionNote")?.value||workout.notes||"";persistWorkoutDraft();}timerPause();clearInterval(elapsedInterval);setView("home")}};
 $("prevExercise").onclick=()=>{if(exIndex>0){exIndex--;renderExercise();persistWorkoutDraft()}};$("nextExercise").onclick=()=>{if(exIndex<workout.plan.items.length-1){exIndex++;renderExercise();persistWorkoutDraft()}else openModal("Riepilogo seduta",`<p>Hai registrato i dati di ${workout.entries.length} esercizi. Premi “Termina e salva seduta” per archiviarli.</p>`)};$("finishWorkout").onclick=()=>{if(confirm("Salvare la seduta nello storico?"))finish()};$("cancelWorkout").onclick=()=>{if(confirm("Annullare questa seduta e cancellare la bozza?")){timerPause();clearInterval(elapsedInterval);workout=null;state.activeWorkoutDraft=null;save();setView("home")}};$("doneHome").onclick=()=>setView("home");
@@ -1005,7 +1119,7 @@ $("saveEquipment").onclick=saveEquipment;$("exerciseHistorySelect").onchange=ren
 </script>
 
 <script>
-/* V20 Quality & Intelligence: targeted interaction and training-flow layer */
+/* V20.2 Stability & Adaptive Coach: targeted interaction and training-flow layer */
 (()=>{
  const $=id=>document.getElementById(id);
  const safeSave=async()=>{try{await save();return true}catch(e){console.error(e);return false}};
@@ -1252,4 +1366,338 @@ $("saveEquipment").onclick=saveEquipment;$("exerciseHistorySelect").onchange=ren
  };
 })();
 </script>
+
+<script>
+/* V20.2: reliability, symptom differentiation, conservative progression, curated demos, backup integrity */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const safeSave=async()=>{try{await save();return true}catch(e){console.error(e);return false}};
+ const dayKey=()=>new Date().toISOString().slice(0,10);
+ const previousGetArea=window.getAreaSignals||(()=>({}));
+ window.getAreaSignals=function(){
+   const a=previousGetArea();
+   return {...a,weakness:($('homeWeakness')?.value||'no')==='yes',pain:($('homePainNote')?.value||'').trim()};
+ };
+ const previousClassify=window.classifyDay;
+ window.classifyDay=function(c){
+   const a=window.getAreaSignals();
+   if(a.weakness){
+     return {mode:'rest',reason:'Hai segnalato un indebolimento anomalo o una perdita di forza, diverso dalla normale stanchezza. Non iniziare oggi una seduta di forza o HYROX. Se è improvviso, marcato, unilaterale o associato a dolore toracico, difficoltà respiratoria, vertigini o sintomi neurologici, richiedi assistenza urgente; altrimenti chiedi una valutazione sanitaria prima di riprendere.',areas:a};
+   }
+   if(a.pain){
+     return {mode:'rest',reason:'Hai segnalato dolore ('+a.pain+'): oggi non avviare esercizi che possano provocarlo. Il Coach non interpreta il dolore come normale indolenzimento. Riprendi solo quando il movimento è tollerato; se acuto, persistente o insolito, richiedi una valutazione professionale.',areas:a};
+   }
+   const d=previousClassify?previousClassify(c):{mode:'normal',reason:'Recupero da valutare',areas:a};
+   return {...d,areas:a};
+ };
+ // Keep symptom state with the daily record, not only in the live form.
+ const oldSave=$('saveCheckin')?.onclick;
+ if($('saveCheckin')) $('saveCheckin').onclick=async()=>{
+   const weakness=($('homeWeakness')?.value||'no')==='yes';
+   const pain=($('homePainNote')?.value||'').trim();
+   if(oldSave) await oldSave();
+   const today=(state.longevity?.checkins||[]).find(x=>(x.date||'').slice(0,10)===dayKey());
+   if(today){today.weakness=weakness;today.pain=pain;await safeSave();}
+   if(weakness||pain){
+     const d=window.classifyDay(today||{energy:3,sleep:7,soreness:2,stress:2});
+     const el=$('homeCoachDecisionText');if(el)el.textContent=d.reason;
+     const b=$('continueAfterCheckin');if(b){b.textContent='Registra riposo';b.onclick=()=>recordCoachRest(d.reason);}
+   }
+ };
+ // Restore symptom details from saved check-in.
+ const saved=(state.longevity?.checkins||[]).find(x=>(x.date||'').slice(0,10)===dayKey());
+ if(saved){if($('homeWeakness'))$('homeWeakness').value=saved.weakness?'yes':'no';if($('homePainNote'))$('homePainNote').value=saved.pain||'';}
+ // Ensure direct workout entry points cannot bypass pain/weakness decisions.
+ const priorStart=window.startWorkout;
+ window.startWorkout=function(plan){
+   const c=window.todayCheckin?.();
+   if(c&&(c.weakness||c.pain)){
+     setView('home');
+     const d=window.classifyDay(c);
+     window.renderDecision?.(c,d,plan);
+     toast('Allenamento sospeso: prima chiarisci il sintomo segnalato');
+     return;
+   }
+   return priorStart.call(this,plan);
+ };
+ // Progression: increase only after 3 exposures, full target reps, RIR >=2, stable load,
+ // and no recent poor recovery or symptom flags. Suggest the smallest increment, not a forced jump.
+ const originalSignals=window.coachExerciseSignals;
+ window.coachExerciseSignals=function(){
+   const rows=originalSignals?originalSignals():[];
+   const recent=(state.longevity?.checkins||[]).filter(x=>Date.now()-new Date(x.date).getTime()<=7*86400000);
+   const blocked=recent.some(x=>x.weakness||x.pain||x.energy<=2||x.soreness>=4||(x.sleep>0&&x.sleep<5));
+   if(blocked) return rows.map(x=>({...x,action:'riduci o verifica',reason:'Progressione sospesa: negli ultimi 7 giorni è presente un segnale di recupero insufficiente o un sintomo da chiarire.'}));
+   return rows.map(x=>{
+     if(x.action!=='incremento prudente')return x;
+     return {...x,reason:'Tre esposizioni coerenti, ripetizioni target completate e RIR adeguato: se il riscaldamento è normale e non c’è dolore, prova il minimo incremento disponibile (circa 1–2,5% sugli esercizi upper e 2–5% lower), poi rivaluta la tecnica.'};
+   });
+ };
+ window.progressionHint=function(name,targetRange,previous){
+   const s=window.coachExerciseSignals().find(x=>x.name===name);
+   if(s?.action==='incremento prudente')return s.reason;
+   if(s?.action==='riduci o verifica')return s.reason;
+   return 'Mantieni il carico: aumenta prima le ripetizioni con tecnica stabile e 2–3 RIR. Non aumentare se il recupero o il riscaldamento sono peggiori del solito.';
+ };
+ // Curated video demonstrations. Exact videos checked against publisher pages/results during this build.
+ const curated=[
+  {re:/chest press|leg extension|lat machine|lat pulldown/i,url:'https://www.youtube.com/watch?v=Bj_LahW_y6o',title:'UC Davis Health – Leg extension, chest press e lat pulldown',source:'UC Davis Health • video verificato'},
+  {re:/romanian deadlift|stacco rumeno|rdl/i,url:'https://www.youtube.com/watch?v=7j-2w4-P14I',title:'Romanian Deadlift – Nuffield Health',source:'Nuffield Health • video verificato'},
+  {re:/squat|lunge|affondi|leg press|femorali|glute/i,url:'https://youtu.be/vhDuFY9-UTg',title:'Legs workout – dimostrazioni multi-esercizio',source:'Albany State University • pagina dimostrazioni'},
+  {re:/row|pulley|schiena|rematore|trazioni/i,url:'https://youtu.be/3zGjtwGGQqk',title:'Back workout – dimostrazioni multi-esercizio',source:'Albany State University • pagina dimostrazioni'},
+  {re:/bench press|petto|chest fly|pectoral/i,url:'https://youtu.be/_mqMMjMm2kA',title:'Chest workout – dimostrazioni multi-esercizio',source:'Albany State University • pagina dimostrazioni'}
+ ];
+ window.exerciseVideoPanel=function(name){
+   const item=curated.find(x=>x.re.test(String(name||'')));
+   const safe=String(name||'esercizio').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   if(item)return `<div class="video-demo-panel" style="margin:12px 0;padding:14px;border:1px solid rgba(242,138,50,.35);border-radius:14px;background:rgba(242,138,50,.07)"><b>VIDEO DIMOSTRATIVO SELEZIONATO</b><p style="margin:7px 0"><a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.title} ↗</a></p><small class="muted">${item.source}. Contenuto controllato per pertinenza al movimento/famiglia; non sostituisce coaching individuale. Verifica che la variante e l’attrezzo corrispondano.</small></div>`;
+   const url=window.exerciseVideoSearchUrl(name);
+   return `<div class="video-demo-panel" style="margin:12px 0;padding:14px;border:1px solid rgba(242,138,50,.35);border-radius:14px;background:rgba(242,138,50,.07)"><b>RICERCA VIDEO MIRATA</b><p class="muted">Non è disponibile un video individuale verificato per questa variante. Cerca una dimostrazione e verifica attrezzo, presa e tecnica.</p><a href="${url}" target="_blank" rel="noopener noreferrer">Cerca dimostrazioni su YouTube ↗</a></div>`;
+ };
+ // More explicit labels on schematic SVGs; maintain offline operation and reduced-motion preference.
+ const style=document.createElement('style');
+ style.textContent='.animation-top{font-weight:800;letter-spacing:.06em}.animation-caption{line-height:1.45}.library-item svg{width:100%;height:auto;max-height:210px}.guide-card .animation-wrap,.library-item .animation-wrap{overflow:hidden;border-radius:14px}.video-demo-panel a{color:#ffbd72;font-weight:800}#homeWeakness{width:100%;min-height:44px}';
+ document.head.appendChild(style);
+ // Backup v21: validate import/export and retain compatibility with earlier V20 payloads.
+ const oldValidate=window.validateBackupPayload;
+ window.validateBackupPayload=function(payload){
+   const q=oldValidate?oldValidate(payload):payload?.state;
+   if(!q||!Array.isArray(q.sessions)||!Array.isArray(q.weights))throw Error('Backup incompleto: sedute o pesate mancanti');
+   const checkArrays=['longevity','performanceLog','coachReviewHistory','waistMeasurements'];
+   for(const k of checkArrays)if(q[k]!=null&&k!=='longevity'&&!Array.isArray(q[k]))throw Error('Sezione backup non valida: '+k);
+   if(q.longevity&&(!Array.isArray(q.longevity.checkins)||!Array.isArray(q.longevity.activities)))throw Error('Storico check-in non valido');
+   return q;
+ };
+ const originalExport=window.exportBackup;
+ window.exportBackup=function(){
+   const payload={app:'Erjon Picari Longevity Coach',version:21,schema:'erjon-longevity-v21',exportedAt:new Date().toISOString(),counts:backupCounts(state),integrity:{sessions:state.sessions.length,weights:state.weights.length,checkins:(state.longevity?.checkins||[]).length,activities:(state.longevity?.activities||[]).length,checksumNote:'conteggi di controllo; non è una firma crittografica'},state};
+   download('erjon-longevity-coach-backup-v21-'+dayKey()+'.json',JSON.stringify(payload,null,2));
+   toast('Backup V21 esportato • storico e conteggi inclusi');
+ };
+ // Include longitudinal check-in archive in backup count reporting.
+ window.backupCounts=function(x){return {sessions:(x.sessions||[]).length,weights:(x.weights||[]).length,cardio:(x.performanceLog||[]).length,checkins:(x.longevity?.checkins||x.checkins||[]).length,waist:(x.waistMeasurements||[]).length,coachReviews:(x.coachReviewHistory||[]).length};};
+ if($('backupBtn'))$('backupBtn').onclick=window.exportBackup;
+ if($('exportData'))$('exportData').onclick=window.exportBackup;
+})();
+</script>
+
+
+<script>
+/* V21 INTELLIGENT LONGEVITY ENGINE
+   Additive upgrade: post-session feedback, longitudinal reporting,
+   recovery-aware recommendations, progression audit, and equipment filters.
+   Existing V20.2 state/schema is preserved; all new fields are additive.
+*/
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const now=()=>new Date();
+ const isoDay=d=>new Date(d).toISOString().slice(0,10);
+ const arr=v=>Array.isArray(v)?v:[];
+ const ensure=()=>{
+   state.sessions=arr(state.sessions); state.weights=arr(state.weights);
+   state.checkins=arr(state.checkins); state.performanceLog=arr(state.performanceLog);
+   state.longevity=state.longevity||{checkins:[],activities:[]};
+   state.longevity.checkins=arr(state.longevity.checkins);
+   state.longevity.activities=arr(state.longevity.activities);
+   state.coachReviewHistory=arr(state.coachReviewHistory);
+   state.coachProfile=state.coachProfile||{primaryGoal:'recomposition',targetWeight:72,focus:'preserve-muscle'};
+   state.v21=state.v21||{feedback:[],progressionAudit:[],createdAt:now().toISOString()};
+   state.v21.feedback=arr(state.v21.feedback);
+   state.v21.progressionAudit=arr(state.v21.progressionAudit);
+ };
+ ensure();
+
+ const style=document.createElement('style');
+ style.textContent=`
+ #v21Report .metric,#v21Recovery .metric{font-size:clamp(20px,5vw,28px);font-weight:850}
+ .v21-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .v21-tile{min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;background:#111820}
+ .v21-tile small{display:block;color:var(--muted);margin-top:4px;line-height:1.4}
+ .v21-note{border-left:3px solid var(--accent);padding:9px 12px;background:rgba(242,138,50,.07);border-radius:8px}
+ .v21-filter{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+ .v21-filter select{min-width:0;flex:1}
+ @media(max-width:420px){.v21-grid{gap:7px}.v21-tile{padding:9px}}
+ `;
+ document.head.appendChild(style);
+
+ // Dedicated V21 report panel on the existing Longevity screen.
+ const longevity=$('longevity');
+ if(longevity){
+   const grid=longevity.querySelector('.grid');
+   if(grid&&!$('v21Report')){
+     const card=document.createElement('div');
+     card.className='card span12'; card.id='v21Report';
+     card.innerHTML=`<div class="eyebrow">V21 • TREND E CONTINUITÀ</div>
+       <h2>Report mensile Longevity</h2>
+       <p class="muted">Riepilogo descrittivo dei dati registrati negli ultimi 30 giorni. Non è una valutazione clinica.</p>
+       <div id="v21ReportBody" class="v21-grid"></div>
+       <div id="v21ReportAdvice" class="v21-note" style="margin-top:10px"></div>
+       <button class="secondary" id="v21RefreshReport" style="margin-top:10px">Aggiorna report</button>`;
+     grid.appendChild(card);
+   }
+   const report=$('performanceLog');
+   if(report&&!$('v21Recovery')){
+     const card=document.createElement('div');
+     card.className='card span12'; card.id='v21Recovery';
+     card.innerHTML=`<div class="eyebrow">RECUPERO • DISTRIBUZIONE DEL CARICO</div>
+       <h2>Controllo recupero e prossima seduta</h2>
+       <div id="v21RecoveryBody" class="v21-note">In attesa dei dati.</div>
+       <p class="muted">Il suggerimento è prudenziale: il Coach non formula diagnosi e non sostituisce una valutazione professionale.</p>`;
+     report.parentNode.insertBefore(card,report.nextSibling);
+   }
+ }
+
+ function recentCheckins(days=7){
+   const cutoff=Date.now()-days*86400000;
+   return arr(state.longevity?.checkins).filter(x=>new Date(x.date).getTime()>=cutoff);
+ }
+ function avg(xs){const a=xs.map(Number).filter(Number.isFinite);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null;}
+ function renderV21Report(){
+   ensure();
+   const cutoff=Date.now()-30*86400000;
+   const sessions=state.sessions.filter(x=>new Date(x.date||x.completedAt||x.createdAt||0).getTime()>=cutoff);
+   const checks=state.longevity.checkins.filter(x=>new Date(x.date).getTime()>=cutoff);
+   const activities=state.performanceLog.filter(x=>new Date(x.date||x.createdAt||0).getTime()>=cutoff);
+   const w=state.weights.filter(x=>new Date(x.date||0).getTime()>=cutoff);
+   const energy=avg(checks.map(x=>x.energy)),sleep=avg(checks.map(x=>x.sleep)),soreness=avg(checks.map(x=>x.soreness));
+   const body=$('v21ReportBody');
+   if(body) body.innerHTML=[
+    ['Sedute',sessions.length,'completate negli ultimi 30 giorni'],
+    ['Attività cardio',activities.length,'registrazioni cardio / HYROX'],
+    ['Energia media',energy===null?'—':energy.toFixed(1)+'/5',`${checks.length} check-in registrati`],
+    ['Sonno medio',sleep===null?'—':sleep.toFixed(1)+' h','solo giorni con dato registrato'],
+    ['Indolenzimento',soreness===null?'—':soreness.toFixed(1)+'/5','media soggettiva'],
+    ['Pesate',w.length,'misurazioni negli ultimi 30 giorni']
+   ].map(([k,v,d])=>`<div class="v21-tile"><small>${esc(k)}</small><div class="metric">${esc(v)}</div><small>${esc(d)}</small></div>`).join('');
+   const advice=$('v21ReportAdvice');
+   if(advice){
+    let msg='Dati ancora limitati: registra con continuità sedute, check-in e pesate per rendere il report più utile.';
+    if(checks.length>=4){
+      if((energy!==null&&energy<2.8)||(sleep!==null&&sleep<6)||(soreness!==null&&soreness>=3.5))
+       msg='Nel periodo compaiono segnali medi di recupero non ottimale. Consolida i carichi, evita di aumentare volume e intensità insieme e rivaluta dopo alcuni giorni.';
+      else if(sessions.length>=6&&energy>=3.5&&soreness!==null&&soreness<3)
+       msg='Continuità e segnali soggettivi complessivamente favorevoli. Prosegui con progressione graduale, senza cercare aumenti se tecnica o RIR peggiorano.';
+      else msg='Andamento intermedio: mantieni la programmazione e valuta la risposta alle singole sedute, non solo la media mensile.';
+    }
+    advice.textContent=msg;
+   }
+   const rb=$('v21RecoveryBody');
+   if(rb){
+    const c=recentCheckins(7);
+    const e=avg(c.map(x=>x.energy)),sl=avg(c.map(x=>x.sleep)),so=avg(c.map(x=>x.soreness));
+    const red=c.some(x=>x.weakness||String(x.pain||'').trim()||+x.energy<=2||+x.soreness>=4);
+    rb.textContent=red?'Sono presenti segnali recenti da chiarire (dolore, debolezza anomala o recupero molto basso): non aumentare i carichi. Se c’è dolore, evita il movimento che lo provoca; per debolezza insolita o sintomi importanti richiedi una valutazione sanitaria.':
+      c.length<2?'Servono almeno due check-in recenti per stimare una tendenza. Nel dubbio mantieni la seduta conservativa.':
+      `Ultimi 7 giorni: energia media ${e?.toFixed(1)??'—'}/5, sonno ${sl?.toFixed(1)??'—'} h, indolenzimento ${so?.toFixed(1)??'—'}/5. ${e<3||sl<6||so>=3.5?'Consolida o riduci temporaneamente il volume.':'Puoi seguire il piano previsto, mantenendo 2–3 RIR e tecnica stabile.'}`;
+   }
+ }
+ $('v21RefreshReport')?.addEventListener('click',renderV21Report);
+
+ // Post-workout feedback: store effort, enjoyment, and recovery impact without altering
+ // historical session records. Injected after a workout is completed.
+ function showPostWorkoutFeedback(){
+   ensure();
+   if($('v21FeedbackCard'))return;
+   const host=$('workout');
+   if(!host)return;
+   const card=document.createElement('div');
+   card.className='card';card.id='v21FeedbackCard';card.style.marginTop='14px';
+   card.innerHTML=`<div class="eyebrow">V21 • APPRENDIMENTO DEL COACH</div>
+    <h2>Com'è andata la seduta?</h2>
+    <p class="muted">La tua risposta aiuta a regolare la prossima esposizione. Non serve arrivare al limite.</p>
+    <div class="field"><label>IMPEGNO PERCEPITO (RPE 1–10)</label><select id="v21Rpe"><option value="5">5 • Facile</option><option value="6">6</option><option value="7" selected>7 • Impegnativo ma gestibile</option><option value="8">8</option><option value="9">9 • Molto impegnativo</option><option value="10">10 • Massimale</option></select></div>
+    <div class="field"><label>QUALITÀ DELLA SEDUTA</label><select id="v21Quality"><option value="good">Buona: tecnica e controllo</option><option value="mixed">Discontinua: alcune difficoltà</option><option value="poor">Scarsa: tecnica o prestazione peggiorata</option></select></div>
+    <div class="field"><label>RECUPERO ATTESO</label><select id="v21Recovery"><option value="normal">Normale</option><option value="long">Più lungo del solito</option><option value="poor">Molto difficile / non recuperato</option></select></div>
+    <div class="field"><label>NOTE (FACOLTATIVE)</label><input id="v21FeedbackNote" maxlength="180" placeholder="Es. spalla affaticata, energia buona…"></div>
+    <button id="v21SaveFeedback">Salva feedback</button>`;
+   host.appendChild(card);
+   $('v21SaveFeedback')?.addEventListener('click',async()=>{
+     const f={date:now().toISOString(),rpe:+$('v21Rpe').value,quality:$('v21Quality').value,recovery:$('v21Recovery').value,note:$('v21FeedbackNote').value.trim()};
+     state.v21.feedback.push(f);state.v21.feedback=state.v21.feedback.slice(-500);
+     await save();renderV21Report();toast('Feedback salvato: il Coach lo userà nelle prossime revisioni');
+     $('v21SaveFeedback').disabled=true;$('v21SaveFeedback').textContent='Feedback registrato';
+   });
+ }
+ // Observe completion state without replacing the existing workout flow.
+ const finish=$('finishWorkout');
+ if(finish){
+   finish.addEventListener('click',()=>setTimeout(()=>{
+     const active=$('activeWorkout');
+     if(active&&getComputedStyle(active).display==='none')showPostWorkoutFeedback();
+   },250));
+ }
+
+ // Apply feedback as an additional progression brake. Existing progression rules remain
+ // authoritative; this layer can only downgrade an increase, never create one.
+ const baseSignals=window.coachExerciseSignals;
+ if(typeof baseSignals==='function'){
+  window.coachExerciseSignals=function(){
+   const rows=baseSignals();
+   const fb=state.v21.feedback.slice(-3);
+   const brake=fb.some(x=>x.rpe>=9||x.quality==='poor'||x.recovery==='poor'||x.recovery==='long');
+   if(!brake)return rows;
+   return rows.map(x=>x.action==='incremento prudente'?{...x,action:'mantieni',reason:'Progressione rinviata: gli ultimi feedback indicano sedute molto impegnative o recupero prolungato. Consolida il carico e rivaluta dopo una seduta ben recuperata.'}:x);
+  };
+ }
+
+ // Log progression decisions for auditability; does not automatically change any load.
+ const oldReview=$('runAutoReview');
+ if(oldReview) oldReview.addEventListener('click',()=>{
+   try{
+    const rows=window.coachExerciseSignals?.()||[];
+    state.v21.progressionAudit.push({date:now().toISOString(),items:rows.map(x=>({name:x.name,action:x.action,reason:x.reason||''}))});
+    state.v21.progressionAudit=state.v21.progressionAudit.slice(-100);
+    save();
+   }catch(e){console.warn('V21 progression audit',e);}
+ });
+
+ // Equipment filter for the existing exercise library, only if its container is present.
+ const lib=$('exerciseLibrary')||$('libraryList')||$('exerciseList');
+ if(lib&&!$('v21EquipmentFilter')){
+   const wrap=document.createElement('div');wrap.className='v21-filter';wrap.id='v21EquipmentFilter';
+   wrap.innerHTML=`<select id="v21EquipSelect" aria-label="Filtra esercizi per attrezzatura">
+    <option value="">Tutte le attrezzature</option><option value="panatta">Panatta</option>
+    <option value="dhz">TITAN / DHZ</option><option value="presti">Presti / Lacertosus</option>
+    <option value="kingsbox">KingsBox</option><option value="manubri">Manubri / bilancieri</option>
+    <option value="cardio">SkiErg / vogatore / tapis roulant</option></select>`;
+   lib.parentNode.insertBefore(wrap,lib);
+   $('v21EquipSelect')?.addEventListener('change',()=>{
+     const q=$('v21EquipSelect').value.toLowerCase();
+     [...lib.children].forEach(el=>{
+       if(!q){el.hidden=false;return;}
+       const t=(el.innerText||'').toLowerCase();
+       const map={panatta:/panatta|chest press|leg press|lat machine/,dhz:/dhz|titan|mechanix/,presti:/presti|lacertosus|certosus/,kingsbox:/kingsbox|rack|functional/,manubri:/manubri|bilanciere|dumbbell|barbell/,cardio:/ski.?erg|vogatore|rower|tapis|treadmill|cyclette/};
+       el.hidden=!(map[q]||new RegExp(q)).test(t);
+     });
+   });
+ }
+
+ // Extend backup payload with V21 longitudinal additions. Preserve V20 imports.
+ const exportBtn=$('exportData'),backupBtn=$('backupBtn');
+ function exportV21(){
+   ensure();
+   const payload={app:'Erjon Picari Longevity Coach',version:21,schema:'erjon-longevity-v21',exportedAt:now().toISOString(),
+    counts:{sessions:state.sessions.length,weights:state.weights.length,checkins:state.longevity.checkins.length,feedback:state.v21.feedback.length,progressionAudits:state.v21.progressionAudit.length},
+    state};
+   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='erjon-longevity-v21-'+isoDay(now())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   if(typeof toast==='function')toast('Backup V21 esportato con feedback e audit progressione');
+ }
+ if(exportBtn)exportBtn.onclick=exportV21;
+ if(backupBtn)backupBtn.onclick=exportV21;
+
+ // Keep V21 additions in IndexedDB/local emergency copy via the existing save path.
+ const originalSave=window.save;
+ window.save=async function(){ensure();return originalSave?originalSave.apply(this,arguments):undefined;};
+
+ // Report refresh on initial page render and when user returns to the Longevity tab.
+ renderV21Report();
+ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setTimeout(renderV21Report,50)));
+ window.renderV21Report=renderV21Report;
+})();
+</script>
+
 </body></html>
