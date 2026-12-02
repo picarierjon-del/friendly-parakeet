@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11151a">
-<meta name="description" content="Erjon Picari Longevity Coach V18 — allenamento adattivo, libreria esercizi, timer vocale e monitoraggio longevity offline.">
-<title>Erjon Picari Longevity Coach — V18 iPhone Edition • Longevity & Hybrid Engine</title>
+<meta name="description" content="Erjon Picari Longevity Coach V20 — allenamento adattivo, libreria esercizi, timer vocale e monitoraggio longevity offline.">
+<title>Erjon Picari Longevity Coach — V20 Quality & Intelligence • Longevity & Hybrid Engine</title>
 <style>
 :root{--bg:#101419;--panel:#191f26;--panel2:#202832;--line:#303a45;--text:#f4f6f8;--muted:#aab4bf;--accent:#f07835;--accent2:#ff9a57;--good:#58c58a;--warn:#f2c15c;--bad:#ed7777;--r:18px}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#29313a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -68,6 +68,63 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 html{scroll-padding-top:145px}body{overflow-x:hidden}.top{min-width:0;align-items:flex-start}.brand{min-width:0;flex:1}.brand b{display:block;max-width:58vw;white-space:normal;line-height:1.2;font-size:12px}.top .actions{flex:0 0 auto;gap:5px}.top .actions button{font-size:11px;padding:8px 9px}nav{max-width:100%;padding:0 10px 8px;overscroll-behavior-x:contain;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:0 0 auto}.grid>*{min-width:0}.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi .card{padding:10px 8px}.kpi .muted{font-size:10px!important;min-height:2.6em;overflow-wrap:anywhere}.kpi .metric{font-size:clamp(17px,5vw,22px)}.card{overflow-wrap:anywhere}.field input,.field select,input,select{font-size:16px;min-height:44px}.actions button{min-height:44px}.mobile-checkin{border:1px solid #70452d;background:linear-gradient(145deg,#28221f,#192129);margin:0 0 14px}.coach-decision{padding:12px;border:1px solid var(--line);border-radius:13px;background:#111820;margin-top:12px}.coach-decision strong{color:var(--accent2)}.warmup-card,.cooldown-card{border:1px solid #70452d;background:linear-gradient(140deg,#2a211c,#171f27)}.warmup-card h2,.cooldown-card h2{color:#ffb27f}
 @media(max-width:520px){.kpi{gap:6px}.kpi .card{padding:9px 7px}.kpi .muted{font-size:9px!important}.top .actions #installHelp{display:none}nav{margin-top:8px}main{padding-top:12px}.brand small{display:none}}
 @media(orientation:landscape) and (max-height:500px){header{position:relative}.modalinner{max-height:78vh}}
+
+/* V19 mobile usability and dashboard repair */
+@media(max-width:700px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  header{padding:10px 12px;min-height:unset}
+  .top{align-items:flex-start;flex-wrap:wrap}
+  nav{display:flex!important;gap:8px!important;overflow-x:auto!important;overscroll-behavior-x:contain;white-space:nowrap;padding:8px 10px 12px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100vw}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;min-height:52px;min-width:108px;padding:13px 16px!important;font-size:14px!important;border-radius:16px!important}
+  button,.actions button,.timer-controls button{min-height:48px;touch-action:manipulation}
+  .actions{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+  .actions button{width:100%;min-width:0}
+  .grid{grid-template-columns:minmax(0,1fr)!important}
+  .grid>.field,.grid>.card,.kpi>.card{grid-column:1/-1!important;min-width:0!important;width:100%!important}
+  .kpi{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .kpi .card{padding:14px!important;min-width:0!important}
+  .kpi .card *{overflow-wrap:anywhere;word-break:normal}
+  .kpi .muted{font-size:12px!important;line-height:1.35!important}
+  .kpi strong,.kpi b,.kpi .value{font-size:clamp(20px,6vw,28px)!important;white-space:normal!important}
+  .card{min-width:0!important;overflow-wrap:anywhere}
+  .row{min-width:0;flex-wrap:wrap}
+  .row>*{min-width:0}
+  input,select,textarea{font-size:16px!important;min-height:50px;max-width:100%}
+  .field label{display:block;line-height:1.3;white-space:normal}
+  .mobile-checkin{order:-10}
+  #homeCheckinCard{scroll-margin-top:150px}
+  .coach-decision{overflow-wrap:anywhere}
+  .exercise,.exercise-guide,.guide-card{max-width:100%;overflow:hidden}
+  .timer-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media(min-width:701px){
+  .body-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+.body-map-grid{margin-top:10px}
+.body-map-grid .field{min-width:0}
+.v19-guided{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:#131a21}
+.v19-guided h3{margin:0 0 8px}
+.v19-step{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #303a45}
+.v19-step:last-child{border-bottom:0}
+.v19-step .num{flex:0 0 28px}
+.v19-step p{margin:3px 0 0;color:var(--muted)}
+.v19-badge{display:inline-block;padding:5px 9px;border-radius:999px;background:#493020;color:#ffc092;font-weight:800;font-size:12px}
+.v19-external{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+
+
+/* V20 quality pass: legibility, interaction and safe mobile layout */
+:root{scroll-padding-top:150px}
+@media(max-width:700px){
+  body{overflow-x:hidden}
+  main,.main,.wrap,.container{max-width:100%;min-width:0}
+  .kpi,.stats,.metrics,.metric-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .kpi>*,.stats>*,.metrics>*,.metric-grid>*{min-width:0!important;width:auto!important;max-width:100%;overflow-wrap:anywhere}
+  .kpi small,.stats small,.metrics small,.metric-grid small{display:block;white-space:normal!important;line-height:1.35}
+  .kpi strong,.stats strong,.metrics strong,.metric-grid strong{display:block;white-space:normal!important;line-height:1.15}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+  button{min-height:48px}
+}
 </style>
 </head>
 <body>
@@ -95,7 +152,31 @@ html{scroll-padding-top:145px}body{overflow-x:hidden}.top{min-width:0;align-item
    <div class="actions"><button id="startNext">Inizia allenamento</button><button class="secondary" id="markRest">Segna riposo</button></div>
   </div>
   <div class="card span4"><div class="eyebrow">REGOLA D'ORO</div><h2>Niente recuperi doppi.</h2><p class="muted">Se salti un giorno, segna riposo e riprendi dalla prossima seduta in ordine. Non comprimere due allenamenti nello stesso giorno.</p></div>
-  <div class="card mobile-checkin span12" id="homeCheckinCard"><div class="eyebrow">PRIMA DI OGNI SEDUTA</div><h2>Check-in di oggi</h2><p class="muted">Registra come stai prima di iniziare. Il Coach ti spiegherà subito se conferma, modifica o alleggerisce la seduta.</p><div class="grid"><div class="field span6"><label>SONNO (ORE)</label><input id="homeSleep" type="number" min="0" max="24" step=".25" placeholder="7.5"></div><div class="field span6"><label>ENERGIA (1–5)</label><select id="homeEnergy"><option value="5">5 • Ottima</option><option value="4" selected>4 • Buona</option><option value="3">3 • Normale</option><option value="2">2 • Bassa</option><option value="1">1 • Molto bassa</option></select></div><div class="field span6"><label>INDOLENZIMENTO (1–5)</label><select id="homeSoreness"><option value="1">1 • Assente</option><option value="2">2 • Lieve</option><option value="3" selected>3 • Moderato</option><option value="4">4 • Alto</option><option value="5">5 • Molto alto</option></select></div><div class="field span6"><label>STRESS (1–5)</label><select id="homeStress"><option value="1">1 • Basso</option><option value="2">2 • Basso-moderato</option><option value="3" selected>3 • Medio</option><option value="4">4 • Alto</option><option value="5">5 • Molto alto</option></select></div></div><div class="field" style="margin-top:10px"><label>PESO DI OGGI (KG) • FACOLTATIVO</label><input id="weightInput" type="number" step=".1" placeholder="es. 76.5"></div><div class="field" style="margin-top:9px"><label>VITA (CM) • FACOLTATIVA</label><input id="waistInput" type="number" step=".1" min="40" max="200" placeholder="es. 88.5"></div><div class="actions" style="margin-top:12px"><button id="saveCheckin">Salva check-in e valuta seduta</button><button class="secondary" id="continueAfterCheckin" style="display:none">Continua al programma</button></div><div class="coach-decision" id="homeCoachDecision" aria-live="polite"><strong>Decisione del Coach</strong><p class="muted" id="homeCoachDecisionText">Completa il check-in per vedere la spiegazione della seduta.</p></div></div>
+  <div class="card mobile-checkin span12" id="homeCheckinCard"><div class="eyebrow">PRIMA DI OGNI SEDUTA</div><h2>Check-in di oggi</h2><p class="muted">Registra come stai prima di iniziare. Il Coach ti spiegherà subito se conferma, modifica o alleggerisce la seduta.</p><div class="grid"><div class="field span6"><label>SONNO (ORE)</label><input id="homeSleep" type="number" min="0" max="24" step=".25" placeholder="7.5"></div><div class="field span6"><label>ENERGIA (1–5)</label><select id="homeEnergy"><option value="5">5 • Ottima</option><option value="4" selected>4 • Buona</option><option value="3">3 • Normale</option><option value="2">2 • Bassa</option><option value="1">1 • Molto bassa</option></select></div><div class="field span6"><label>INDOLENZIMENTO (1–5)</label><select id="homeSoreness"><option value="1">1 • Assente</option><option value="2">2 • Lieve</option><option value="3" selected>3 • Moderato</option><option value="4">4 • Alto</option><option value="5">5 • Molto alto</option></select></div><div class="field span6"><label>STRESS (1–5)</label><select id="homeStress"><option value="1">1 • Basso</option><option value="2">2 • Basso-moderato</option><option value="3" selected>3 • Medio</option><option value="4">4 • Alto</option><option value="5">5 • Molto alto</option></select></div></div>
+<div class="v19-guided" id="v19BodyCheckin">
+ <h3>Come stanno i gruppi muscolari?</h3>
+ <p class="muted">Indica l'indolenzimento muscolare, non il dolore articolare. Se avverti dolore acuto o insolito, non allenare quella zona.</p>
+ <div class="body-map-grid">
+  <div class="field"><label>GAMBE E GLUTEI</label><select id="homeLegSoreness"><option value="0">0 • Freschi</option><option value="1">1 • Lieve</option><option value="2">2 • Moderato</option><option value="3">3 • Alto</option><option value="4">4 • Molto alto</option></select></div>
+  <div class="field"><label>PARTE SUPERIORE</label><select id="homeUpperSoreness"><option value="0">0 • Fresca</option><option value="1">1 • Lieve</option><option value="2">2 • Moderato</option><option value="3">3 • Alto</option><option value="4">4 • Molto alto</option></select></div>
+  <div class="field"><label>SCHIENA</label><select id="homeBackSoreness"><option value="0">0 • Fresca</option><option value="1">1 • Lieve</option><option value="2">2 • Moderato</option><option value="3">3 • Alto</option><option value="4">4 • Molto alto</option></select></div>
+  <div class="field"><label>SPALLE</label><select id="homeShoulderSoreness"><option value="0">0 • Fresche</option><option value="1">1 • Lieve</option><option value="2">2 • Moderato</option><option value="3">3 • Alto</option><option value="4">4 • Molto alto</option></select></div>
+ </div>
+ <div class="field" style="margin-top:10px"><label>DOLORE ARTICOLARE O MOVIMENTO DA EVITARE? (FACOLTATIVO)</label><input id="homePainNote" maxlength="160" placeholder="Es. spalla destra durante la spinta"></div>
+</div>
+<div class="v19-external" id="v19ExternalActivity">
+ <h3>Hai già svolto un allenamento con un'altra app?</h3>
+ <p class="muted">Registralo qui: il Coach lo conterà nello storico e nel carico settimanale, evitando di confonderlo con una seduta guidata.</p>
+ <div class="body-map-grid">
+  <div class="field"><label>TIPO DI ATTIVITÀ</label><select id="v19ExternalType"><option>Running</option><option>HYROX</option><option>Forza / Pesi</option><option>SkiErg</option><option>Vogatore</option><option>Ciclismo</option><option>Camminata</option><option>Altro</option></select></div>
+  <div class="field"><label>DURATA (MINUTI)</label><input id="v19ExternalDuration" type="number" min="1" max="600" placeholder="45"></div>
+  <div class="field"><label>INTENSITÀ PERCEPITA (RPE 1–10)</label><select id="v19ExternalRpe"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+  <div class="field"><label>APP / FONTE (FACOLTATIVA)</label><input id="v19ExternalSource" maxlength="80" placeholder="Garmin, Strava, Apple Fitness…"></div>
+ </div>
+ <div class="actions"><button type="button" class="secondary" id="v19SaveExternal">Registra allenamento esterno</button></div>
+ <p class="muted" id="v19ExternalStatus" aria-live="polite">Gli allenamenti importati sono etichettati come esterni e non duplicano le sedute guidate.</p>
+</div>
+<div class="field" style="margin-top:10px"><label>PESO DI OGGI (KG) • FACOLTATIVO</label><input id="weightInput" type="number" step=".1" placeholder="es. 76.5"></div><div class="field" style="margin-top:9px"><label>VITA (CM) • FACOLTATIVA</label><input id="waistInput" type="number" step=".1" min="40" max="200" placeholder="es. 88.5"></div><div class="actions" style="margin-top:12px"><button id="saveCheckin">Salva check-in e valuta seduta</button><button class="secondary" id="continueAfterCheckin" style="display:none">Continua al programma</button></div><div class="coach-decision" id="homeCoachDecision" aria-live="polite"><strong>Decisione del Coach</strong><p class="muted" id="homeCoachDecisionText">Completa il check-in per vedere la spiegazione della seduta.</p></div></div>
   <div class="card span6"><h2>Linee guida</h2><div class="step"><span class="num">1</span><div><b>Forza prima di tutto</b><div class="muted">Mantieni carichi e tecnica; lascia 1–3 ripetizioni in riserva.</div></div></div><div class="step"><span class="num">2</span><div><b>Dimagrimento graduale</b><div class="muted">Indicativamente 0,25–0,5 kg a settimana.</div></div></div><div class="step"><span class="num">3</span><div><b>Recupero intelligente</b><div class="muted">Se sei scarico, riduci gli accessori o fai riposo.</div></div></div></div>
  </div>
  <div class="card span12" id="recompCoachCard" style="margin-top:14px"><div class="eyebrow">V12 • RECOMP INTELLIGENCE</div><div class="row between wrap"><h2>La regia del Coach</h2><span class="pill orange">Obiettivo 72 kg</span></div><p class="muted">Il Coach mette insieme andamento del peso, allenamenti e check-in. Le proposte sono spiegate e non cambiano la scheda o i carichi senza il tuo consenso.</p><div id="recompCoachReport">Raccolta dati in corso…</div><div class="actions"><button class="secondary" id="recalcRecomp">Aggiorna analisi</button><button id="openPlanFromCoach">Vedi programmazione</button></div></div>
@@ -104,7 +185,17 @@ html{scroll-padding-top:145px}body{overflow-x:hidden}.top{min-width:0;align-item
 <section class="view" id="workout">
  <div class="row between wrap"><div><div class="eyebrow">SESSIONE GUIDATA</div><h1 id="workoutHeading">Allenamento</h1></div><button class="ghost" id="exitWorkout">Esci</button></div>
  <div id="workoutIntro" class="card">
-  <h2>Prima di iniziare</h2><div class="card warmup-card" style="margin:10px 0"><div class="eyebrow">FASE 1 • RISCALDAMENTO GUIDATO</div><h2>5–8 minuti prima dei pesi</h2><div class="step"><span class="num">1</span><div><b>Tapis roulant oppure cyclette</b><div class="muted">5–8 minuti facili, aumentando gradualmente. Devi riuscire a parlare senza affanno; scegli l’attrezzo più comodo e disponibile.</div></div></div><div class="step"><span class="num">2</span><div><b>Mobilità e attivazione</b><div class="muted">2–3 minuti mirati: anche e caviglie per gambe; mobilità toracica e controllo scapolare per parte superiore, senza movimenti dolorosi.</div></div></div><div class="step"><span class="num">3</span><div><b>Serie di avvicinamento</b><div class="muted">1–3 serie progressive e leggere del primo esercizio. Non sono serie allenanti.</div></div></div></div><div class="card" style="margin:10px 0;text-align:left"><div class="eyebrow">PERCHÉ QUESTA SEDUTA</div><p class="muted" id="workoutRationale">La seduta segue l’obiettivo attivo e la distribuzione settimanale prevista.</p></div><div class="step"><span class="num">1</span><div><b>Riscaldamento generale</b><div class="muted">5–7 minuti di cyclette o tapis roulant facile.</div></div></div>
+  <h2>Prima di iniziare</h2>
+<div class="v19-guided" id="v19SessionFlow">
+ <div class="eyebrow">PERCORSO GUIDATO • PRIMA DI OGNI ESERCIZIO</div>
+ <h3>1. Riscaldamento generale</h3>
+ <div class="v19-step"><span class="num">1</span><div><b>Tapis roulant o cyclette • 5–8 minuti</b><p>Inizia molto facile e aumenta gradualmente. Intensità conversazionale, senza affanno.</p></div></div>
+ <h3>2. Mobilità mirata</h3>
+ <div id="v19MobilitySteps"></div>
+ <h3>3. Attivazione e serie di avvicinamento</h3>
+ <div class="v19-step"><span class="num">✓</span><div><b>Prima del primo esercizio</b><p>1–3 serie progressive leggere, senza fatica, per preparare il gesto. Poi avvia la sessione.</p></div></div>
+</div>
+<div class="card warmup-card" style="margin:10px 0"><div class="eyebrow">FASE 1 • RISCALDAMENTO GUIDATO</div><h2>5–8 minuti prima dei pesi</h2><div class="step"><span class="num">1</span><div><b>Tapis roulant oppure cyclette</b><div class="muted">5–8 minuti facili, aumentando gradualmente. Devi riuscire a parlare senza affanno; scegli l’attrezzo più comodo e disponibile.</div></div></div><div class="step"><span class="num">2</span><div><b>Mobilità e attivazione</b><div class="muted">2–3 minuti mirati: anche e caviglie per gambe; mobilità toracica e controllo scapolare per parte superiore, senza movimenti dolorosi.</div></div></div><div class="step"><span class="num">3</span><div><b>Serie di avvicinamento</b><div class="muted">1–3 serie progressive e leggere del primo esercizio. Non sono serie allenanti.</div></div></div></div><div class="card" style="margin:10px 0;text-align:left"><div class="eyebrow">PERCHÉ QUESTA SEDUTA</div><p class="muted" id="workoutRationale">La seduta segue l’obiettivo attivo e la distribuzione settimanale prevista.</p></div><div class="step"><span class="num">1</span><div><b>Riscaldamento generale</b><div class="muted">5–7 minuti di cyclette o tapis roulant facile.</div></div></div>
   <div class="step"><span class="num">2</span><div><b>Preparazione specifica</b><div class="muted">1–2 serie leggere del primo esercizio, non conteggiate come serie allenanti.</div></div></div>
   <div class="step"><span class="num">3</span><div><b>Riscaldamento specifico</b><div class="muted">Prima del primo esercizio: 1–2 serie di avvicinamento con carico facile. Aumenta gradualmente senza affaticarti; non sono serie allenanti.</div></div></div>
   <div class="step"><span class="num">4</span><div><b>Controlla come ti senti</b><div class="muted">Se compare dolore articolare, non forzare: interrompi quel movimento e scegli solo una variante ben tollerata.</div></div></div>
@@ -216,7 +307,7 @@ html{scroll-padding-top:145px}body{overflow-x:hidden}.top{min-width:0;align-item
  <div class="card"><h2>Profilo</h2><div class="grid"><div class="field span6"><label>PESO INIZIALE (KG)</label><input id="initialWeight" type="number" step=".1" value="78"></div><div class="field span6"><label>OBIETTIVO (KG)</label><input id="targetWeight" type="number" step=".1" value="72.5"></div><div class="field span6"><label>ALTEZZA (CM)</label><input id="height" type="number" value="170"></div><div class="field span6"><label>RECUPERO PREDEFINITO (SEC)</label><input id="defaultRest" type="number" value="90"></div></div><button style="margin-top:12px" id="saveSettings">Salva impostazioni</button></div>
  <div class="card" style="margin-top:14px"><h2>Backup e ripristino</h2><p class="muted">I dati sono salvati sul dispositivo tramite IndexedDB, con copia di sicurezza locale. Ogni 10 salvataggi viene creato uno snapshot automatico in IndexedDB (ultimi 20). Esporta comunque il JSON e conservalo fuori dal dispositivo.</p><div class="actions"><button id="exportData">Esporta backup JSON</button><button class="secondary" id="importData">Importa backup</button><button class="secondary" id="restoreSnapshot">Ripristina snapshot</button><input id="fileInput" type="file" accept="application/json" hidden></div></div>
  <div class="card" style="margin-top:14px"><h2>Privacy e funzionamento</h2><p class="muted">Questa app funziona localmente e non invia i tuoi allenamenti a server. IndexedDB è l'archivio principale; LocalStorage conserva preferenze e una copia di emergenza. Se cancelli i dati del browser o cambi dispositivo, usa il backup per trasferirli.</p><button class="danger" id="resetData">Azzera tutti i dati</button></div>
- <p class="bottomnote">V18 MASTER • Adaptive Coach Cycle • App web locale • Non sostituisce la valutazione di un professionista. Interrompi gli esercizi che provocano dolore.</p>
+ <p class="bottomnote">V19 MASTER • Adaptive Coach Experience • App web locale • Non sostituisce la valutazione di un professionista. Interrompi gli esercizi che provocano dolore.</p>
 </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -911,5 +1002,254 @@ $("coachRest").onclick=()=>{restDay();$("coachAdvice").textContent="Riposo regis
 $("saveEquipment").onclick=saveEquipment;$("exerciseHistorySelect").onchange=renderExerciseChart;
 
 (async()=>{try{await load();renderHome();renderPlan();renderHistory();loadSettings();renderEquipment();renderProgress();restoreWorkoutDraft()}catch(e){console.error(e);alert("Impossibile inizializzare il database locale. Prova ad aprire il file con un browser aggiornato.")}})();
+</script>
+
+<script>
+/* V20 Quality & Intelligence: targeted interaction and training-flow layer */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const safeSave=async()=>{try{await save();return true}catch(e){console.error(e);return false}};
+ const getToday=()=>new Date().toISOString().slice(0,10);
+ const currentCheckin=()=>todayCheckin();
+ function getAreaSignals(){
+  return {legs:+$('homeLegSoreness')?.value||0,upper:+$('homeUpperSoreness')?.value||0,back:+$('homeBackSoreness')?.value||0,shoulders:+$('homeShoulderSoreness')?.value||0,pain:($('homePainNote')?.value||'').trim()};
+ }
+ function classifyDay(c){
+  const a=getAreaSignals();
+  const redFlags=(c.energy<=1)||(c.sleep>0&&c.sleep<4)||(c.stress>=5&&c.soreness>=4);
+  const overallRecovery=(c.energy<=2)||(c.soreness>=4)||(c.stress>=5)||(c.sleep>0&&c.sleep<5);
+  let mode='normal',reason='I segnali sono compatibili con la seduta prevista: mantieni 1–3 ripetizioni in riserva e valuta il riscaldamento.';
+  if(redFlags){mode='rest';reason='Oggi il recupero è prioritario: il Coach registra una proposta di riposo. Non recuperare la seduta persa domani con un doppio allenamento.';}
+  else if(overallRecovery){mode='reduced';reason='I segnali generali indicano fatica: riduci il volume del 30–40%, evita record e mantieni uno sforzo facile-moderato.';}
+  else if(a.legs>=3&&a.upper<=1&&a.back<=1&&a.shoulders<=1){mode='upper';reason='Le gambe sono molto indolenzite ma la parte superiore risulta disponibile: il Coach propone una seduta upper o mobilità, senza caricare le gambe.';}
+  else if((a.upper>=3||a.shoulders>=3||a.back>=3)&&a.legs<=1){mode='lower';reason='La parte superiore è molto indolenzita ma le gambe risultano disponibili: il Coach propone una seduta lower, evitando esercizi che richiedono la zona affaticata.';}
+  else if(a.legs>=3||a.upper>=3||a.back>=3||a.shoulders>=3){mode='swap_or_recover';reason='È presente indolenzimento elevato in più distretti: il Coach propone recupero attivo o una seduta alternativa non dolorosa, senza forzare.';}
+  if(a.pain){mode='pain_review';reason='Hai segnalato un dolore o movimento da evitare ('+a.pain+'). Non usare il semplice indolenzimento per decidere: escludi i movimenti che provocano dolore e valuta un professionista se il dolore è acuto, persistente o insolito.';}
+  return {mode,reason,areas:a};
+ }
+ function mobilityHTML(plan){
+  const name=(plan?.name||'').toLowerCase(),items=(plan?.items||[]).map(x=>(x[0]||'').toLowerCase()).join(' ');
+  const lower=/lower|leg|gambe|glute|squat|lunge|stacco/.test(name+' '+items);
+  const upper=/upper|petto|chest|row|pulley|spalla|shoulder|press/.test(name+' '+items);
+  let rows=[];
+  if(lower) rows=[
+   ['Caviglie','10 oscillazioni controllate per lato, tallone appoggiato.'],
+   ['Anche','8 aperture/chiusure per lato, senza forzare il ROM.'],
+   ['Squat a corpo libero','8 ripetizioni lente, solo se indolore.'],
+   ['Attivazione glutei','10 ponti glutei o abduzioni leggere.']
+  ];
+  if(upper) rows=[
+   ['Colonna toracica','6 rotazioni dolci per lato, senza compensare con la zona lombare.'],
+   ['Scapole','10 retrazioni e depressioni controllate.'],
+   ['Spalle','8 circonduzioni piccole e progressive, senza dolore.'],
+   ['Attivazione specifica','10 ripetizioni molto leggere del pattern di spinta o tirata previsto.']
+  ];
+  if(!lower&&!upper) rows=[['Mobilità generale','5 respirazioni lente, 8 rotazioni toraciche e 8 movimenti controllati di anche e caviglie.']];
+  return rows.map((r,i)=>`<div class="v19-step"><span class="num">${i+1}</span><div><b>${r[0]}</b><p>${r[1]}</p></div></div>`).join('');
+ }
+ function chooseAlternative(plan,decision){
+  if(!['upper','lower'].includes(decision.mode))return plan;
+  const plans=activePlan();
+  const want=decision.mode;
+  const candidate=plans.find(p=>p!==plan && (want==='upper'?/upper/i.test(p.name):/lower|leg|gambe/i.test(p.name)));
+  if(candidate)return candidate;
+  // Do not invent a substitute exercise list when the program has no equivalent day.
+  return plan;
+ }
+ function renderDecision(c,decision,plan){
+  const el=$('homeCoachDecisionText');if(!el)return;
+  const phase=coachBlockState(state.generatedProgram);
+  let chosen=chooseAlternative(plan,decision);
+  const swap=(chosen!==plan)?` Seduta proposta: ${chosen.name}.`:'';
+  const phaseText=` Blocco ${phase.block}, settimana ${phase.weekInBlock}/8: ${phase.phase}. ${phase.reason}`;
+  el.textContent=decision.reason+swap+phaseText;
+  $('continueAfterCheckin').textContent=decision.mode==='rest'?'Conferma riposo di oggi':(chosen!==plan?'Avvia seduta alternativa':'Continua al programma');
+  $('continueAfterCheckin').style.display='inline-flex';
+  $('continueAfterCheckin').onclick=()=>{
+    if(decision.mode==='rest'){recordCoachRest(decision.reason);return;}
+    startWorkout(chosen);
+  };
+  return chosen;
+ }
+ function recordCoachRest(reason){
+  state.restDays=state.restDays||[];
+  if(!state.restDays.some(x=>(x.date||'').slice(0,10)===getToday()))state.restDays.push({date:new Date().toISOString(),reason,source:'coach-checkin'});
+  safeSave().then(()=>{toast('Riposo registrato dal Coach');renderHome();});
+ }
+ // Replace save handler so body-region signals are persisted with the daily check-in.
+ if($('saveCheckin'))$('saveCheckin').onclick=async()=>{
+  const sleep=Math.max(0,Math.min(24,+$('homeSleep').value||0)),energy=+$('homeEnergy').value,soreness=+$('homeSoreness').value,stress=+$('homeStress').value;
+  const c={date:new Date().toISOString(),sleep,energy,soreness,stress,...getAreaSignals()};
+  state.longevity=state.longevity||{checkins:[],activities:[]};state.longevity.checkins=state.longevity.checkins||[];
+  state.longevity.checkins=state.longevity.checkins.filter(x=>(x.date||'').slice(0,10)!==getToday());state.longevity.checkins.push(c);
+  syncDailyCheckin(c);
+  const w=parseFloat($('weightInput')?.value);if(Number.isFinite(w)&&w>=30&&w<=300){state.weights.push({date:new Date().toISOString(),weight:w,energy});state.settings.weight=w;$('weightInput').value='';}
+  const waist=parseFloat($('waistInput')?.value);if(Number.isFinite(waist)&&waist>=40&&waist<=200){state.waistMeasurements=state.waistMeasurements||[];state.waistMeasurements.push({date:new Date().toISOString(),cm:waist});$('waistInput').value='';}
+  await safeSave();
+  const decision=classifyDay(c),plan=nextPlan();
+  renderDecision(c,decision,plan);
+  $('homeCoachDecision')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+  renderHome();toast('Check-in completo • decisione adattiva salvata');
+ };
+ // A complete session warm-up/mobility flow is shown for the selected workout.
+ const originalStartWorkout=startWorkout;
+ startWorkout=function(p){
+  const c=currentCheckin();
+  if(!c){setView('home');$('homeCheckinCard')?.scrollIntoView({behavior:'smooth'});toast('Prima completa il check-in');return;}
+  const decision=classifyDay(c);
+  if(decision.mode==='rest'){renderDecision(c,decision,p);setView('home');toast('Il Coach consiglia riposo oggi');return;}
+  const chosen=chooseAlternative(p,decision);
+  originalStartWorkout(chosen);
+  const target=$('v19MobilitySteps');if(target)target.innerHTML=mobilityHTML(chosen);
+  const intro=$('workoutIntro');if(intro)intro.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ // external activities are distinct records; use source/date/type/duration as a duplicate guard.
+ $('v19SaveExternal')?.addEventListener('click',async()=>{
+  const type=$('v19ExternalType').value,duration=Math.max(0,Math.min(600,+$('v19ExternalDuration').value||0)),rpe=+$('v19ExternalRpe').value,source=$('v19ExternalSource').value.trim();
+  if(!duration){toast('Inserisci la durata dell’allenamento');return;}
+  state.performanceLog=state.performanceLog||[];
+  const day=getToday(),duplicate=state.performanceLog.some(x=>x.external===true&&(x.date||'').slice(0,10)===day&&x.type===type&&+x.duration===duration&&x.source===source);
+  if(duplicate){$('v19ExternalStatus').textContent='Attività già registrata oggi: non è stata duplicata.';toast('Possibile duplicato: attività non aggiunta');return;}
+  state.performanceLog.push({id:'external-'+Date.now(),date:new Date().toISOString(),type,duration,rpe,source,external:true,notes:'Allenamento registrato manualmente da app esterna'});
+  await safeSave();$('v19ExternalDuration').value='';$('v19ExternalStatus').textContent=`Registrato: ${type}, ${duration} minuti, RPE ${rpe}${source?' • '+source:''}. Attività esterna nello storico.`;
+  toast('Allenamento esterno registrato');renderHome();
+ });
+ // Restore the extra body-region values into today's form when available.
+ const oldCheck=currentCheckin();
+ if(oldCheck){
+  [['homeLegSoreness','legs'],['homeUpperSoreness','upper'],['homeBackSoreness','back'],['homeShoulderSoreness','shoulders']].forEach(([id,key])=>{if($(id)&&oldCheck[key]!=null)$(id).value=String(oldCheck[key]);});
+  if($('homePainNote')&&oldCheck.pain)$('homePainNote').value=oldCheck.pain;
+ }
+ // Make the initial dashboard check-in the first task and remove compressed KPI layout.
+ document.addEventListener('DOMContentLoaded',()=>{const c=$('homeCheckinCard');if(c){const parent=c.parentElement;if(parent&&parent.firstElementChild!==c)parent.insertBefore(c,parent.firstElementChild);}});
+ // The page can already be loaded when this script is appended.
+ const card=$('homeCheckinCard');if(card&&card.parentElement&&card.parentElement.firstElementChild!==card)card.parentElement.insertBefore(card,card.parentElement.firstElementChild);
+})();
+</script>
+
+
+<script>
+/* V20 quality and consistency layer. Keeps existing screens and data model. */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const originalV19Classify=classifyDay;
+ const originalV19RenderDecision=renderDecision;
+ const originalV19ChooseAlternative=chooseAlternative;
+
+ // Decision hierarchy: pain or severe systemic fatigue blocks the workout;
+ // localized soreness only permits a swap when the alternate region is genuinely available.
+ classifyDay=function(c){
+  const a=getAreaSignals();
+  const sleepKnown=Number.isFinite(+c.sleep)&&+c.sleep>0;
+  const severeSystemic=(+c.energy<=1)||(sleepKnown&&+c.sleep<4)||(+c.stress>=5&&+c.soreness>=4);
+  const reducedSystemic=(+c.energy<=2)||(sleepKnown&&+c.sleep<5)||(+c.stress>=5)||(+c.soreness>=4);
+  let mode='normal',reason='Recupero compatibile con la seduta prevista. Mantieni tecnica pulita e 1–3 ripetizioni in riserva.';
+  if(a.pain){
+   mode='rest';
+   reason='Hai segnalato un dolore o un movimento da evitare ('+a.pain+'). Oggi non avviare la seduta che potrebbe coinvolgere quella zona. Il Coach registra riposo o attività non provocante; se il dolore è acuto, persistente o insolito, chiedi una valutazione professionale.';
+  }else if(severeSystemic){
+   mode='rest';
+   reason='I segnali di recupero sono insufficienti (energia, sonno o stress). Oggi il Coach consiglia riposo: non recuperare la seduta persa con un doppio allenamento.';
+  }else if(a.back>=3||a.shoulders>=3){
+   if(a.legs<=1&&a.back<3&&a.shoulders<3){mode='lower';reason='Parte superiore affaticata: è possibile valutare una seduta inferiore solo se non richiede carichi o stabilizzazione della schiena e delle spalle.';}
+   else {mode='reduced';reason='Schiena o spalle molto indolenzite: evita i movimenti che le caricano. Oggi riduci la seduta o scegli recupero attivo.';}
+  }else if(a.legs>=3&&a.upper<=1){
+   mode='upper';reason='Gambe molto indolenzite, parte superiore disponibile: il Coach valuta una seduta superiore, evitando esercizi che richiedono stabilizzazione intensa delle gambe.';
+  }else if(a.upper>=3&&a.legs<=1){
+   mode='lower';reason='Parte superiore molto indolenzita, gambe disponibili: il Coach valuta una seduta inferiore senza caricare la parte superiore.';
+  }else if(a.legs>=3||a.upper>=3||a.back>=3||a.shoulders>=3){
+   mode='reduced';reason='Indolenzimento elevato o distribuito: riduci il volume e non allenare con intensità i distretti affaticati.';
+  }else if(reducedSystemic){
+   mode='reduced';reason='Recupero parziale: riduci il volume del 30–40%, evita record e mantieni uno sforzo facile-moderato.';
+  }
+  return {mode,reason,areas:a};
+ };
+
+ // Do not propose a substitute unless an actual compatible day exists.
+ chooseAlternative=function(plan,decision){
+  if(!['upper','lower'].includes(decision.mode))return plan;
+  const candidates=activePlan().filter(p=>p&&p.id!==plan?.id);
+  const match=decision.mode==='upper'
+   ? candidates.find(p=>/upper/i.test(p.name||''))
+   : candidates.find(p=>/lower|leg/i.test(p.name||''));
+  return match||plan;
+ };
+
+ // Reduce set count on reduced days; never silently increase sets in the intensification phase.
+ const originalAdaptPhase=adaptPlanForPhase;
+ adaptPlanForPhase=function(plan,gp){
+  const b=coachBlockState(gp),copy={...plan,items:(plan.items||[]).map(x=>[...x])};
+  copy.items=copy.items.map(e=>{
+   let sets=Math.max(1,+e[1]||2),reps=e[2],rest=+e[3]||75;
+   if(b.mode==='deload')sets=Math.max(1,Math.floor(sets*.6));
+   else if(b.mode==='intensify'){if(/8–12|8-12/.test(reps))reps='6–10';rest=Math.min(180,rest+15);}
+   return [e[0],String(sets),reps,String(rest),e[4],e[5]];
+  });
+  return copy;
+ };
+
+ // The quick progression buttons appear only when the longitudinal engine confirms readiness.
+ const originalRenderExercise=renderExercise;
+ renderExercise=function(){
+  originalRenderExercise();
+  const prev=$('quickPlusWeight'),rep=$('quickPlusRep');
+  if(prev||rep){
+   const entry=workout?.entries?.[exIndex];
+   const signals=coachExerciseSignals().find(x=>x.name===entry?.name);
+   const eligible=signals?.action==='incremento prudente';
+   if(!eligible){prev?.remove();rep?.remove();}
+  }
+ };
+
+ // Use the same coach decision for the summary and the actual start action.
+ renderDecision=function(c,decision,plan){
+  const chosen=chooseAlternative(plan,decision);
+  const el=$('homeCoachDecisionText');
+  if(el){
+   const phase=coachBlockState(state.generatedProgram);
+   const swap=chosen!==plan?' Seduta alternativa disponibile: '+chosen.name+'.':'';
+   el.textContent=decision.reason+swap+' Blocco '+phase.block+', settimana '+phase.weekInBlock+'/8: '+phase.phase+'. '+phase.reason;
+  }
+  const btn=$('continueAfterCheckin');
+  if(btn){
+   btn.textContent=decision.mode==='rest'?'Registra riposo':(chosen!==plan?'Avvia seduta alternativa':'Continua al programma');
+   btn.style.display='inline-flex';
+   btn.onclick=()=>{
+    if(decision.mode==='rest'){recordCoachRest(decision.reason);return;}
+    startWorkout(chosen);
+   };
+  }
+  return chosen;
+ };
+
+ // Pain/rest decisions must not be bypassed by direct start buttons.
+ const originalStartV19=startWorkout;
+ startWorkout=function(p){
+  const c=todayCheckin();
+  if(!c){setView('home');$('homeCheckinCard')?.scrollIntoView({behavior:'smooth'});toast('Prima completa il check-in');return;}
+  const d=classifyDay(c);
+  if(d.mode==='rest'){setView('home');renderDecision(c,d,p);toast('Oggi il Coach consiglia riposo');return;}
+  if(d.mode==='reduced'&&coachBlockState(state.generatedProgram).mode!=='deload'){
+   p={...p,items:p.items.map(e=>[e[0],String(Math.max(1,Math.floor((+e[1]||2)*.65))),e[2],e[3],e[4],e[5]])};
+  }
+  originalStartV19(p);
+ };
+
+ // More conservative progression text: 3 exposures, completed sets, stable load, RIR >= 2.
+ progressionHint=function(name,targetRange,previous){
+  const signal=coachExerciseSignals().find(x=>x.name===name);
+  if(!previous||!previous.sets)return 'Prima esposizione registrata: scegli un carico gestibile e mantieni 2–3 ripetizioni in riserva.';
+  if(signal?.action==='incremento prudente')return 'Progressione valutabile: tre esposizioni coerenti e RIR adeguato. Aumenta solo del minimo disponibile, senza perdere tecnica.';
+  if(signal?.action==='riduci o verifica')return 'Non aumentare oggi: controlla recupero, tecnica e risposta dell’ultima seduta.';
+  return 'Consolida: prova a migliorare gradualmente le ripetizioni mantenendo lo stesso carico e una tecnica pulita.';
+ };
+
+ // Avoid treating missing check-in fields as a perfect recovery signal.
+ const oldGetAreaSignals=getAreaSignals;
+ getAreaSignals=function(){
+  const a=oldGetAreaSignals();
+  return {...a,legs:Number.isFinite(+a.legs)?+a.legs:0,upper:Number.isFinite(+a.upper)?+a.upper:0,back:Number.isFinite(+a.back)?+a.back:0,shoulders:Number.isFinite(+a.shoulders)?+a.shoulders:0};
+ };
+})();
 </script>
 </body></html>
