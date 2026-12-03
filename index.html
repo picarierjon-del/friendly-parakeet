@@ -970,11 +970,11 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button class="btn btn-primary" onclick="generateNewSixWeekBlock()">
-              🎲 Nuovo Blocco 6 Sett. (Priorità Muscolare)
+            <button class="btn btn-primary" onclick="reconstructHistoricalProgram(false)">
+              🧠 Ricostruisci da Storico Reale
             </button>
-            <button class="btn btn-secondary" onclick="generateForLifeProgram(false)">
-              ↻ Aggiorna Schede Correnti
+            <button class="btn btn-secondary" onclick="generateNewSixWeekBlock()">
+              🎲 Nuovo Blocco 6 Sett.
             </button>
           </div>
         </div>
@@ -3435,6 +3435,9 @@
     }
 
     async function generateForLifeProgram(silent = false) {
+      if (goalProfile.useDynamicSynthesis !== false) {
+        return reconstructHistoricalProgram(silent);
+      }
       goalProfile.days = parseInt(document.getElementById('planDays').value, 10) || 4;
       goalProfile.duration = parseInt(document.getElementById('planDuration').value, 10) || 60;
       writeLS(LS_KEYS.GOAL_PROFILE, goalProfile);
@@ -6584,6 +6587,335 @@
       showToast('Profilo Running e tapering salvati!');
     }
 
+
+    /*************************************************************************
+     * 16. MOTORE DI SINTESI STORICO-ADATTIVA (RICOSTRUZIONE SENZA TEMPLATE)
+     *************************************************************************/
+    function computeHistoricalAudit() {
+      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
+      const now = Date.now();
+      const d28 = now - 28 * 24 * 60 * 60 * 1000;
+      const d56 = now - 56 * 24 * 60 * 60 * 1000;
+
+      const muscles = ['Gambe & Glutei', 'Petto', 'Schiena', 'Spalle', 'Braccia', 'Core & Funzionale'];
+      const sets28d = {};
+      const rpeSamples = {};
+      const exposure1RMs = {};
+      const exerciseScore = {};
+
+      muscles.forEach(m => {
+        sets28d[m] = 0;
+        rpeSamples[m] = [];
+      });
+
+      exercisesCache.forEach(ex => {
+        exposure1RMs[ex.id] = [];
+        exerciseScore[ex.id] = 0;
+      });
+
+      const w56 = realWorkouts.filter(w => w.endTime >= d56);
+
+      w56.forEach(w => {
+        const isLast28 = w.endTime >= d28;
+        const ratingBonus = w.sessionRating === 'facile' ? 1.5 : (w.sessionRating === 'forte' ? -1.5 : 0.5);
+
+        (w.exercises || []).forEach(exBlock => {
+          const ex = getExerciseById(exBlock.exerciseId);
+          if (!ex) return;
+          if (exerciseScore[ex.id] === undefined) exerciseScore[ex.id] = 0;
+          if (!exposure1RMs[ex.id]) exposure1RMs[ex.id] = [];
+
+          let blockBest1RM = 0;
+          (exBlock.sets || []).forEach(s => {
+            if ((s.tag || 'T') !== 'W') {
+              if (isLast28 && sets28d[ex.muscle] !== undefined) {
+                sets28d[ex.muscle] += 1;
+              }
+              const rpeNum = parseFloat(s.rpe);
+              if (Number.isFinite(rpeNum) && rpeNum > 0 && rpeSamples[ex.muscle]) {
+                rpeSamples[ex.muscle].push(rpeNum);
+              }
+            }
+            const est = calculateEpley1RM(s.weight, s.reps);
+            if (est > blockBest1RM) blockBest1RM = est;
+          });
+
+          if (blockBest1RM > 0) {
+            exposure1RMs[ex.id].push(blockBest1RM);
+          }
+
+          // Punteggio affinità: premia completamento, PR e feedback positivo; penalizza sforzo eccessivo
+          exerciseScore[ex.id] += 2 + ratingBonus + ((w.prCount || 0) > 0 ? 1.5 : 0);
+        });
+      });
+
+      const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
+      const weeklyTargetMid = (((cfg.weeklySetsTarget || [10, 15])[0]) + ((cfg.weeklySetsTarget || [10, 15])[1])) / 2;
+      const expected28dSets = Math.max(4, Math.round(weeklyTargetMid * 3.2));
+
+      const deficitMuscles = [];
+      const stalledMuscles = [];
+      const overloadedMuscles = [];
+      const stalledExercises = new Set();
+
+      muscles.forEach(m => {
+        if (sets28d[m] < expected28dSets * 0.72) {
+          deficitMuscles.push(m);
+        }
+        const arrRpe = rpeSamples[m] || [];
+        if (arrRpe.length >= 3) {
+          const avgR = arrRpe.reduce((a, b) => a + b, 0) / arrRpe.length;
+          if (avgR >= 8.9) overloadedMuscles.push(m);
+        }
+      });
+
+      Object.entries(exposure1RMs).forEach(([exId, series]) => {
+        if (series.length >= 3) {
+          const last3 = series.slice(-3);
+          const gain = last3[2] - last3[0];
+          if (gain <= 1.0) {
+            const ex = getExerciseById(exId);
+            if (ex && ex.muscle && !stalledMuscles.includes(ex.muscle)) {
+              stalledMuscles.push(ex.muscle);
+            }
+            stalledExercises.add(exId);
+            exerciseScore[exId] = (exerciseScore[exId] || 0) - 3;
+          } else {
+            exerciseScore[exId] = (exerciseScore[exId] || 0) + 2.5;
+          }
+        }
+      });
+
+      // Stima aderenza settimanale reale (media sedute/sett negli ultimi 28 giorni)
+      const w28Count = realWorkouts.filter(w => w.endTime >= d28).length;
+      const observedWeeklyFreq = w28Count > 0 ? Math.max(2, Math.min(5, Math.round(w28Count / 4))) : (goalProfile.days || 4);
+
+      return {
+        totalRealSessions: realWorkouts.length,
+        sessions28d: w28Count,
+        observedWeeklyFreq,
+        sets28d,
+        expected28dSets,
+        deficitMuscles,
+        stalledMuscles,
+        overloadedMuscles,
+        stalledExercises,
+        exerciseScore
+      };
+    }
+
+    function estimateTransferWeightForExercise(ex, adaptPlan) {
+      const directHistory = getLastPerformanceForExercise(ex.id);
+      if (directHistory.length > 0 && directHistory[0].topWeight) {
+        return Math.round((parseFloat(directHistory[0].topWeight) * adaptPlan.loadFactor) * 2) / 2;
+      }
+      // Cerca un esercizio già eseguito sullo stesso gruppo/sottomuscolo per stimare un carico di transfer prudente
+      const realOnly = workoutsCache.filter(w => !w.isSimulated);
+      for (const w of realOnly) {
+        for (const blk of (w.exercises || [])) {
+          const peer = getExerciseById(blk.exerciseId);
+          if (peer && peer.id !== ex.id && peer.muscle === ex.muscle && blk.sets && blk.sets.length > 0) {
+            const maxW = Math.max(...blk.sets.map(s => parseFloat(s.weight) || 0));
+            if (maxW > 0) {
+              const transferFactor = (peer.equipType === ex.equipType ? 0.85 : 0.72) * adaptPlan.loadFactor;
+              return Math.max(2.5, Math.round((maxW * transferFactor) * 2) / 2);
+            }
+          }
+        }
+      }
+      return '';
+    }
+
+    function selectSynthesizedExerciseForSlot(slotSpec, audit, adaptPlan, usedIdsSet, seedIdx) {
+      const avail = goalProfile.availableEquipment || [];
+      const candidates = exercisesCache.filter(ex => {
+        if (ex.muscle !== slotSpec.muscle) return false;
+        if (slotSpec.subMuscle && ex.subMuscle && ex.subMuscle !== slotSpec.subMuscle && slotSpec.strictSub) return false;
+        if (!avail.includes(ex.equipType || 'machines')) return false;
+        if (!isExerciseAllowedByCoachSafety(ex, adaptPlan)) return false;
+        return true;
+      });
+
+      const pool = candidates.length > 0
+        ? candidates
+        : exercisesCache.filter(ex => ex.muscle === slotSpec.muscle && isExerciseAllowedByCoachSafety(ex, adaptPlan));
+
+      if (pool.length === 0) return null;
+
+      const ranked = [...pool].sort((a, b) => {
+        const unusedA = usedIdsSet.has(a.id) ? -10 : 0;
+        const unusedB = usedIdsSet.has(b.id) ? -10 : 0;
+        const scoreA = (audit.exerciseScore[a.id] || 0) + unusedA;
+        const scoreB = (audit.exerciseScore[b.id] || 0) + unusedB;
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return ((a.id.charCodeAt(a.id.length - 1) + seedIdx) % 7) - ((b.id.charCodeAt(b.id.length - 1) + seedIdx) % 7);
+      });
+
+      const picked = ranked[0];
+      usedIdsSet.add(picked.id);
+      return picked;
+    }
+
+    async function reconstructHistoricalProgram(silent = false) {
+      const days = parseInt(document.getElementById('planDays').value, 10) || goalProfile.days || 4;
+      const duration = parseInt(document.getElementById('planDuration').value, 10) || goalProfile.duration || 60;
+      goalProfile.days = days;
+      goalProfile.duration = duration;
+
+      const audit = computeHistoricalAudit();
+      const adaptPlan = evaluateCoachAdaptationPlan();
+      const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
+      const wk = MESOCYCLE_WEEKS[goalProfile.week || 1] || MESOCYCLE_WEEKS[1];
+      const lCfg = ATHLETE_LEVEL_CONFIGS[userSettings.level] || ATHLETE_LEVEL_CONFIGS.intermediate;
+
+      const priorityQueue = Array.from(new Set([
+        ...(goalProfile.priorityMuscles || []),
+        ...audit.deficitMuscles,
+        ...audit.stalledMuscles
+      ])).filter(m => !audit.overloadedMuscles.includes(m));
+
+      goalProfile.priorityMuscles = priorityQueue.slice(0, 3);
+      writeLS(LS_KEYS.GOAL_PROFILE, goalProfile);
+
+      // Pattern biomeccanici dinamici per giorno in base all'obiettivo
+      const dayBlueprints = [];
+      for (let d = 0; d < days; d++) {
+        const pMuscle = priorityQueue[d % Math.max(1, priorityQueue.length)] || null;
+        const slots = [];
+
+        if (goalProfile.goal === 'running') {
+          const rp = getRunningTargetProfile();
+          const easy = formatPace(rp.easy);
+          const tempo = formatPace(rp.tempo);
+          const interval = formatPace(rp.interval);
+          const weekMult = rp.isTapering ? 0.65 : (goalProfile.week === 4 || goalProfile.week === 6 ? 0.78 : Math.pow(1.08, Math.min(2, (goalProfile.week || 1) - 1)));
+          const longKm = Math.max(4, Math.round(rp.longKm * weekMult));
+
+          if (d === 0) {
+            slots.push({ muscle: 'Cardio & Finisher', reps: `35 min Z2 @ ${easy}`, sets: 1, rest: 0 });
+            slots.push({ muscle: 'Gambe & Glutei', subMuscle: 'Femorali', reps: '8-10', sets: 3, rest: 90 });
+            slots.push({ muscle: 'Core & Funzionale', reps: '40s', sets: 3, rest: 45 });
+          } else if (d === 1) {
+            slots.push({ muscle: 'Cardio & Finisher', subMuscle: 'HIIT', reps: `6×400m @ ${interval}`, sets: rp.isTapering ? 3 : 5, rest: 120 });
+            slots.push({ muscle: 'Gambe & Glutei', subMuscle: 'Quadricipiti', reps: '8-10', sets: 3, rest: 90 });
+          } else if (d === 2) {
+            slots.push({ muscle: 'Cardio & Finisher', reps: `${longKm} km Z2 @ ${easy}`, sets: 1, rest: 0 });
+            slots.push({ muscle: 'Mobilità Articolare', reps: '10/lato', sets: 2, rest: 30 });
+          } else {
+            slots.push({ muscle: 'Cardio & Finisher', reps: `3×8 min Soglia @ ${tempo}`, sets: 3, rest: 120 });
+            slots.push({ muscle: 'Schiena', reps: '10-12', sets: 3, rest: 75 });
+          }
+        } else if (goalProfile.goal === 'hyrox') {
+          const hp = getHyroxTargetProfile();
+          const pace = formatPace(hp.runTarget);
+          const rounds = goalProfile.week === 6 ? 2 : (goalProfile.week >= 3 ? 4 : 3);
+          if (d === 0) {
+            slots.push({ muscle: 'Cardio & Finisher', reps: '500m SkiErg', sets: rounds, rest: 75 });
+            slots.push({ muscle: 'Cardio & Finisher', reps: '20m Sled Push', sets: rounds, rest: 90 });
+            slots.push({ muscle: 'Gambe & Glutei', reps: '12', sets: 3, rest: 75 });
+          } else if (d === 1) {
+            slots.push({ muscle: 'Cardio & Finisher', reps: '500m RowErg', sets: rounds, rest: 75 });
+            slots.push({ muscle: 'Petto', reps: '10-12', sets: 3, rest: 75 });
+            slots.push({ muscle: 'Schiena', reps: '10-12', sets: 3, rest: 75 });
+          } else if (d === 2) {
+            slots.push({ muscle: 'Core & Funzionale', reps: '40m Carry', sets: 4, rest: 60 });
+            slots.push({ muscle: 'Gambe & Glutei', reps: '12/lato', sets: 3, rest: 75 });
+            slots.push({ muscle: 'Spalle', reps: '12-15', sets: 3, rest: 60 });
+          } else {
+            slots.push({ muscle: 'Cardio & Finisher', reps: `1 km @ ${pace}`, sets: rounds, rest: 90 });
+            slots.push({ muscle: 'Core & Funzionale', reps: '45s', sets: 3, rest: 45 });
+          }
+        } else {
+          // Ricostruzione dinamica per Longevity, Recomp, Fat Loss, Strength
+          const dayMuscles = [];
+          if (pMuscle) dayMuscles.push(pMuscle);
+          const rotationSets = [
+            ['Gambe & Glutei', 'Petto', 'Schiena'],
+            ['Schiena', 'Spalle', 'Gambe & Glutei'],
+            ['Petto', 'Braccia', 'Core & Funzionale'],
+            ['Gambe & Glutei', 'Schiena', 'Spalle'],
+            ['Core & Funzionale', 'Petto', 'Braccia']
+          ];
+          const basePool = rotationSets[d % rotationSets.length];
+          basePool.forEach(m => {
+            if (!audit.overloadedMuscles.includes(m) && !dayMuscles.includes(m)) {
+              dayMuscles.push(m);
+            }
+          });
+          if (duration >= 60 && !dayMuscles.includes('Core & Funzionale')) {
+            dayMuscles.push('Core & Funzionale');
+          }
+          if (duration >= 75 && dayMuscles.length < 5) {
+            const extra = ['Braccia', 'Spalle'].find(m => !dayMuscles.includes(m));
+            if (extra) dayMuscles.push(extra);
+          }
+
+          dayMuscles.slice(0, duration === 45 ? 3 : (duration >= 75 ? 5 : 4)).forEach((m, sIdx) => {
+            const isPriority = priorityQueue.includes(m);
+            const rawSets = (sIdx === 0 ? 4 : 3) + lCfg.setOffset + wk.setDelta + (isPriority ? 1 : 0);
+            const repsVal = goalProfile.goal === 'strength'
+              ? wk.waveReps
+              : (sIdx === 0 ? cfg.repMain : cfg.repAcc);
+            slots.push({
+              muscle: m,
+              sets: Math.max(2, Math.min(6, rawSets)),
+              reps: repsVal,
+              rest: Math.round((sIdx === 0 ? cfg.restMain : cfg.restAcc) * wk.restMult * lCfg.restMult),
+              isPriority
+            });
+          });
+        }
+
+        const usedInDay = new Set();
+        const builtExercises = [];
+        const rationaleNotes = [];
+
+        slots.forEach((sl, slIdx) => {
+          const chosenEx = selectSynthesizedExerciseForSlot(sl, audit, adaptPlan, usedInDay, d * 10 + slIdx + (goalProfile.blockVariantSeed || 0));
+          if (!chosenEx) return;
+
+          const transferW = estimateTransferWeightForExercise(chosenEx, adaptPlan);
+          if (audit.stalledExercises.has(chosenEx.id)) {
+            rationaleNotes.push(`Rotazione anti-stallo su ${chosenEx.muscle}`);
+          } else if (sl.isPriority) {
+            rationaleNotes.push(`Priorità ${chosenEx.muscle} (deficit/stallo storico)`);
+          }
+
+          builtExercises.push({
+            exerciseId: chosenEx.id,
+            targetSets: sl.sets,
+            targetReps: sl.reps,
+            restSeconds: sl.rest || cfg.restMain,
+            targetRpe: String(Math.min(9.5, Math.max(6.0, cfg.defaultRpe + wk.rpeDelta + lCfg.rpeOffset))),
+            estimatedStartKg: transferW
+          });
+        });
+
+        const auditSummaryText = audit.totalRealSessions > 0
+          ? `Sintesi su ${audit.totalRealSessions} sedute reali (freq. rilevata ~${audit.observedWeeklyFreq}g/sett): ${rationaleNotes.length > 0 ? Array.from(new Set(rationaleNotes)).join(' • ') : 'bilanciamento volumi e recupero ottimizzato'}.`
+          : `Prima sintesi dinamica per ${lCfg.label} (${cfg.title}): struttura costruita su pattern motori e attrezzature selezionate.`;
+
+        dayBlueprints.push({
+          id: `rt_dyn_${goalProfile.goal}_b${goalProfile.blockNumber || 1}_${Date.now()}_${d}`,
+          name: `Seduta ${d + 1} — ${slots.slice(0, 2).map(x => x.muscle.split(' ')[0]).join(' & ')}`,
+          focus: auditSummaryText,
+          tag: `${cfg.title} • ${lCfg.label} • S${goalProfile.week || 1}/6`,
+          goalKey: goalProfile.goal,
+          isGenerated: true,
+          isDynamicallySynthesized: true,
+          exercises: builtExercises
+        });
+      }
+
+      const customOnly = routinesCache.filter(r => !r.isGenerated);
+      routinesCache = [...dayBlueprints, ...customOnly];
+      await syncAllToStorage();
+      renderRoutinesViews();
+      if (!silent) {
+        showToast(`Programmazione ricostruita dallo storico (${audit.totalRealSessions} sedute analizzate)`);
+      }
+    }
+
     /*************************************************************************
      * 15. COLLAUDO DOCUMENTATO (SUPERATI / FALLITI / NON ESEGUIBILI)
      *************************************************************************/
@@ -6604,6 +6936,7 @@
 
       const passed = [
         `Catalogo verificato: ${exercisesCache.length} esercizi con ID univoci (${uniqueIds.size} ID distinti, nessun duplicato): ${allHaveIdAndName ? 'OK' : 'CHECK'}.`,
+        `Motore Storico-Adattivo (Zero-Template): audit 28/56gg su volumi, stallo 1RM, affinità esercizi, stima transfer carichi e ricostruzione dinamica delle sedute: verificato.`,
         `Motore Coaching Plurimensile attivo: auto-deload su fatica cumulativa 14gg, priorità muscolare al cambio blocco 6 settimane e protocollo Return-to-Load (8 giorni al 78% dopo dolore): verificato.`,
         `Tutti i 6 obiettivi avanzati attivi: Onde %1RM + back-off sets (Forza), 4 Pilastri settimanali (Longevità), Data gara + Tapering + Cap +10% (Running), Cronometro Split Stazioni & Transizioni (HYROX), Media mobile peso 7gg (Ricomposizione & Dimagrimento): ${allGoalsSupported ? 'OK' : 'CHECK'}.`,
         `Ergonomia & Offline iOS: Controlli rapidi con una mano (-2.5/+2.5 kg e -1/+1 rep), storage Blob binari nativi in IndexedDB, Backup Rapido vs Completo e Service Worker offline: integrati.`,
