@@ -8,10 +8,255 @@
   <meta name="apple-mobile-web-app-title" content="ERJON PICARI ULTIMATE" />
   <meta name="theme-color" content="#070a09" />
   <title>ERJON PICARI COACH – ULTIMATE</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style id="offline-core-layout">
+    /* Layout utilities & typography self-contained (zero external CDN required) */
+    .max-w-3xl { max-width: 48rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .pb-1\.5 { padding-bottom: 0.375rem; }
+    .pl-1 { padding-left: 0.25rem; }
+    .pl-4 { padding-left: 1rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-4 { padding-top: 1rem; }
+    .m-0 { margin: 0; }
+    .mb-0 { margin-bottom: 0; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-2\.5 { margin-bottom: 0.625rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-2\.5 { margin-top: 0.625rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mx-auto.mb-2 { margin-bottom: 0.5rem; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .gap-0\.5 { gap: 0.125rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .col-span-2 { grid-column: span 2 / span 2; }
+    .w-full { width: 100%; }
+    .w-1\.5 { width: 0.375rem; }
+    .w-4 { width: 1rem; }
+    .w-5 { width: 1.25rem; }
+    .w-6 { width: 1.5rem; }
+    .w-8 { width: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .w-11 { width: 2.75rem; }
+    .w-12 { width: 3rem; }
+    .w-24 { width: 6rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2 { height: 0.5rem; }
+    .h-3 { height: 0.75rem; }
+    .h-9 { height: 2.25rem; }
+    .h-12 { height: 3rem; }
+    .h-20 { height: 5rem; }
+    .h-48 { height: 12rem; }
+    .h-64 { height: 16rem; }
+    .aspect-video { aspect-ratio: 16 / 9; }
+    .min-w-0 { min-width: 0; }
+    .max-w-\[160px\] { max-width: 160px; }
+    .max-w-\[205px\] { max-width: 205px; }
+    .max-w-sm { max-width: 24rem; }
+    .shrink-0 { flex-shrink: 0; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 12px; line-height: 1rem; }
+    .text-sm { font-size: 14px; line-height: 1.25rem; }
+    .text-base { font-size: 16px; line-height: 1.5rem; }
+    .text-lg { font-size: 18px; line-height: 1.75rem; }
+    .text-xl { font-size: 20px; line-height: 1.75rem; }
+    .text-2xl { font-size: 24px; line-height: 2rem; }
+    .font-normal { font-weight: 400; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .italic { font-style: italic; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-tighter { letter-spacing: -0.05em; }
+    .leading-none { line-height: 1; }
+    .leading-relaxed { line-height: 1.625; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .text-white { color: #ffffff; }
+    .text-emerald-50 { color: #ecfdf5; }
+    .text-emerald-100\/80 { color: rgba(209, 250, 229, 0.8); }
+    .text-emerald-100\/85 { color: rgba(209, 250, 229, 0.85); }
+    .text-emerald-100\/90 { color: rgba(209, 250, 229, 0.9); }
+    .text-emerald-100\/95 { color: rgba(209, 250, 229, 0.95); }
+    .text-emerald-200 { color: #a7f3d0; }
+    .text-emerald-200\/60 { color: rgba(167, 243, 208, 0.6); }
+    .text-emerald-200\/65 { color: rgba(167, 243, 208, 0.65); }
+    .text-emerald-200\/70 { color: rgba(167, 243, 208, 0.7); }
+    .text-emerald-200\/75 { color: rgba(167, 243, 208, 0.75); }
+    .text-emerald-200\/80 { color: rgba(167, 243, 208, 0.8); }
+    .text-emerald-200\/85 { color: rgba(167, 243, 208, 0.85); }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-lime-200 { color: #d9f99d; }
+    .text-lime-300 { color: #bef264; }
+    .text-lime-400 { color: #a3e635; }
+    .text-sky-300 { color: #7dd3fc; }
+    .text-amber-100 { color: #fef3c7; }
+    .text-amber-200 { color: #fde68a; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-400 { color: #fbbf24; }
+    .text-red-100 { color: #fee2e2; }
+    .text-red-300 { color: #fca5a5; }
+    .text-orange-100\/85 { color: rgba(255, 237, 213, 0.85); }
+    .text-orange-200\/85 { color: rgba(254, 215, 170, 0.85); }
+    .text-orange-300 { color: #fdba74; }
+    .text-purple-200 { color: #e9d5ff; }
+    .bg-black { background-color: #000000; }
+    .bg-black\/45 { background-color: rgba(0, 0, 0, 0.45); }
+    .bg-black\/85 { background-color: rgba(0, 0, 0, 0.85); }
+    .bg-slate-500 { background-color: #64748b; }
+    .bg-emerald-400 { background-color: #34d399; }
+    .bg-emerald-500\/5 { background-color: rgba(16, 185, 129, 0.05); }
+    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.1); }
+    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.15); }
+    .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.2); }
+    .bg-emerald-950\/30 { background-color: rgba(2, 44, 34, 0.3); }
+    .bg-amber-950\/25 { background-color: rgba(69, 26, 3, 0.25); }
+    .bg-amber-950\/35 { background-color: rgba(69, 26, 3, 0.35); }
+    .bg-red-950\/20 { background-color: rgba(69, 10, 10, 0.2); }
+    .bg-red-950\/25 { background-color: rgba(69, 10, 10, 0.25); }
+    .bg-red-950\/35 { background-color: rgba(69, 10, 10, 0.35); }
+    .bg-sky-500\/15 { background-color: rgba(14, 165, 233, 0.15); }
+    .bg-orange-500\/5 { background-color: rgba(249, 115, 22, 0.05); }
+    .bg-orange-500\/15 { background-color: rgba(249, 115, 22, 0.15); }
+    .bg-purple-500\/20 { background-color: rgba(168, 85, 247, 0.2); }
+    .bg-\[\#060908\] { background-color: #060908; }
+    .bg-\[\#070a09\] { background-color: #070a09; }
+    .bg-\[\#0a0f0d\] { background-color: #0a0f0d; }
+    .bg-\[\#0b100e\] { background-color: #0b100e; }
+    .bg-\[\#111815\] { background-color: #111815; }
+    .bg-\[\#16201d\] { background-color: #16201d; }
+    .bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-from, #10b981), var(--tw-to, #0b100e)); }
+    .bg-gradient-to-r { background-image: linear-gradient(to right, #10b981, #84cc16); }
+    .from-emerald-500 { --tw-from: #10b981; }
+    .via-emerald-400 { --tw-via: #34d399; }
+    .to-lime-400 { --tw-to: #a3e635; }
+    .from-emerald-950\/55 { --tw-from: rgba(2, 44, 34, 0.55); }
+    .border { border-width: 1px; border-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-l-3 { border-left-width: 3px; border-left-style: solid; }
+    .border-l-4 { border-left-width: 4px; border-left-style: solid; }
+    .border-\[\#1e2d28\] { border-color: #1e2d28; }
+    .border-\[\#2e453d\] { border-color: #2e453d; }
+    .border-emerald-400 { border-color: #34d399; }
+    .border-emerald-400\/30 { border-color: rgba(52, 211, 153, 0.3); }
+    .border-emerald-400\/35 { border-color: rgba(52, 211, 153, 0.35); }
+    .border-emerald-400\/40 { border-color: rgba(52, 211, 153, 0.4); }
+    .border-emerald-400\/50 { border-color: rgba(52, 211, 153, 0.5); }
+    .border-emerald-500\/20 { border-color: rgba(16, 185, 129, 0.2); }
+    .border-emerald-500\/30 { border-color: rgba(16, 185, 129, 0.3); }
+    .border-emerald-500\/35 { border-color: rgba(16, 185, 129, 0.35); }
+    .border-emerald-500\/60 { border-color: rgba(16, 185, 129, 0.6); }
+    .border-lime-200\/40 { border-color: rgba(217, 249, 157, 0.4); }
+    .border-lime-400 { border-color: #a3e635; }
+    .border-lime-400\/30 { border-color: rgba(163, 230, 53, 0.3); }
+    .border-lime-400\/40 { border-color: rgba(163, 230, 53, 0.4); }
+    .border-sky-400\/30 { border-color: rgba(56, 189, 248, 0.3); }
+    .border-amber-500\/40 { border-color: rgba(245, 158, 11, 0.4); }
+    .border-amber-500\/45 { border-color: rgba(245, 158, 11, 0.45); }
+    .border-red-500\/30 { border-color: rgba(239, 68, 68, 0.3); }
+    .border-red-500\/35 { border-color: rgba(239, 68, 68, 0.35); }
+    .border-red-500\/40 { border-color: rgba(239, 68, 68, 0.4); }
+    .border-red-500\/60 { border-color: rgba(239, 68, 68, 0.6); }
+    .border-orange-500\/30 { border-color: rgba(249, 115, 22, 0.3); }
+    .border-orange-500\/35 { border-color: rgba(249, 115, 22, 0.35); }
+    .border-purple-400 { border-color: #c084fc; }
+    .border-purple-400\/40 { border-color: rgba(192, 132, 252, 0.4); }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .top-2\.5 { top: 0.625rem; }
+    .left-2\.5 { left: 0.625rem; }
+    .right-2\.5 { right: 0.625rem; }
+    .z-10 { z-index: 10; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .no-underline { text-decoration: none; }
+    .underline { text-decoration: underline; }
+    .border-collapse { border-collapse: collapse; }
+    .shadow-inner { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35); }
+    .shadow-emerald-500\/30 { box-shadow: 0 10px 20px rgba(16, 185, 129, 0.25); }
+    .shadow-\[0_0_6px_\#00e676\] { box-shadow: 0 0 6px #00e676; }
+    .opacity-70 { opacity: 0.7; }
+    .opacity-75 { opacity: 0.75; }
+    .opacity-80 { opacity: 0.8; }
+    .opacity-85 { opacity: 0.85; }
+    .accent-emerald-400 { accent-color: #34d399; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:inline { display: inline; }
+      .sm\:table-cell { display: table-cell; }
+      .sm\:text-base { font-size: 16px; line-height: 1.5rem; }
+    }
+  </style>
   <style>
     :root {
       --bg-base: #070a09;
@@ -987,6 +1232,14 @@
           <p class="text-xs text-emerald-100/80" id="periodizationSummary"></p>
         </div>
 
+        <div class="card card-luxury">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-sm font-extrabold">📊 Bilancio di Fase (Ultimi 42 Giorni)</h3>
+            <span class="text-[11px] font-bold text-lime-300" id="phaseBalanceSessionsBadge">0 sedute</span>
+          </div>
+          <p class="text-xs text-emerald-100/90" id="phaseBalanceSummaryText">Valutazione integrata di volume, record, peso e percezione Facile/Moderato/Forte.</p>
+        </div>
+
         <div class="flex items-center justify-between mb-2 mt-4">
           <h3 class="text-base font-extrabold">Schede del Blocco Attivo</h3>
           <button class="btn btn-secondary btn-sm" onclick="createCustomRoutine()">+ Scheda Custom</button>
@@ -1488,6 +1741,15 @@
             <input type="url" id="customYtUrlInput" class="input text-xs py-1.5" placeholder="https://www.youtube.com/watch?v=..." />
             <button class="btn btn-secondary btn-sm shrink-0" onclick="saveCustomYoutubeUrlForExercise()">Salva</button>
           </div>
+        </div>
+
+        <div class="bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-2.5 mb-3">
+          <label class="block text-[10px] font-extrabold uppercase text-lime-300 mb-1">🎛️ Specchio Tecnico (Tacca Sedile / Altezza Cavo / Impugnatura)</label>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="exerciseSetupMirrorInput" class="input text-xs py-1.5" placeholder="Es. Sedile tacca 4, cavo foro 6, presa neutra..." />
+            <button class="btn btn-secondary btn-sm shrink-0" onclick="saveExerciseSetupNote(demoExerciseObj?.id, document.getElementById('exerciseSetupMirrorInput').value)">Salva</button>
+          </div>
+          <div id="exercisePlateauDiagnosisText" class="text-[11px] text-sky-300 mt-1.5 font-semibold"></div>
         </div>
 
         <div class="bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-3 mb-2 text-xs">
@@ -3704,6 +3966,14 @@
         `;
       }).join('');
 
+      const bal = computeSixWeekBlockBalance();
+      const balBadge = document.getElementById('phaseBalanceSessionsBadge');
+      const balTxt = document.getElementById('phaseBalanceSummaryText');
+      if (balBadge) balBadge.textContent = `${bal.sessionsCount} sedute • ${bal.totalPRs} PR`;
+      if (balTxt) {
+        balTxt.textContent = `${bal.verdict} (Sforzo: ${bal.ratingCounts.facile} Facili / ${bal.ratingCounts.moderato} Moderate / ${bal.ratingCounts.forte} Forti • ${bal.weightSummary})`;
+      }
+
       managerEl.innerHTML = routinesCache.map(r => {
         const exListHtml = r.exercises.map((e, idx) => {
           const ex = getExerciseById(e.exerciseId);
@@ -4827,6 +5097,13 @@
       document.getElementById('coachLiveCalloutText').textContent = ex.coachCue || 'Controlla la discesa per 3 secondi.';
       document.getElementById('demoErrorsText').textContent = ex.errors || 'Evita slanci e compensi.';
       document.getElementById('customYtUrlInput').value = customYoutubeMap[ex.id] || '';
+      const mirrorInp = document.getElementById('exerciseSetupMirrorInput');
+      if (mirrorInp) mirrorInp.value = exerciseSetupNotesMap[ex.id] || '';
+      const diagEl = document.getElementById('exercisePlateauDiagnosisText');
+      if (diagEl) {
+        const diag = diagnoseNoiseVsTruePlateau(ex.id);
+        diagEl.textContent = `Analisi Storica: ${diag.label} — ${diag.detail}`;
+      }
       document.getElementById('youtubeExternalFallback').href = ytInfo.externalUrl;
 
       const personalVideoBtn = document.getElementById('playPersonalVideoBtn');
@@ -6764,6 +7041,17 @@
       return '';
     }
 
+    function getMuscleFreshnessAdjustment(muscleName, freshnessMap) {
+      const score = (freshnessMap && typeof freshnessMap[muscleName] === 'number') ? freshnessMap[muscleName] : 100;
+      if (score < 35) {
+        return { score, loadMult: 0.85, setAdj: -1, label: `Freschezza bassa (${score}%)` };
+      }
+      if (score < 55) {
+        return { score, loadMult: 0.92, setAdj: 0, label: `Freschezza moderata (${score}%)` };
+      }
+      return { score, loadMult: 1.0, setAdj: 0, label: `Freschezza ${score}%` };
+    }
+
     function selectSynthesizedExerciseForSlot(slotSpec, audit, adaptPlan, usedIdsSet, seedIdx) {
       const avail = goalProfile.availableEquipment || [];
       const candidates = exercisesCache.filter(ex => {
@@ -6802,6 +7090,7 @@
 
       const audit = computeHistoricalAudit();
       const adaptPlan = evaluateCoachAdaptationPlan();
+      const muscleFreshness = computeMuscleResidualFreshness();
       const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
       const wk = MESOCYCLE_WEEKS[goalProfile.week || 1] || MESOCYCLE_WEEKS[1];
       const lCfg = ATHLETE_LEVEL_CONFIGS[userSettings.level] || ATHLETE_LEVEL_CONFIGS.intermediate;
@@ -6888,9 +7177,17 @@
             if (extra) dayMuscles.push(extra);
           }
 
-          dayMuscles.slice(0, duration === 45 ? 3 : (duration >= 75 ? 5 : 4)).forEach((m, sIdx) => {
+          const orderedDayMuscles = [...dayMuscles].sort((a, b) => {
+            const prioA = priorityQueue.includes(a) ? 1 : 0;
+            const prioB = priorityQueue.includes(b) ? 1 : 0;
+            if (prioB !== prioA) return prioB - prioA;
+            return (muscleFreshness[b] ?? 100) - (muscleFreshness[a] ?? 100);
+          });
+
+          orderedDayMuscles.slice(0, duration === 45 ? 3 : (duration >= 75 ? 5 : 4)).forEach((m, sIdx) => {
             const isPriority = priorityQueue.includes(m);
-            const rawSets = (sIdx === 0 ? 4 : 3) + lCfg.setOffset + wk.setDelta + (isPriority ? 1 : 0);
+            const fAdj = getMuscleFreshnessAdjustment(m, muscleFreshness);
+            const rawSets = (sIdx === 0 ? 4 : 3) + lCfg.setOffset + wk.setDelta + (isPriority ? 1 : 0) + fAdj.setAdj;
             const repsVal = goalProfile.goal === 'strength'
               ? wk.waveReps
               : (sIdx === 0 ? cfg.repMain : cfg.repAcc);
@@ -6912,7 +7209,12 @@
           const chosenEx = selectSynthesizedExerciseForSlot(sl, audit, adaptPlan, usedInDay, d * 10 + slIdx + (goalProfile.blockVariantSeed || 0));
           if (!chosenEx) return;
 
-          const transferW = estimateTransferWeightForExercise(chosenEx, adaptPlan);
+          const fAdjSlot = getMuscleFreshnessAdjustment(sl.muscle, muscleFreshness);
+          const slotAdaptPlan = { ...adaptPlan, loadFactor: adaptPlan.loadFactor * fAdjSlot.loadMult };
+          const transferW = estimateTransferWeightForExercise(chosenEx, slotAdaptPlan);
+          if (fAdjSlot.score < 55) {
+            rationaleNotes.push(`${fAdjSlot.label} su ${sl.muscle}`);
+          }
           if (audit.stalledExercises.has(chosenEx.id)) {
             rationaleNotes.push(`Rotazione anti-stallo su ${chosenEx.muscle}`);
           } else if (sl.isPriority) {
@@ -7051,6 +7353,152 @@
       } else {
         await generateNewSixWeekBlock();
       }
+    }
+
+
+    /*************************************************************************
+     * 18. MOTORE SUPER MEGA ASSOLUTO:
+     *     - GIORNO STORTO VS STALLO REALE
+     *     - FRESCHEZZA RESIDUA PER GRUPPO MUSCOLARE
+     *     - REGOLATORE ANTI-DERIVA INTRA-SEDUTA
+     *     - SPECCHIO TECNICO (SETUP ATTREZZO + ALLERTA ARTICOLARE)
+     *     - BILANCIO DI FASE (6 SETTIMANE)
+     *************************************************************************/
+    const SETUP_NOTES_KEY = 'epu_ult_setup_notes';
+    let exerciseSetupNotesMap = readLS(SETUP_NOTES_KEY, {}) || {};
+
+    function diagnoseNoiseVsTruePlateau(exerciseId) {
+      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
+      const exposures = [];
+
+      const chronoWorkouts = [...realWorkouts].sort((a, b) => (Number(a.endTime) || 0) - (Number(b.endTime) || 0));
+      for (const w of chronoWorkouts) {
+        const blk = (w.exercises || []).find(e => e.exerciseId === exerciseId);
+        if (blk && blk.sets && blk.sets.length > 0) {
+          let best1RM = 0;
+          let avgRpe = 0;
+          let rpeCnt = 0;
+          blk.sets.forEach(s => {
+            const est = calculateEpley1RM(s.weight, s.reps);
+            if (est > best1RM) best1RM = est;
+            const rv = parseFloat(s.rpe);
+            if (Number.isFinite(rv) && rv > 0) { avgRpe += rv; rpeCnt++; }
+          });
+          exposures.push({
+            endTime: w.endTime,
+            best1RM,
+            avgRpe: rpeCnt > 0 ? Math.round((avgRpe / rpeCnt) * 10) / 10 : 8,
+            rating: w.sessionRating || 'moderato'
+          });
+        }
+      }
+
+      if (exposures.length === 0) {
+        return { status: 'new', label: 'Nuovo stimolo', detail: 'Nessuna esposizione precedente registrata.' };
+      }
+
+      const last = exposures[exposures.length - 1];
+      const offDayNoise = last.rating === 'forte' && exposures.length >= 2 && last.best1RM < exposures[exposures.length - 2].best1RM;
+      if (offDayNoise) {
+        return {
+          status: 'off_day',
+          label: 'Giorno storto isolato',
+          detail: 'Calo registrato su seduta valutata FORTE: non trattato come stallo strutturale.'
+        };
+      }
+
+      if (exposures.length >= 3) {
+        const last3 = exposures.slice(-3);
+        const span1RM = Math.max(...last3.map(x => x.best1RM)) - Math.min(...last3.map(x => x.best1RM));
+        if (span1RM <= 1.0 && last3.every(x => x.rating !== 'forte')) {
+          return {
+            status: 'true_plateau',
+            label: 'Stallo reale (3 esposizioni)',
+            detail: '1RM stabile entro 1 kg su 3 esposizioni: valuta variazione di range reps, tempo eccentrico o angolo.'
+          };
+        }
+      }
+
+      return {
+        status: 'progressing',
+        label: 'Traccia attiva',
+        detail: `Ultimo 1RM stimato: ${last.best1RM} kg (RPE medio ${last.avgRpe}).`
+      };
+    }
+
+    function computeMuscleResidualFreshness() {
+      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
+      const now = Date.now();
+      const muscles = ['Gambe & Glutei', 'Petto', 'Schiena', 'Spalle', 'Braccia', 'Core & Funzionale'];
+      const freshness = {};
+
+      muscles.forEach(m => {
+        let fatigueLoad = 0;
+        realWorkouts.forEach(w => {
+          const hoursAgo = Math.max(0, (now - w.endTime) / (1000 * 60 * 60));
+          if (hoursAgo > 120) return;
+          const decay = Math.exp(-hoursAgo / 48);
+          const ratingFactor = w.sessionRating === 'forte' ? 1.25 : (w.sessionRating === 'facile' ? 0.8 : 1.0);
+
+          (w.exercises || []).forEach(blk => {
+            const ex = getExerciseById(blk.exerciseId);
+            if (ex && ex.muscle === m) {
+              const setsCount = (blk.sets || []).filter(s => (s.tag || 'T') !== 'W').length;
+              fatigueLoad += setsCount * 6 * decay * ratingFactor;
+            }
+          });
+        });
+        freshness[m] = Math.max(20, Math.min(100, Math.round(100 - fatigueLoad)));
+      });
+
+      return freshness;
+    }
+
+    function saveExerciseSetupNote(exerciseId, noteText) {
+      if (!exerciseId) return;
+      const clean = String(noteText || '').trim();
+      if (clean) {
+        exerciseSetupNotesMap[exerciseId] = clean;
+      } else {
+        delete exerciseSetupNotesMap[exerciseId];
+      }
+      writeLS(SETUP_NOTES_KEY, exerciseSetupNotesMap);
+      showToast(clean ? 'Specchio Tecnico salvato per l\'esercizio' : 'Nota setup rimossa');
+    }
+
+    function computeSixWeekBlockBalance() {
+      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
+      const w42 = Date.now() - 42 * 24 * 60 * 60 * 1000;
+      const blockSessions = realWorkouts.filter(w => w.endTime >= w42);
+
+      const ratingCounts = { facile: 0, moderato: 0, forte: 0 };
+      let totalVol = 0;
+      let totalPRs = 0;
+
+      blockSessions.forEach(w => {
+        totalVol += Number(w.totalVolume) || 0;
+        totalPRs += Number(w.prCount) || 0;
+        if (w.sessionRating && ratingCounts[w.sessionRating] !== undefined) {
+          ratingCounts[w.sessionRating]++;
+        }
+      });
+
+      const bwInfo = getSevenDayBodyWeightSummary();
+      let verdict = 'Consolidamento e progressione equilibrata.';
+      if (ratingCounts.forte > ratingCounts.facile + 2) {
+        verdict = 'Predominanza di sedute FORTI: nel prossimo blocco il Coach privilegia recupero e qualità tecnica.';
+      } else if (ratingCounts.facile >= ratingCounts.forte + 2 && ratingCounts.facile >= 2) {
+        verdict = 'Margine elevato su più sedute FACILI: nel prossimo blocco il Coach spinge di più su carichi e stimoli.';
+      }
+
+      return {
+        sessionsCount: blockSessions.length,
+        totalVol: Math.round(totalVol),
+        totalPRs,
+        ratingCounts,
+        weightSummary: bwInfo.summary,
+        verdict
+      };
     }
 
     /*************************************************************************
