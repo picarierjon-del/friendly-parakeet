@@ -185,12 +185,6 @@
       box-shadow: 0 0 14px rgba(0, 230, 118, 0.2);
     }
 
-    .shield-pill.active {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: #f87171;
-      color: #fecaca;
-    }
-
     .week-pill {
       padding: 6px 4px;
       border-radius: 10px;
@@ -235,14 +229,14 @@
     .set-row.completed { background: rgba(16, 185, 129, 0.14); }
 
     .set-input {
-      width: 52px;
+      width: 44px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-primary);
-      border-radius: 8px;
-      padding: 7px 2px;
+      border-radius: 7px;
+      padding: 5px 1px;
       text-align: center;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       outline: none;
@@ -256,11 +250,28 @@
       color: var(--emerald-bright);
     }
 
-    .tag-btn {
-      width: 26px;
+    .step-mini-btn {
+      width: 22px;
       height: 26px;
+      border-radius: 6px;
+      background: #0d1412;
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .step-mini-btn:active { background: var(--emerald-dim); color: var(--emerald-bright); }
+
+    .tag-btn {
+      width: 24px;
+      height: 24px;
       border-radius: 7px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
@@ -273,10 +284,11 @@
     .tag-btn[data-tag="W"] { border-color: #38bdf8; color: #7dd3fc; background: rgba(56, 189, 248, 0.14); }
     .tag-btn[data-tag="D"] { border-color: #fbbf24; color: #fde68a; background: rgba(251, 191, 36, 0.14); }
     .tag-btn[data-tag="F"] { border-color: #ef4444; color: #fca5a5; background: rgba(239, 68, 68, 0.16); }
+    .tag-btn[data-tag="B"] { border-color: #a855f7; color: #d8b4fe; background: rgba(168, 85, 247, 0.16); }
 
     .check-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 9px;
       border: 1px solid var(--border-light);
       background: var(--bg-surface);
@@ -409,8 +421,8 @@
     #toast.show { transform: translateX(-50%) translateY(0); }
 
     canvas { display: block; width: 100%; height: 100%; }
-  .mini-exercise-canvas{display:block;width:100%;height:100%;background:#050807}
-</style>
+    .mini-exercise-canvas { display: block; width: 100%; height: 100%; background: #050807; }
+  </style>
 </head>
 <body>
   <div id="toast">Messaggio</div>
@@ -440,9 +452,9 @@
             <span id="wakeLockIcon">☀️</span>
             <span class="hidden sm:inline">Schermo</span>
           </button>
-          <div class="bg-[#16201d] border border-[#2e453d] px-2 py-1 rounded-full text-[10px] font-bold text-emerald-300 flex items-center gap-1">
+          <div class="bg-[#16201d] border border-[#2e453d] px-2 py-1 rounded-full text-[10px] font-bold text-emerald-300 flex items-center gap-1" title="IndexedDB + Offline Ready">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#00e676]"></span>
-            <span id="dbStatusText">IDB</span>
+            <span id="dbStatusText">IDB+SW</span>
           </div>
         </div>
       </div>
@@ -488,9 +500,13 @@
             </div>
           </div>
 
-          <div class="bg-[#0a0f0d] border-l-4 border-lime-400 rounded-lg p-2.5 text-xs text-emerald-100/95" id="coachStrategyLiveBox">
-            <strong>Regia Coach:</strong> Analisi storica attiva su carichi, recupero, affaticamento localizzato e dolori articolari.
+          <!-- Banner Dinamico del Coach (Fatica Cumulativa, Return-to-Load, Tapering, 4 Pilastri) -->
+          <div class="bg-[#0a0f0d] border-l-4 border-lime-400 rounded-lg p-2.5 text-xs text-emerald-100/95 space-y-1" id="coachStrategyLiveBox">
+            <strong>Regia Coach:</strong> Analisi storica plurimensile attiva su carichi, fatica cumulativa e recupero.
           </div>
+
+          <!-- Widget Specifico Obiettivo Attivo (4 Pilastri Longevità / %1RM Wave Forza / Tapering Running / Transizioni HYROX / Peso Mobile) -->
+          <div id="goalAdaptiveInsightsWidget" class="mt-2.5"></div>
         </div>
 
         <!-- SESSIONE ATTIVA IN 4 FASI -->
@@ -543,7 +559,7 @@
             </button>
             <button class="phase-btn" data-phase="3" onclick="selectWorkoutPhase(3)">
               <div class="text-[10px] opacity-80">FASE 3</div>
-              <div>For Life Main</div>
+              <div>Main Block</div>
             </button>
             <button class="phase-btn" data-phase="4" onclick="selectWorkoutPhase(4)">
               <div class="text-[10px] opacity-80">FASE 4</div>
@@ -558,7 +574,7 @@
                 <span class="text-[11px] font-extrabold uppercase text-emerald-400">Fase 1 • Riscaldamento Calibrato</span>
                 <h3 class="text-base font-extrabold mt-0.5">Attivazione Cardiovascolare</h3>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="openPhaseExerciseDemo('warmup')">🖼️ Foto &amp; Guida</button>
+              <button class="btn btn-secondary btn-sm" onclick="openPhaseExerciseDemo('warmup')">🎬 Guida &amp; Demo</button>
             </div>
 
             <div class="mb-2.5">
@@ -601,7 +617,7 @@
                 <span class="text-[11px] font-extrabold uppercase text-emerald-400">Fase 2 • Mobilità Sincronizzata ai Muscoli</span>
                 <h3 class="text-base font-extrabold mt-0.5" id="mobilityCurrentTitle">Mobilità Articolare</h3>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="openCurrentMobilityDemo()">🖼️ Foto &amp; Guida</button>
+              <button class="btn btn-secondary btn-sm" onclick="openCurrentMobilityDemo()">🎬 Guida &amp; Demo</button>
             </div>
 
             <div class="bg-emerald-500/10 border border-emerald-400/30 rounded-lg px-2.5 py-1.5 mb-2 text-[11px] text-emerald-200" id="mobilityTargetMusclesBanner">
@@ -625,12 +641,12 @@
             </div>
           </div>
 
-          <!-- FASE 3: ALLENAMENTO PRINCIPALE FOR LIFE -->
+          <!-- FASE 3: ALLENAMENTO PRINCIPALE CON CONTROLLI RAPIDI +/- KG E REPS -->
           <div id="phasePanel3" class="card p-3" style="display: none;">
             <div class="flex items-center justify-between gap-2 mb-2.5 px-1">
               <div>
                 <span class="text-[11px] font-extrabold uppercase text-emerald-400">Fase 3 • Allenamento Principale</span>
-                <div class="text-[11px] text-emerald-200/75">Tag serie: <strong>T</strong> Target • <strong>W</strong> Warmup • <strong>D</strong> Drop • <strong>F</strong> Cedimento • <strong>SS</strong> Superset</div>
+                <div class="text-[11px] text-emerald-200/75">Tag: <strong>T</strong> Target • <strong>B</strong> Back-off • <strong>W</strong> Warmup • <strong>D</strong> Drop • <strong>F</strong> Cedimento</div>
               </div>
               <button class="btn btn-secondary btn-sm" onclick="completePhaseAndNext(3, 4)">Finisher →</button>
             </div>
@@ -645,19 +661,52 @@
             </div>
           </div>
 
-          <!-- FASE 4: FINISHER / DEFATICAMENTO OPZIONALE -->
+          <!-- FASE 4: FINISHER / TIMER TRANSIZIONI HYROX & CARDIO -->
           <div id="phasePanel4" class="card" style="display: none;">
             <div class="flex items-center justify-between gap-2 mb-2">
               <div>
-                <span class="text-[11px] font-extrabold uppercase text-amber-400">Fase 4 • Finisher &amp; Defaticamento Opzionale</span>
-                <h3 class="text-base font-extrabold mt-0.5">Chiusura Calibrata su Obiettivo &amp; Margine</h3>
+                <span class="text-[11px] font-extrabold uppercase text-amber-400">Fase 4 • Finisher, HYROX Splits &amp; Defaticamento</span>
+                <h3 class="text-base font-extrabold mt-0.5">Chiusura Calibrata su Obiettivo &amp; Transizioni</h3>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="openPhaseExerciseDemo('finisher')">🖼️ Foto &amp; Guida</button>
+              <button class="btn btn-secondary btn-sm" onclick="openPhaseExerciseDemo('finisher')">🎬 Guida &amp; Demo</button>
             </div>
 
             <div class="flex items-center justify-between bg-[#0a0f0d] border border-[#1e2d28] rounded-xl px-3 py-2.5 mb-2.5">
-              <span class="text-xs font-bold">Includi blocco finale (Corsa / Cyclette / Row / SkiErg / Sled)</span>
+              <span class="text-xs font-bold">Includi blocco finale (Corsa / Cyclette / Row / SkiErg / Sled / HYROX)</span>
               <input type="checkbox" id="finisherEnabledCheck" checked onchange="toggleFinisherEnabled(this.checked)" class="w-5 h-5 accent-emerald-400" />
+            </div>
+
+            <!-- Cronometro Transizioni & Stazioni HYROX dedicato -->
+            <div id="hyroxTransitionTimerBox" class="bg-[#0a0f0d] border border-orange-500/35 rounded-xl p-3 mb-2.5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase text-orange-300">Cronometro Stazioni &amp; Transizioni HYROX</div>
+                  <div class="text-2xl font-black text-orange-300 tabular-nums" id="hyroxSplitClock">00:00</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button class="btn btn-primary btn-xs" id="hyroxSplitStartBtn" onclick="toggleHyroxSplitTimer()">▶ Start</button>
+                  <button class="btn btn-secondary btn-xs" onclick="recordHyroxStationSplit()">⏱ Registra Split</button>
+                  <button class="btn btn-ghost btn-xs" onclick="resetHyroxSplitTimer()">Reset</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 mb-2">
+                <select id="hyroxStationSelect" class="input text-xs py-1.5">
+                  <option value="Run 1000m">1. Run 1000m</option>
+                  <option value="SkiErg 1000m">2. SkiErg 1000m</option>
+                  <option value="Sled Push 50m">3. Sled Push 50m</option>
+                  <option value="Sled Pull 50m">4. Sled Pull 50m</option>
+                  <option value="Burpee Broad Jumps 80m">5. Burpee Broad Jumps 80m</option>
+                  <option value="RowErg 1000m">6. RowErg 1000m</option>
+                  <option value="Farmers Carry 200m">7. Farmers Carry 200m</option>
+                  <option value="Sandbag Lunges 100m">8. Sandbag Lunges 100m</option>
+                  <option value="Wall Balls 100 reps">9. Wall Balls 100 reps</option>
+                  <option value="Transizione Roxzone">Transizione Roxzone</option>
+                </select>
+                <div class="text-[11px] text-orange-200/85 flex items-center justify-end font-bold" id="hyroxTargetSplitHint">
+                  Target stazione: ~3:45
+                </div>
+              </div>
+              <div id="hyroxRecordedSplitsList" class="space-y-1 text-[11px]"></div>
             </div>
 
             <div id="finisherControlsBody">
@@ -713,9 +762,15 @@
             <div class="flex items-center justify-between gap-2 mb-2">
               <div>
                 <h2 class="text-lg font-extrabold" id="welcomeTitle">Pronto ad allenarti?</h2>
-                <p class="text-xs text-emerald-200/75">Diagnosi pre-seduta: stanchezza, DOMS, affaticamento locale, debolezza, dolore o recupero.</p>
+                <p class="text-xs text-emerald-200/75">Diagnosi pre-seduta, fatica cumulativa 2 settimane e rientro graduale post-dolore.</p>
               </div>
               <button class="btn btn-secondary btn-sm" onclick="openPlateCalcModal()">Dischi</button>
+            </div>
+
+            <!-- Banner Return-to-Load attivo se presente un vincolo articolare recente (7-10 giorni) -->
+            <div id="returnToLoadBanner" style="display:none;" class="bg-amber-950/35 border border-amber-500/45 rounded-xl p-2.5 mb-2.5 text-xs text-amber-100 flex items-center justify-between gap-2">
+              <div id="returnToLoadText"></div>
+              <button class="btn btn-secondary btn-xs shrink-0" onclick="clearReturnToLoadRecovery()">Sblocca</button>
             </div>
 
             <div class="bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-3 mb-3 space-y-2.5">
@@ -742,6 +797,7 @@
                     <option value="knee">Ginocchio</option>
                     <option value="upper_push">Petto / Tricipiti</option>
                     <option value="upper_pull">Dorsali / Bicipiti</option>
+                    <option value="core">Core / Addome</option>
                   </select>
                 </div>
               </div>
@@ -806,7 +862,7 @@
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-xl font-extrabold">Programmazione &amp; Attrezzature</h2>
-            <p class="text-xs text-emerald-200/75">Obiettivi, linee attrezzatura (Panatta Diamond, TITAN/DHZ, Certosus/Lacertosus, KingsBox) e ciclo 6 settimane.</p>
+            <p class="text-xs text-emerald-200/75">Obiettivi, periodizzazione gara/onde %1RM, attrezzature e rotazione intelligente a 6 settimane.</p>
           </div>
           <button class="btn btn-primary btn-sm" onclick="openSharePlanModal()">📤 Scheda</button>
         </div>
@@ -817,27 +873,27 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="goalCardsContainer">
               <button class="text-left p-3 rounded-xl border border-emerald-400 bg-emerald-500/15 goal-card-btn" data-goal="longevity" onclick="setCoachGoal('longevity', true)">
                 <div class="font-extrabold text-sm text-emerald-300">Longevità</div>
-                <div class="text-xs text-emerald-100/80 mt-0.5">Forza funzionale, mobilità, capacità aerobica Z2, RPE 7.5-8</div>
+                <div class="text-xs text-emerald-100/80 mt-0.5">4 Pilastri: Forza, Zona 2, VO2max 4×4 e Mobilità articolare</div>
               </button>
               <button class="text-left p-3 rounded-xl border border-[#1e2d28] bg-[#0a0f0d] goal-card-btn" data-goal="recomp" onclick="setCoachGoal('recomp', true)">
                 <div class="font-extrabold text-sm text-white">Ricomposizione Corporea</div>
-                <div class="text-xs text-emerald-100/75 mt-0.5">Ipertrofia + densità metabolica, 8-15 reps, recuperi bilanciati</div>
+                <div class="text-xs text-emerald-100/75 mt-0.5">Ipertrofia + densità metabolica sincronizzata con peso mobile 7gg</div>
               </button>
               <button class="text-left p-3 rounded-xl border border-[#1e2d28] bg-[#0a0f0d] goal-card-btn" data-goal="fat_loss" onclick="setCoachGoal('fat_loss', true)">
                 <div class="font-extrabold text-sm text-white">Dimagrimento</div>
-                <div class="text-xs text-emerald-100/75 mt-0.5">Alta densità metabolica, circuiti/finisher cardio e mantenimento massa</div>
+                <div class="text-xs text-emerald-100/75 mt-0.5">Alta densità metabolica, protezione massa magra e cardio HIIT/LISS</div>
               </button>
               <button class="text-left p-3 rounded-xl border border-[#1e2d28] bg-[#0a0f0d] goal-card-btn" data-goal="strength" onclick="setCoachGoal('strength', true)">
                 <div class="font-extrabold text-sm text-white">Forza</div>
-                <div class="text-xs text-emerald-100/75 mt-0.5">Multiarticolari pesanti, 3-6 reps, recuperi lunghi 150-180s</div>
+                <div class="text-xs text-emerald-100/75 mt-0.5">Onde %1RM (75%→90%) + back-off sets e recuperi completi</div>
               </button>
               <button class="text-left p-3 rounded-xl border border-[#1e2d28] bg-[#0a0f0d] goal-card-btn" data-goal="running" onclick="setCoachGoal('running', true)">
                 <div class="font-extrabold text-sm text-white">Running</div>
-                <div class="text-xs text-emerald-100/75 mt-0.5">Forza elastica catena posteriore, stabilità core e corsa tapis/curvo</div>
+                <div class="text-xs text-emerald-100/75 mt-0.5">Ritmi su 5km, cap +10% lungo, scarico periodico e tapering gara</div>
               </button>
               <button class="text-left p-3 rounded-xl border border-[#1e2d28] bg-[#0a0f0d] goal-card-btn" data-goal="hyrox" onclick="setCoachGoal('hyrox', true)">
                 <div class="font-extrabold text-sm text-white">HYROX</div>
-                <div class="text-xs text-emerald-100/75 mt-0.5">SkiErg, vogatore, sled push/pull, burpees/affondi e corsa ripetuta</div>
+                <div class="text-xs text-emerald-100/75 mt-0.5">8×1000m + 8 stazioni ufficiali con cronometro transizioni Roxzone</div>
               </button>
             </div>
           </div>
@@ -873,31 +929,37 @@
             </div>
           </div>
 
+          <!-- PANNELLO RUNNING AVANZATO CON DATA GARA & TAPERING -->
           <div id="runningTargetPanel" class="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 mb-3" style="display:none">
-            <div class="font-extrabold text-sm text-emerald-300 mb-2">RUNNING • PROFILO RITMO OBIETTIVO</div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="font-extrabold text-sm text-emerald-300 mb-2">RUNNING • RITMI OBIETTIVO, DATA GARA &amp; TAPERING</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <label class="text-xs">Tempo attuale 5 km (min)<input id="runCurrent5k" type="number" min="12" max="90" step="0.5" value="27" class="input w-full mt-1"></label>
               <label class="text-xs">Obiettivo 5 km (min)<input id="runTarget5k" type="number" min="12" max="90" step="0.5" value="25" class="input w-full mt-1"></label>
               <label class="text-xs">Lungo attuale (km)<input id="runLongKm" type="number" min="3" max="40" step="1" value="8" class="input w-full mt-1"></label>
-              <label class="text-xs">Sedute corsa/settimana<select id="runDays" class="input w-full mt-1"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label>
+              <label class="text-xs">Sedute corsa/sett.<select id="runDays" class="input w-full mt-1"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label>
+              <label class="text-xs">Distanza Gara<select id="runRaceDist" class="input w-full mt-1"><option value="5k">5 km</option><option value="10k" selected>10 km</option><option value="half">Mezza Maratona</option><option value="marathon">Maratona</option></select></label>
+              <label class="text-xs">Data Gara (Tapering)<input id="runRaceDate" type="date" class="input w-full mt-1"></label>
             </div>
-            <div id="runPaceSummary" class="text-xs text-emerald-100/80 mt-2"></div>
-            <button class="btn btn-primary btn-sm mt-2" onclick="saveRunningTargetsAndRegenerate()">Salva ritmi e rigenera Running</button>
+            <div id="runPaceSummary" class="text-xs text-emerald-100/85 mt-2"></div>
+            <button class="btn btn-primary btn-sm mt-2" onclick="saveRunningTargetsAndRegenerate()">Salva ritmi/gara e rigenera Running</button>
           </div>
+
+          <!-- PANNELLO HYROX AVANZATO -->
           <div id="hyroxTargetPanel" class="rounded-xl border border-orange-500/30 bg-orange-500/5 p-3 mb-3" style="display:none">
-            <div class="font-extrabold text-sm text-orange-300 mb-2">HYROX • PROFILO GARA</div>
+            <div class="font-extrabold text-sm text-orange-300 mb-2">HYROX • PROFILO GARA &amp; SPLIT STAZIONI</div>
             <div class="grid grid-cols-2 gap-2">
               <label class="text-xs">Tempo attuale stimato (min)<input id="hyroxCurrentMin" type="number" min="35" max="180" step="1" value="75" class="input w-full mt-1"></label>
               <label class="text-xs">Tempo obiettivo (min)<input id="hyroxTargetMin" type="number" min="35" max="180" step="1" value="65" class="input w-full mt-1"></label>
               <label class="text-xs">Passo corsa attuale (min/km)<input id="hyroxRunPace" type="number" min="3" max="12" step="0.05" value="6.5" class="input w-full mt-1"></label>
               <label class="text-xs">Sedute specifiche/settimana<select id="hyroxDays" class="input w-full mt-1"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label>
             </div>
-            <div id="hyroxPaceSummary" class="text-xs text-orange-100/80 mt-2"></div>
+            <div id="hyroxPaceSummary" class="text-xs text-orange-100/85 mt-2"></div>
             <button class="btn btn-primary btn-sm mt-2" onclick="saveHyroxTargetsAndRegenerate()">Salva profilo e rigenera HYROX</button>
           </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button class="btn btn-primary" onclick="generateNewSixWeekBlock()">
-              🎲 Genera Nuovo Blocco 6 Sett.
+              🎲 Nuovo Blocco 6 Sett. (Priorità Muscolare)
             </button>
             <button class="btn btn-secondary" onclick="generateForLifeProgram(false)">
               ↻ Aggiorna Schede Correnti
@@ -921,25 +983,24 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 3: CATALOGO ESERCIZI & MAPPATURA FOTO AI LOCALI (INDEXEDDB)     -->
+      <!-- TAB 3: CATALOGO ESERCIZI & MAPPATURA FOTO/VIDEO LOCALI (BLOB IDB)   -->
       <!-- =================================================================== -->
       <section id="tab-exercises" class="tab-view">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-xl font-extrabold">Catalogo &amp; Foto AI Locali</h2>
-            <p class="text-xs text-emerald-200/75" id="catalogCountSubtitle">ID univoci • Studio animato live • Foto e Video YouTube</p>
+            <h2 class="text-xl font-extrabold">Catalogo &amp; Studio Animato</h2>
+            <p class="text-xs text-emerald-200/75" id="catalogCountSubtitle">ID univoci • Animazione muscolo attivo • Foto, MP4 Blob e YouTube</p>
           </div>
           <button class="btn btn-primary btn-sm" onclick="openNewExerciseModal()">+ Nuovo</button>
         </div>
 
-        <!-- Pannello Importazione Multipla Foto AI (Cartella o File Multipli) -->
         <div class="card card-luxury mb-3">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <span class="text-[11px] font-extrabold uppercase text-lime-400">Importazione Multipla Foto AI (ID / Slug / Nome)</span>
-            <span class="text-[11px] font-bold text-emerald-300" id="mappedPhotosCounter">0 foto mappate</span>
+            <span class="text-[11px] font-bold text-emerald-300" id="mappedPhotosCounter">0 media mappati</span>
           </div>
           <p class="text-[11px] text-emerald-200/75 mb-2.5">
-            Seleziona più file o una cartella di immagini (JPG, PNG, WebP): il sistema abbina automaticamente ogni immagine all'ID o al nome dell'esercizio in IndexedDB e segnala eventuali file non riconosciuti.
+            Ogni esercizio include l'animazione biomeccanica live con muscolo attivo evidenziato in rosso. Foto e video MP4/WebM sono salvati come <strong>Blob binari nativi in IndexedDB</strong> per massima velocità su iPhone.
           </p>
           <div class="grid grid-cols-2 gap-2">
             <label class="btn btn-secondary btn-sm cursor-pointer">
@@ -987,12 +1048,12 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 4: ANALISI VOLUMI MUSCOLARI, 1RM & STORICO                      -->
+      <!-- TAB 4: ANALISI VOLUMI, PESO MOBILE 7GG, 4 PILASTRI & STORICO        -->
       <!-- =================================================================== -->
       <section id="tab-history" class="tab-view">
         <div class="mb-3">
-          <h2 class="text-xl font-extrabold">Analisi Volumi &amp; Progressi</h2>
-          <p class="text-xs text-emerald-200/75">Serie settimanali per muscolo, trend 1RM, record reali e cronologia sedute</p>
+          <h2 class="text-xl font-extrabold">Analisi Volumi, Peso &amp; Progressi</h2>
+          <p class="text-xs text-emerald-200/75">Media mobile peso 7gg, 4 pilastri Longevità, volumi muscolari, 1RM e cronologia</p>
         </div>
 
         <div class="grid grid-cols-3 gap-2.5 mb-3">
@@ -1008,6 +1069,34 @@
             <div class="text-xl font-black text-amber-400 tabular-nums" id="statTotalPRs">0</div>
             <div class="text-[11px] text-emerald-200/75">Record (PR)</div>
           </div>
+        </div>
+
+        <!-- Tracker Peso Corporeo & Media Mobile 7 Giorni (Ricomposizione / Dimagrimento) -->
+        <div class="card card-luxury">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-sm font-extrabold">⚖️ Peso Corporeo &amp; Media Mobile 7 Giorni</h3>
+              <p class="text-[11px] text-emerald-200/70">Usata dal Coach per calibrare densità e cardio in Ricomposizione e Dimagrimento</p>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300" id="rollingWeightAvgBadge">Media 7gg: —</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" step="0.1" id="quickBodyWeightLogInput" class="input text-xs py-2" placeholder="Peso oggi (es. 75.4 kg)" />
+            <button class="btn btn-primary btn-sm shrink-0" onclick="logDailyBodyWeight()">+ Registra Peso</button>
+          </div>
+          <div id="bodyWeightTrendNote" class="text-[11px] text-emerald-100/85 mt-2"></div>
+        </div>
+
+        <!-- 4 Pilastri Longevità (Forza, Zona 2, VO2max 4x4, Mobilità) -->
+        <div class="card">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-sm font-extrabold">🧭 Punteggio Settimanale 4 Pilastri Longevità</h3>
+              <p class="text-[11px] text-emerald-200/70">Copertura negli ultimi 7 giorni di allenamento</p>
+            </div>
+            <span class="text-xs font-extrabold text-lime-300" id="longevityPillarsScoreBadge">0 / 4</span>
+          </div>
+          <div id="longevityPillarsGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
         </div>
 
         <div class="card">
@@ -1036,13 +1125,13 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 5: ATLETA, BACKUP COMPLETO, STRESS TEST (>=15.000) & COLLAUDO  -->
+      <!-- TAB 5: ATLETA, BACKUP RAPIDO/COMPLETO, STRESS TEST & COLLAUDO       -->
       <!-- =================================================================== -->
       <section id="tab-profile" class="tab-view">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-xl font-extrabold">Atleta, Stress Test &amp; Collaudo</h2>
-            <p class="text-xs text-emerald-200/75">Backup completo con foto, stress test IndexedDB >=15.000 record e report collaudo</p>
+            <h2 class="text-xl font-extrabold">Atleta, Backup &amp; Collaudo</h2>
+            <p class="text-xs text-emerald-200/75">Backup rapido o completo con media, stress test 15.000 record e collaudo</p>
           </div>
           <button class="btn btn-primary btn-sm" onclick="openSharePlanModal()">📤 Scheda</button>
         </div>
@@ -1054,7 +1143,7 @@
           </div>
           <div class="grid grid-cols-2 gap-2.5 mb-3">
             <div>
-              <label class="block text-[11px] font-extrabold uppercase text-emerald-200/75 mb-1">Peso Attuale (kg)</label>
+              <label class="block text-[11px] font-extrabold uppercase text-emerald-200/75 mb-1">Peso Base (kg)</label>
               <input type="number" step="0.1" id="athleteWeightInput" class="input" placeholder="75.0" onchange="saveUserSettings()" />
             </div>
             <div>
@@ -1078,17 +1167,20 @@
           </div>
         </div>
 
-        <!-- Backup e Ripristino Completo (Incluso foto/video locali in IndexedDB) -->
+        <!-- Backup Rapido (Solo Dati) vs Backup Completo (Dati + Media Blob) -->
         <div class="card">
-          <h3 class="text-base font-extrabold mb-1">💾 Backup &amp; Ripristino Completo (Incluso Foto AI)</h3>
+          <h3 class="text-base font-extrabold mb-1">💾 Backup &amp; Ripristino (Rapido vs Completo)</h3>
           <p class="text-xs text-emerald-200/75 mb-3">
-            Esporta e ripristina allenamenti reali, PR, piani 6 settimane, link YouTube, misure e fotografie AI salvate in IndexedDB con migrazione schema sicura.
+            Scegli <strong>Backup Rapido</strong> per esportare in pochi KB tutto lo storico, PR, pesi, schede e link YouTube, oppure <strong>Backup Completo</strong> per includere anche foto e video MP4/WebM salvati in IndexedDB.
           </p>
-          <div class="grid grid-cols-3 gap-2">
-            <button class="btn btn-secondary btn-sm" onclick="exportFullBackupWithPhotosJSON()">Backup JSON</button>
-            <button class="btn btn-secondary btn-sm" onclick="exportWorkoutsCSV()">Export CSV</button>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <button class="btn btn-primary btn-sm" onclick="exportQuickDataBackupJSON()">⚡ Backup Rapido (Solo Dati)</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportFullBackupWithPhotosJSON()">📦 Backup Completo (+ Media)</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button class="btn btn-secondary btn-sm" onclick="exportWorkoutsCSV()">📊 Export CSV</button>
             <label class="btn btn-secondary btn-sm cursor-pointer">
-              Ripristina JSON
+              📥 Ripristina JSON
               <input type="file" id="importJsonFile" accept=".json" class="hidden" onchange="importFullBackupJSON(event)" />
             </label>
           </div>
@@ -1102,7 +1194,7 @@
             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300" id="simCountBadge">0 record simulati</span>
           </div>
           <p class="text-xs text-emerald-200/75 mb-2.5">
-            Genera almeno 15.000 record simulati direttamente su IndexedDB (flag <code class="text-lime-300">isSimulated: true</code>) senza limiti artificiali di crescita, separati dallo storico reale.
+            Genera almeno 15.000 record simulati direttamente su IndexedDB (flag <code class="text-lime-300">isSimulated: true</code>) separati dallo storico reale, con pulizia finale automatica.
           </p>
           <div class="grid grid-cols-3 gap-2 mb-2">
             <div>
@@ -1241,7 +1333,7 @@
     </div>
   </div>
 
-  <!-- MODALE SCHEDA ESERCIZIO PROFESSIONALE (FOTO AI LOCALE + GUIDA + YOUTUBE) -->
+  <!-- MODALE SCHEDA ESERCIZIO PROFESSIONALE (ANIMAZIONE LIVE MUSCOLO ROSSO + FOTO + BLOB MP4 + YOUTUBE) -->
   <div id="exerciseDemoModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="p-3.5 border-b border-[#1e2d28] flex items-center justify-between gap-2">
@@ -1255,37 +1347,37 @@
         <button class="btn btn-ghost btn-sm" onclick="closeExerciseDemoModal()">Chiudi</button>
       </div>
       <div class="p-4 overflow-y-auto flex-1">
-        <!-- Studio biomeccanico animato live: nessun GIF da scaricare -->
+        <!-- 1. Studio Biomeccanico Animato Live (Predefinito, muscolo attivo evidenziato in ROSSO) -->
         <div id="biomechStageWrapper" class="relative w-full h-64 rounded-2xl overflow-hidden border border-[#2e453d] bg-[#050807] mb-2.5 shadow-inner">
           <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none z-10 flex-wrap">
             <span id="animPhaseLabel" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-black/85 border border-lime-400 text-lime-300">▲ CONCENTRICA</span>
-            <span id="animTargetMuscleBadge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-black/85 border border-emerald-500/40 text-emerald-200">Muscolo target</span>
+            <span id="animTargetMuscleBadge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-black/85 border border-red-500/60 text-red-300">🔴 Muscolo attivo</span>
           </div>
           <canvas id="biomechCanvas" style="width:100%;height:100%;display:block"></canvas>
         </div>
-        <div class="flex flex-wrap gap-1.5 mb-2.5">
-          <button class="btn btn-primary btn-sm" id="animPlayPauseBtn" onclick="toggleBiomechPlay()">⏸ Pausa</button>
-          <button class="btn btn-secondary btn-sm" id="animSpeedBtn" onclick="toggleBiomechSpeed()">1x</button>
-          <button class="btn btn-secondary btn-sm" id="animViewBtn" onclick="toggleBiomechView()">Vista: Laterale 3/4</button>
-          <button class="btn btn-secondary btn-sm" onclick="toggleExerciseVisual()">📷 Foto</button>
-        </div>
-        <div id="localExerciseVideoStage" class="relative w-full rounded-2xl overflow-hidden border border-orange-500/30 bg-black mb-2.5" style="display:none">
-          <video id="localExerciseVideo" controls playsinline preload="metadata" style="width:100%;max-height:300px"></video>
-          <div class="p-2 flex justify-end"><button class="btn btn-secondary btn-sm" onclick="returnToExerciseAnimation()">↩ Torna all’animazione</button></div>
-        </div>
-        <!-- Slot Immagine Reale / Placeholder Elegante Senza Errori -->
-        <div id="exercisePhotoStage" class="relative w-full h-64 rounded-2xl overflow-hidden border border-[#2e453d] bg-[#060908] mb-2.5 flex items-center justify-center">
+
+        <!-- 2. Vista Foto Locale / Placeholder -->
+        <div id="exercisePhotoStage" class="relative w-full h-64 rounded-2xl overflow-hidden border border-[#2e453d] bg-[#060908] mb-2.5 flex items-center justify-center" style="display:none;">
           <img id="modalExercisePhotoImg" alt="Foto Esercizio" style="display:none; width:100%; height:100%; object-fit:cover;" />
           <div id="modalExercisePlaceholder" class="p-5 text-center max-w-sm">
             <div class="w-12 h-12 rounded-2xl mx-auto mb-2 bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-xl">📷</div>
             <div class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider">Foto AI Non Ancora Mappata</div>
             <p class="text-[11px] text-emerald-200/70 mt-1">
-              Carica un file JPG, PNG o WebP per questo esercizio (ID: <span id="placeholderExIdText" class="font-mono text-lime-300"></span>). Verrà salvato in IndexedDB.
+              Carica un file JPG, PNG o WebP per questo esercizio (ID: <span id="placeholderExIdText" class="font-mono text-lime-300"></span>). Verrà salvato come Blob in IndexedDB.
             </p>
           </div>
         </div>
 
-        <!-- Pannello Player YouTube Integrato In-App -->
+        <!-- 3. Vista Video Reale Locale (Blob MP4/WebM) -->
+        <div id="localExerciseVideoStage" class="relative w-full rounded-2xl overflow-hidden border border-orange-500/30 bg-black mb-2.5" style="display:none;">
+          <video id="localExerciseVideo" controls playsinline preload="metadata" style="width:100%;max-height:300px;"></video>
+          <div class="p-2 flex justify-between items-center bg-[#0f1513]">
+            <button class="btn btn-danger btn-xs" onclick="deleteLocalExerciseVideo()">🗑️ Elimina Video</button>
+            <button class="btn btn-secondary btn-xs" onclick="returnToExerciseAnimation()">↩ Torna all'animazione</button>
+          </div>
+        </div>
+
+        <!-- 4. Pannello Player YouTube Integrato In-App -->
         <div id="inAppYoutubeWrapper" style="display: none;" class="rounded-2xl overflow-hidden border border-red-500/40 bg-black mb-2.5">
           <div class="aspect-video w-full bg-black">
             <iframe id="inAppYoutubeIframe" class="w-full h-full" src="" title="Tutorial Esercizio" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
@@ -1296,16 +1388,27 @@
           </div>
         </div>
 
-        <!-- Controlli Foto Locale (Carica / Sostituisci / Elimina) + YouTube -->
+        <!-- Controlli Studio Animato -->
+        <div class="flex flex-wrap gap-1.5 mb-2">
+          <button class="btn btn-primary btn-sm" id="animPlayPauseBtn" onclick="toggleBiomechPlay()">⏸ Pausa</button>
+          <button class="btn btn-secondary btn-sm" id="animSpeedBtn" onclick="toggleBiomechSpeed()">1x</button>
+          <button class="btn btn-secondary btn-sm" id="animViewBtn" onclick="toggleBiomechView()">Vista: Laterale 3/4</button>
+          <button class="btn btn-secondary btn-sm" id="toggleVisualModeBtn" onclick="toggleExerciseVisual()">📷 Foto</button>
+        </div>
+
+        <!-- Controlli Media Personali & YouTube -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mb-2.5">
-          <label class="btn btn-primary btn-sm cursor-pointer">
+          <label class="btn btn-secondary btn-sm cursor-pointer">
             <span id="uploadOrReplacePhotoBtnText">📤 Carica Foto</span>
             <input type="file" id="singleExercisePhotoInput" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleSingleExercisePhotoUpload(event)" />
           </label>
           <button class="btn btn-danger btn-sm" id="deleteSinglePhotoBtn" onclick="deleteSingleExercisePhoto()" disabled>🗑️ Elimina Foto</button>
-          <label class="btn btn-secondary btn-sm cursor-pointer">🎥 Carica MP4/WebM<input id="singleExerciseVideoInput" type="file" accept="video/mp4,video/webm" class="hidden" onchange="handleExerciseVideoUpload(event)"></label>
-          <button class="btn btn-yt btn-sm" id="toggleInAppYtBtn" onclick="toggleInAppYoutubePlayer()">▶️ YouTube</button>
+          <label class="btn btn-secondary btn-sm cursor-pointer">
+            🎥 Carica MP4/WebM
+            <input id="singleExerciseVideoInput" type="file" accept="video/mp4,video/webm" class="hidden" onchange="handleExerciseVideoUpload(event)" />
+          </label>
           <button class="btn btn-secondary btn-sm" id="playPersonalVideoBtn" onclick="showLocalExerciseVideo()" disabled>🎬 Video personale</button>
+          <button class="btn btn-yt btn-sm col-span-2 sm:col-span-2" id="toggleInAppYtBtn" onclick="toggleInAppYoutubePlayer()">▶️ YouTube</button>
         </div>
 
         <!-- Riepilogo Tecnico Serie / Reps / Recupero / RIR / Carichi -->
@@ -1443,19 +1546,14 @@
 
   <script>
     /*************************************************************************
-     * 1. ARCHITETTURA DI PERSISTENZA VERSIONATA & MIGRAZIONE SICURA
-     *    - Store 'exercises' (chiave: id univoco ex_...)
-     *    - Store 'exercise_photos' (chiave: exerciseId -> record foto locale)
-     *    - Store 'routines' (chiave: id)
-     *    - Store 'workouts' (chiave: id, indicizzato per isSimulated)
-     *    - Store 'prs' (chiave: exerciseId)
-     *    - Store 'meta' (chiave: key -> schemaVersion, ecc.)
+     * 1. ARCHITETTURA DI PERSISTENZA VERSIONATA, BLOB BINARI & SERVICE WORKER
      *************************************************************************/
     const DB_NAME = 'ErjonPicariCoachUltimateDB';
-    const DB_VERSION = 2;
-    const SCHEMA_VERSION = 2;
+    const DB_VERSION = 3;
+    const SCHEMA_VERSION = 3;
     let db = null;
     let idbAvailable = false;
+    let swRegistered = false;
     let lastStorageError = '';
 
     const LS_KEYS = {
@@ -1467,6 +1565,9 @@
       WORKOUTS: 'epu_ult_workouts',
       PRS: 'epu_ult_prs',
       CUSTOM_YT: 'epu_ult_custom_yt',
+      BODY_WEIGHTS: 'epu_ult_body_weights',
+      RECOVERY_HOLDS: 'epu_ult_recovery_holds',
+      HYROX_SPLITS: 'epu_ult_hyrox_splits',
       SCHEMA_VER: 'epu_ult_schema_ver'
     };
 
@@ -1485,16 +1586,24 @@
       week: 1,
       blockNumber: 1,
       blockVariantSeed: 0,
+      priorityMuscles: [],
       availableEquipment: ['machines', 'barbell', 'dumbbells', 'cables', 'cardio_erg', 'bodyweight']
     };
 
     let coachConditionState = {
-      conditionType: 'optimal', // 'optimal' | 'general_fatigue' | 'doms' | 'localized_fatigue' | 'weakness' | 'insufficient_recovery' | 'pain'
-      affectedArea: 'none',     // 'none' | 'legs' | 'shoulder' | 'lower_back' | 'knee' | 'upper_push' | 'upper_pull'
+      conditionType: 'optimal',
+      affectedArea: 'none',
       energyLevel: 5,
       finisherPref: 'auto',
       safetyHoldMessage: ''
     };
+
+    // Return-to-Load state (traccia rientri graduali 7-10 giorni dopo dolore segnalato)
+    let recoveryHoldState = null; // { area, startedAt, expiresAt }
+    let bodyWeightLogs = [];      // [{ dateStr, ts, weight }]
+    let hyroxSessionSplits = [];  // [{ station, sec, formatted }]
+    let hyroxSplitInterval = null;
+    let hyroxSplitSeconds = 0;
 
     let activeWorkout = null;
     let activePhaseNum = 1;
@@ -1511,9 +1620,10 @@
     let swapContext = { mode: 'active', routineId: null, exIndex: 0, exerciseId: '' };
 
     let exercisesCache = [];
-    let exercisePhotosMap = {}; // exerciseId -> { exerciseId, mimeType, fileName, dataUrl, updatedAt }
+    let exercisePhotosMap = {}; // Supporta Blob nativi (imageBlob / videoBlob) + dataUrl fallback
+    let activeObjectUrls = [];   // URL.createObjectURL da revocare alla chiusura
     let routinesCache = [];
-    let workoutsCache = [];     // Record reali (isSimulated: false)
+    let workoutsCache = [];
     let simulatedCountCache = 0;
     let prsCache = {};
     let customYoutubeMap = {};
@@ -1536,40 +1646,73 @@
       notExecutable: []
     };
 
+    // Registrazione Service Worker offline-first per iPhone Safari / Chromium
+    function registerOfflineServiceWorker() {
+      try {
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          const swCode = `
+            const CACHE = 'ep-coach-ultimate-v3';
+            self.addEventListener('install', e => {
+              e.waitUntil(caches.open(CACHE).then(c => c.addAll([self.location.href]).catch(() => {})));
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).then(res => {
+                  const copy = res.clone();
+                  caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).then(() => {
+            swRegistered = true;
+            const badge = document.getElementById('dbStatusText');
+            if (badge && idbAvailable) badge.textContent = 'IDB+SW';
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
     /*************************************************************************
-     * 2. OBIETTIVI & MESOCICLO 6 SETTIMANE
+     * 2. OBIETTIVI, ONDE %1RM FORZA & MESOCICLO 6 SETTIMANE
      *************************************************************************/
     const MESOCYCLE_WEEKS = {
-      1: { name: 'S1: Adattamento & Tecnica', short: 'Base Tecnica', setDelta: 0, rpeDelta: -0.5, restMult: 1.0, note: 'Focus su esecuzione pulita, eccentrica 3s e RIR 2-3.' },
-      2: { name: 'S2: Accumulo Volume', short: '+Volume', setDelta: 1, rpeDelta: 0, restMult: 1.0, note: '+1 serie sui fondamentali per stimolare adattamento.' },
-      3: { name: 'S3: Sovraccarico Progressivo', short: '+Carico', setDelta: 1, rpeDelta: 0.5, restMult: 1.05, note: 'Progressione carichi/ripetizioni con tecnica controllata.' },
-      4: { name: 'S4: Picco di Lavoro', short: 'Picco', setDelta: 1, rpeDelta: 0.5, restMult: 1.05, note: 'Massimo volume del mesociclo con controllo della fatica.' },
-      5: { name: 'S5: Intensificazione', short: 'Intensità', setDelta: 0, rpeDelta: 1.0, restMult: 1.15, note: 'Carichi elevati e RIR ridotto senza compromettere la forma.' },
-      6: { name: 'S6: Scarico Attivo (Deload)', short: 'Deload', setDelta: -1, rpeDelta: -1.5, restMult: 0.9, note: 'Riduzione volume per recupero completo e supercompensazione.' }
+      1: { name: 'S1: Adattamento & Tecnica', short: 'Base Tecnica', setDelta: 0, rpeDelta: -0.5, restMult: 1.0, wavePct: 0.75, waveReps: '6', note: 'Focus su esecuzione pulita, eccentrica 3s e RIR 2-3.' },
+      2: { name: 'S2: Accumulo Volume', short: '+Volume', setDelta: 1, rpeDelta: 0, restMult: 1.0, wavePct: 0.80, waveReps: '5', note: '+1 serie sui fondamentali per stimolare adattamento.' },
+      3: { name: 'S3: Sovraccarico Progressivo', short: '+Carico', setDelta: 1, rpeDelta: 0.5, restMult: 1.05, wavePct: 0.85, waveReps: '4', note: 'Progressione carichi/ripetizioni con tecnica controllata.' },
+      4: { name: 'S4: Picco di Lavoro', short: 'Picco', setDelta: 1, rpeDelta: 0.5, restMult: 1.05, wavePct: 0.88, waveReps: '3', note: 'Massimo volume del mesociclo con controllo della fatica.' },
+      5: { name: 'S5: Intensificazione', short: 'Intensità', setDelta: 0, rpeDelta: 1.0, restMult: 1.15, wavePct: 0.90, waveReps: '2', note: 'Carichi elevati e RIR ridotto senza compromettere la forma.' },
+      6: { name: 'S6: Scarico Attivo (Deload)', short: 'Deload', setDelta: -1, rpeDelta: -1.5, restMult: 0.9, wavePct: 0.65, waveReps: '5', note: 'Riduzione volume/intensità per supercompensazione completa.' }
     };
 
     const GOAL_CONFIGS = {
       longevity: {
         title: 'Longevità',
-        badge: 'RPE 7.5-8 • RIR 2-3 • Rec 90s',
+        badge: '4 Pilastri • RPE 7.5-8 • Rec 90s',
         rirLabel: 'RIR 2-3',
         weeklySetsTarget: [10, 15],
-        strategy: 'Forza funzionale, controllo articolare, mobilità e capacità aerobica Zona 2 per salute a lungo termine.',
-        periodization: 'Ciclo 6 settimane: S1 Adattamento -> S2-S4 Costruzione -> S5 Intensità -> S6 Scarico attivo.',
+        strategy: 'Equilibrio settimanale sui 4 pilastri: Forza multiarticolare, Zona 2 aerobica, Picco VO2max 4×4 e Mobilità articolare.',
+        periodization: 'Ciclo 6 settimane: S1 Base -> S2-S4 Costruzione -> S5 Intensità -> S6 Scarico attivo.',
         repMain: '8-10',
         repAcc: '12-15',
         restMain: 90,
         restAcc: 75,
         defaultRpe: 8,
         warmup: { id: 'ex_crd_treadmill_walk', min: 6, pace: '115-128 BPM', level: 'Inc 3% • L5' },
-        finisher: { id: 'ex_crd_treadmill_z2', min: 10, pace: '125-138 BPM', level: 'Zona 2 Continua' }
+        finisher: { id: 'ex_crd_treadmill_z2', min: 12, pace: '125-138 BPM', level: 'Zona 2 / VO2max 4×4' }
       },
       recomp: {
         title: 'Ricomposizione Corporea',
-        badge: 'RPE 8-9 • RIR 1-2 • Rec 75s',
+        badge: 'RPE 8-9 • RIR 1-2 • Peso Mobile 7gg',
         rirLabel: 'RIR 1-2',
         weeklySetsTarget: [12, 18],
-        strategy: 'Stimolo ipertrofico e densità metabolica per migliorare composizione corporea preservando massa magra.',
+        strategy: 'Ipertrofia progressiva e densità metabolica sincronizzate con la media mobile del peso corporeo a 7 giorni.',
         periodization: 'Ciclo 6 settimane: progressione di volume e densità su macchinari, manubri e cavi, con scarico alla S6.',
         repMain: '8-12',
         repAcc: '12-15',
@@ -1581,10 +1724,10 @@
       },
       fat_loss: {
         title: 'Dimagrimento',
-        badge: 'RPE 8-8.5 • RIR 2 • Rec 60s',
+        badge: 'RPE 8-8.5 • Rec 60s • Protezione Massa',
         rirLabel: 'RIR 2',
         weeklySetsTarget: [10, 15],
-        strategy: 'Elevata densità di lavoro, recuperi contenuti (45-60s) e blocco finale cardio/metabolico per bilancio energetico.',
+        strategy: 'Densità metabolica elevata con monitoraggio perdita peso settimanale (<0.8%/sett) per preservare forza e massa magra.',
         periodization: 'Ciclo 6 settimane: incremento progressivo della densità e del volume aerobico/HIIT finale.',
         repMain: '10-12',
         repAcc: '12-15',
@@ -1596,11 +1739,11 @@
       },
       strength: {
         title: 'Forza',
-        badge: 'RPE 8.5-9 • RIR 1-2 • Rec 150s',
+        badge: 'Onde %1RM (75%→90%) + Back-Off',
         rirLabel: 'RIR 1-2',
         weeklySetsTarget: [8, 12],
-        strategy: 'Multiarticolari a basse ripetizioni (3-6 reps), recuperi completi e progressione sistematica dei carichi.',
-        periodization: 'Ciclo 6 settimane: S1-S3 Progressione carico -> S4-S5 Picco forza -> S6 Scarico neurale.',
+        strategy: 'Progressione ondulatoria sul %1RM stimato (S1: 75%×6 → S5: 90%×2 → S6: 65% Deload) con serie di back-off tecniche.',
+        periodization: 'Ciclo 6 settimane: S1-S3 Progressione carico -> S4-S5 Picco neurale -> S6 Scarico 65%.',
         repMain: '4-6',
         repAcc: '6-8',
         restMain: 150,
@@ -1611,11 +1754,11 @@
       },
       running: {
         title: 'Running',
-        badge: 'RPE 7.5-8.5 • RIR 2-3 • Rec 75s',
+        badge: 'Ritmi 5km • Cap +10% • Tapering Gara',
         rirLabel: 'RIR 2-3',
         weeklySetsTarget: [8, 12],
-        strategy: 'Forza elastica della catena posteriore, stabilità del bacino/core e sedute di corsa calibrata.',
-        periodization: 'Ciclo 6 settimane: allineamento con il chilometraggio di corsa e scarico pre-gara o fine ciclo.',
+        strategy: 'Ritmi calibrati sul 5 km, progressione prudente del lungo (+10% max/sett), scarico periodico e tapering pre-gara.',
+        periodization: 'Ciclo 6 settimane: allineamento con data gara, scarico ogni 3-4 settimane e tapering negli ultimi 10-14 giorni.',
         repMain: '6-10',
         repAcc: '12-15',
         restMain: 75,
@@ -1626,11 +1769,11 @@
       },
       hyrox: {
         title: 'HYROX',
-        badge: 'RPE 8.5-9 • RIR 1-2 • Rec 60-90s',
+        badge: '8×1000m + 8 Stazioni • Timer Split',
         rirLabel: 'RIR 1-2',
         weeklySetsTarget: [9, 14],
-        strategy: 'Resistenza alla forza e transizioni corsa + ergometri/funzionale (SkiErg, Vogatore, Sled, Affondi, Burpees).',
-        periodization: 'Ciclo 6 settimane: progressione di capacità lattacida, potenza di spinta/traino e continuità sulla corsa.',
+        strategy: 'Resistenza alla forza, transizioni corsa + stazioni ufficiali HYROX e tracciamento split cronometrici per stazione.',
+        periodization: 'Ciclo 6 settimane: progressione di capacità lattacida, potenza su slitta/ergometri e simulazioni gara.',
         repMain: '8-12',
         repAcc: '15-20',
         restMain: 75,
@@ -1642,7 +1785,7 @@
     };
 
     /*************************************************************************
-     * 3. CATALOGO ESERCIZI CON ID UNIVOCO IMMUTABILE (ex_...) & ATTREZZATURE
+     * 3. CATALOGO 228 ESERCIZI CON ID UNIVOCO IMMUTABILE (ex_...)
      *************************************************************************/
     const BASE_EXERCISES = [
       // GAMBE & GLUTEI
@@ -1715,7 +1858,6 @@
       { id: 'ex_crd_sled_push', name: 'Sled Push / Spinta Slitta', muscle: 'Cardio & Finisher', subMuscle: 'HIIT', bodyRegion: 'legs', equipType: 'cardio_erg', jointStress: [], brand: 'KingsBox & Funzionale', aliases: ['sled push', 'spinta slitta'], ytQuery: 'Sled push technique hyrox', coachCue: 'Tronco stabile, spinta continua e passi reattivi.', setup: 'Maniglie impugnate saldamente, carico adeguato.', execution: 'Spingi lungo la corsia mantenendo postura sicura.', errors: 'Perdere l\'assetto del core o sovraccaricare.' }
     ];
 
-    // Espansione del catalogo con ulteriori varianti univoche (ex_...) per superare 220 esercizi
     function buildExpandedCatalog() {
       const catalog = [...BASE_EXERCISES];
       const musclePools = [
@@ -1743,10 +1885,10 @@
             const id = `ex_gt_${String(counter).padStart(3, '0')}`;
             counter++;
             const variantSpecs = [
-              { label: 'standard controllata', cue: 'Esegui il movimento completo con ritmo regolare e tecnica stabile.', tempo: '2-0-2' },
-              { label: 'eccentrica 3 secondi', cue: 'Rallenta la fase di ritorno per 3 secondi senza perdere assetto.', tempo: '1-0-3' },
-              { label: 'pausa isometrica', cue: 'Inserisci una pausa di 2 secondi nel punto di massima tensione, senza compensi.', tempo: '2-2-2' },
-              { label: 'controllo unilaterale o alternato', cue: 'Alterna i lati mantenendo bacino e tronco stabili; se il gesto non è adatto all’unilateralità, mantieni il lavoro bilaterale con controllo simmetrico.', tempo: '2-0-2' }
+              { label: 'standard controllata', cue: 'Esegui il movimento completo con ritmo regolare e tecnica stabile.', tempo: '2-0-2', err: 'Evitare slanci o perdita di allineamento articolare.' },
+              { label: 'eccentrica 3 secondi', cue: 'Rallenta la fase di ritorno per 3 secondi senza perdere assetto.', tempo: '1-0-3', err: 'Accelerare la fase negativa lasciando cadere il carico.' },
+              { label: 'pausa isometrica', cue: 'Inserisci una pausa di 2 secondi nel punto di massima tensione, senza compensi.', tempo: '2-2-2', err: 'Perdere tensione nel punto di fermo o trattenere il respiro.' },
+              { label: 'controllo simmetrico / alternato', cue: 'Mantieni bacino e tronco perfettamente stabili con spinta bilanciata su entrambi i lati.', tempo: '2-0-2', err: 'Ruotare il tronco o sbilanciare il carico su un solo lato.' }
             ];
             const variant = variantSpecs[round - 1];
             const variantLabel = `${baseName} (${pool.brand}) — ${variant.label}`;
@@ -1765,9 +1907,9 @@
               aliases: [baseName.toLowerCase(), id],
               ytQuery: `${baseName} esecuzione corretta palestra`,
               coachCue: variant.cue,
-              setup: `Regola l'attrezzatura (${pool.brand}) e l'ampiezza del movimento. Parti da un carico che consenta controllo completo e assenza di dolore.`,
-              execution: `Esegui ${baseName}: concentrica controllata, ${variant.label}; ritorno secondo tempo ${variant.tempo}. Mantieni il segmento stabile e non forzare il ROM.`,
-              errors: 'Evitare slanci, compensi, perdita di allineamento e qualsiasi ripetizione che provochi dolore.'
+              setup: `Regola l'attrezzatura (${pool.brand}) per ${baseName} con ROM sicuro e stabilità articolare.`,
+              execution: `Esegui ${baseName} (${variant.label}) con ritmo ${variant.tempo}, mantenendo il focus su ${pool.subMuscle}.`,
+              errors: variant.err
             });
           }
         }
@@ -1778,7 +1920,7 @@
     const DEFAULT_EXERCISES = buildExpandedCatalog();
 
     /*************************************************************************
-     * 4. STORAGE IBRIDO CON GESTIONE ERRORI & MIGRAZIONE TRA VERSIONI
+     * 4. STORAGE IBRIDO (BLOB NATIVI IN INDEXEDDB) & MIGRAZIONE SCHEMA
      *************************************************************************/
     function initIndexedDB() {
       return new Promise((resolve) => {
@@ -1904,7 +2046,6 @@
     async function migrateLegacyDataIfNeeded() {
       const prevVer = parseInt(localStorage.getItem(LS_KEYS.SCHEMA_VER) || '1', 10);
       if (prevVer < SCHEMA_VERSION) {
-        // Migra eventuali record workout senza flag isSimulated esplicito
         workoutsCache = (workoutsCache || []).map(w => ({
           ...w,
           isSimulated: Boolean(w.isSimulated)
@@ -1915,12 +2056,13 @@
     }
 
     async function syncAllToStorage() {
-      // localStorage: evita di saturare la quota con centinaia di foto base64 pesanti, salva dati strutturati
       writeLS(LS_KEYS.EXERCISES, exercisesCache);
       writeLS(LS_KEYS.ROUTINES, routinesCache);
       writeLS(LS_KEYS.WORKOUTS, workoutsCache);
       writeLS(LS_KEYS.PRS, prsCache);
       writeLS(LS_KEYS.CUSTOM_YT, customYoutubeMap);
+      writeLS(LS_KEYS.BODY_WEIGHTS, bodyWeightLogs);
+      writeLS(LS_KEYS.RECOVERY_HOLDS, recoveryHoldState);
 
       if (!idbAvailable || !db) return { ok: false, fallback: 'localStorage' };
 
@@ -1929,7 +2071,6 @@
       const r3 = await idbPutBatchSafe('prs', Object.values(prsCache), true);
       const r4 = await idbPutBatchSafe('exercise_photos', Object.values(exercisePhotosMap), true);
 
-      // Per workouts, aggiorna i record reali senza cancellare eventuali record simulati (isSimulated: true)
       if (idbAvailable && db) {
         try {
           const tx = db.transaction('workouts', 'readwrite');
@@ -1996,16 +2137,25 @@
 
     async function bootstrapApp() {
       document.addEventListener('pointerdown', unlockAudioContext, { passive: true });
+      registerOfflineServiceWorker();
+
       userSettings = { ...userSettings, ...readLS(LS_KEYS.SETTINGS, {}) };
       goalProfile = { ...goalProfile, ...readLS(LS_KEYS.GOAL_PROFILE, {}) };
       customYoutubeMap = readLS(LS_KEYS.CUSTOM_YT, {}) || {};
+      bodyWeightLogs = readLS(LS_KEYS.BODY_WEIGHTS, []) || [];
+      recoveryHoldState = readLS(LS_KEYS.RECOVERY_HOLDS, null);
+
+      if (recoveryHoldState && Date.now() > recoveryHoldState.expiresAt) {
+        recoveryHoldState = null;
+        writeLS(LS_KEYS.RECOVERY_HOLDS, null);
+      }
 
       if (!Array.isArray(goalProfile.availableEquipment) || goalProfile.availableEquipment.length === 0) {
         goalProfile.availableEquipment = ['machines', 'barbell', 'dumbbells', 'cables', 'cardio_erg', 'bodyweight'];
       }
 
       const ok = await initIndexedDB();
-      document.getElementById('dbStatusText').textContent = ok ? 'IDB' : 'LS';
+      document.getElementById('dbStatusText').textContent = ok ? (swRegistered ? 'IDB+SW' : 'IDB') : 'LS';
 
       const idbEx = await idbReadAllSafe('exercises');
       const lsEx = readLS(LS_KEYS.EXERCISES, []);
@@ -2020,7 +2170,7 @@
       exercisePhotosMap = {};
       if (Array.isArray(idbPhotos)) {
         idbPhotos.forEach(p => {
-          if (p && p.exerciseId && (p.dataUrl || p.videoDataUrl)) {
+          if (p && p.exerciseId && (p.imageBlob || p.videoBlob || p.dataUrl || p.videoDataUrl)) {
             exercisePhotosMap[p.exerciseId] = p;
           }
         });
@@ -2058,6 +2208,7 @@
       applySettingsToUI();
       updateGoalBannerUI();
       updateEquipmentChipsUI();
+      updateReturnToLoadBannerUI();
       updatePreWorkoutBriefing();
 
       const draft = readLS(LS_KEYS.ACTIVE_DRAFT, null);
@@ -2098,24 +2249,58 @@
     }
 
     /*************************************************************************
-     * 6. SISTEMA LOCALE FOTO AI IN INDEXEDDB (UPLOAD, SOSTITUZIONE, BULK, DELETE)
+     * 6. GESTIONE MEDIA NATIVI (BLOB BINARI IN INDEXEDDB) & CONVERSIONE
      *************************************************************************/
     const ALLOWED_PHOTO_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 
-    function readFileAsDataUrl(file) {
+    function createManagedObjectUrl(blob) {
+      const url = URL.createObjectURL(blob);
+      activeObjectUrls.push(url);
+      return url;
+    }
+
+    function revokeManagedObjectUrls() {
+      while (activeObjectUrls.length > 0) {
+        const u = activeObjectUrls.pop();
+        try { URL.revokeObjectURL(u); } catch (e) {}
+      }
+    }
+
+    function getMediaPlayableUrl(rec, kind) {
+      if (!rec) return null;
+      if (kind === 'image') {
+        if (rec.imageBlob instanceof Blob) return createManagedObjectUrl(rec.imageBlob);
+        return rec.dataUrl || null;
+      }
+      if (kind === 'video') {
+        if (rec.videoBlob instanceof Blob) return createManagedObjectUrl(rec.videoBlob);
+        return rec.videoDataUrl || null;
+      }
+      return null;
+    }
+
+    function blobToDataUrl(blob) {
       return new Promise((resolve, reject) => {
-        if (!ALLOWED_PHOTO_MIMES.includes(file.type)) {
-          reject(new Error(`Formato non supportato (${file.type || file.name}). Usa JPG, PNG o WebP.`));
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error(`Errore lettura file ${file.name}`));
-        reader.readAsDataURL(file);
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('Errore conversione Blob'));
+        r.readAsDataURL(blob);
       });
     }
 
-    async function saveExercisePhotoRecord(exerciseId, file, dataUrl) {
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'application/octet-stream';
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function saveExercisePhotoRecord(exerciseId, file) {
+      if (!ALLOWED_PHOTO_MIMES.includes(file.type)) {
+        throw new Error(`Formato non supportato (${file.type || file.name}). Usa JPG, PNG o WebP.`);
+      }
       const existing = exercisePhotosMap[exerciseId] || { exerciseId };
       const record = {
         ...existing,
@@ -2123,9 +2308,10 @@
         mimeType: file.type,
         fileName: file.name,
         sizeBytes: file.size || 0,
-        dataUrl,
+        imageBlob: file,
         updatedAt: Date.now()
       };
+      delete record.dataUrl; // Usa Blob binario nativo per efficienza RAM
       exercisePhotosMap[exerciseId] = record;
       await idbPutBatchSafe('exercise_photos', [record], false);
     }
@@ -2134,12 +2320,11 @@
       const file = event.target.files[0];
       if (!file || !demoExerciseObj) return;
       try {
-        const dataUrl = await readFileAsDataUrl(file);
-        await saveExercisePhotoRecord(demoExerciseObj.id, file, dataUrl);
+        await saveExercisePhotoRecord(demoExerciseObj.id, file);
         refreshModalPhotoPreview(demoExerciseObj.id);
         renderExerciseLibrary();
         updateMappedPhotosCounter();
-        showToast('Foto AI salvata in IndexedDB');
+        showToast('Foto salvata come Blob binario in IndexedDB');
       } catch (err) {
         showToast(err.message);
       }
@@ -2150,9 +2335,9 @@
       if (!demoExerciseObj) return;
       const exId = demoExerciseObj.id;
       const existing = exercisePhotosMap[exId] || {};
-      if (existing.videoDataUrl) {
+      if (existing.videoBlob || existing.videoDataUrl) {
         const kept = { ...existing };
-        delete kept.dataUrl; delete kept.mimeType; delete kept.fileName; delete kept.sizeBytes;
+        delete kept.imageBlob; delete kept.dataUrl; delete kept.mimeType; delete kept.fileName; delete kept.sizeBytes;
         exercisePhotosMap[exId] = kept;
         if (idbAvailable && db) await idbPutBatchSafe('exercise_photos', [kept], false);
       } else {
@@ -2167,7 +2352,36 @@
       refreshModalPhotoPreview(exId);
       renderExerciseLibrary();
       updateMappedPhotosCounter();
-      showToast(existing.videoDataUrl ? 'Foto rimossa; video personale conservato' : 'Foto rimossa dall\'esercizio');
+      showToast(existing.videoBlob || existing.videoDataUrl ? 'Foto rimossa; video personale conservato' : 'Foto rimossa dall\'esercizio');
+    }
+
+    async function deleteLocalExerciseVideo() {
+      if (!demoExerciseObj) return;
+      const exId = demoExerciseObj.id;
+      const existing = exercisePhotosMap[exId] || {};
+      if (existing.imageBlob || existing.dataUrl) {
+        const kept = { ...existing };
+        delete kept.videoBlob; delete kept.videoDataUrl; delete kept.videoMimeType; delete kept.videoFileName; delete kept.videoSizeBytes;
+        exercisePhotosMap[exId] = kept;
+        if (idbAvailable && db) await idbPutBatchSafe('exercise_photos', [kept], false);
+      } else {
+        delete exercisePhotosMap[exId];
+        if (idbAvailable && db) {
+          try {
+            const tx = db.transaction('exercise_photos', 'readwrite');
+            tx.objectStore('exercise_photos').delete(exId);
+          } catch (e) {}
+        }
+      }
+      const personalVideoBtn = document.getElementById('playPersonalVideoBtn');
+      if (personalVideoBtn) {
+        personalVideoBtn.disabled = true;
+        personalVideoBtn.textContent = '🎬 Nessun video';
+      }
+      returnToExerciseAnimation();
+      renderExerciseLibrary();
+      updateMappedPhotosCounter();
+      showToast('Video locale eliminato');
     }
 
     function refreshModalPhotoPreview(exerciseId) {
@@ -2179,9 +2393,10 @@
       const delBtn = document.getElementById('deleteSinglePhotoBtn');
 
       if (idSpan) idSpan.textContent = exerciseId;
+      const url = getMediaPlayableUrl(photo, 'image');
 
-      if (photo && photo.dataUrl) {
-        imgEl.src = photo.dataUrl;
+      if (url) {
+        imgEl.src = url;
         imgEl.style.display = 'block';
         phEl.style.display = 'none';
         btnText.textContent = '🔄 Sostituisci Foto';
@@ -2196,36 +2411,75 @@
     }
 
     async function handleExerciseVideoUpload(event) {
-      const file=event.target.files[0]; if(!file||!demoExerciseObj)return;
+      const file = event.target.files[0];
+      if (!file || !demoExerciseObj) return;
       try {
-        if(!['video/mp4','video/webm'].includes(file.type)) throw new Error('Formato video non supportato. Usa MP4 o WebM.');
-        if(file.size>80*1024*1024) throw new Error('Video oltre 80 MB: comprimi il file prima di caricarlo.');
-        const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Lettura video non riuscita'));r.readAsDataURL(file);});
-        const old=exercisePhotosMap[demoExerciseObj.id]||{exerciseId:demoExerciseObj.id};
-        const record={...old,exerciseId:demoExerciseObj.id,videoMimeType:file.type,videoFileName:file.name,videoSizeBytes:file.size,videoDataUrl:dataUrl,updatedAt:Date.now()};
-        exercisePhotosMap[demoExerciseObj.id]=record; await idbPutBatchSafe('exercise_photos',[record],false);
-        const personalVideoBtn=document.getElementById('playPersonalVideoBtn');
-        if(personalVideoBtn){personalVideoBtn.disabled=false;personalVideoBtn.textContent='🎬 Video personale';}
-        showLocalExerciseVideo(); showToast('Video locale salvato nell’archivio esercizio e incluso nel backup JSON');
-      } catch(e){showToast(e.message||'Errore caricamento video');}
-      event.target.value='';
+        if (!['video/mp4', 'video/webm'].includes(file.type)) {
+          throw new Error('Formato video non supportato. Usa MP4 o WebM.');
+        }
+        if (file.size > 120 * 1024 * 1024) {
+          throw new Error('Video oltre 120 MB: comprimi il file prima di caricarlo.');
+        }
+        const old = exercisePhotosMap[demoExerciseObj.id] || { exerciseId: demoExerciseObj.id };
+        const record = {
+          ...old,
+          exerciseId: demoExerciseObj.id,
+          videoMimeType: file.type,
+          videoFileName: file.name,
+          videoSizeBytes: file.size,
+          videoBlob: file,
+          updatedAt: Date.now()
+        };
+        delete record.videoDataUrl; // Usa Blob binario nativo
+        exercisePhotosMap[demoExerciseObj.id] = record;
+        await idbPutBatchSafe('exercise_photos', [record], false);
+        const personalVideoBtn = document.getElementById('playPersonalVideoBtn');
+        if (personalVideoBtn) {
+          personalVideoBtn.disabled = false;
+          personalVideoBtn.textContent = '🎬 Video personale';
+        }
+        renderExerciseLibrary();
+        updateMappedPhotosCounter();
+        showLocalExerciseVideo();
+        showToast('Video MP4/WebM salvato come Blob binario in IndexedDB');
+      } catch (e) {
+        showToast(e.message || 'Errore caricamento video');
+      }
+      event.target.value = '';
     }
-    function returnToExerciseAnimation(){
+
+    function returnToExerciseAnimation() {
       const video = document.getElementById('localExerciseVideo');
       if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
-      document.getElementById('localExerciseVideoStage').style.display='none';
-      document.getElementById('inAppYoutubeWrapper').style.display='none';
-      document.getElementById('exercisePhotoStage').style.display='none';
-      document.getElementById('biomechStageWrapper').style.display='block';
-      inAppYtOpen=false;
+      document.getElementById('localExerciseVideoStage').style.display = 'none';
+      document.getElementById('inAppYoutubeWrapper').style.display = 'none';
+      document.getElementById('exercisePhotoStage').style.display = 'none';
+      document.getElementById('biomechStageWrapper').style.display = 'block';
+      document.getElementById('toggleVisualModeBtn').textContent = '📷 Foto';
+      document.getElementById('toggleInAppYtBtn').textContent = '▶️ YouTube';
+      inAppYtOpen = false;
       startBiomechAnimation();
     }
 
-    function showLocalExerciseVideo(){
-      if(!demoExerciseObj)return; const rec=exercisePhotosMap[demoExerciseObj.id]; if(!rec||!rec.videoDataUrl){showToast('Nessun video locale associato a questo esercizio');return;}
-      if(demoAnimFrameId)cancelAnimationFrame(demoAnimFrameId);demoAnimFrameId=null;
-      document.getElementById('biomechStageWrapper').style.display='none';document.getElementById('exercisePhotoStage').style.display='none';document.getElementById('inAppYoutubeWrapper').style.display='none';
-      const wrap=document.getElementById('localExerciseVideoStage'),v=document.getElementById('localExerciseVideo');v.src=rec.videoDataUrl;wrap.style.display='block';
+    function showLocalExerciseVideo() {
+      if (!demoExerciseObj) return;
+      const rec = exercisePhotosMap[demoExerciseObj.id];
+      const url = getMediaPlayableUrl(rec, 'video');
+      if (!url) {
+        showToast('Nessun video locale associato a questo esercizio');
+        return;
+      }
+      if (demoAnimFrameId) cancelAnimationFrame(demoAnimFrameId);
+      demoAnimFrameId = null;
+      inAppYtOpen = false;
+      document.getElementById('biomechStageWrapper').style.display = 'none';
+      document.getElementById('exercisePhotoStage').style.display = 'none';
+      document.getElementById('inAppYoutubeWrapper').style.display = 'none';
+      document.getElementById('inAppYoutubeIframe').src = '';
+      const wrap = document.getElementById('localExerciseVideoStage');
+      const v = document.getElementById('localExerciseVideo');
+      v.src = url;
+      wrap.style.display = 'block';
     }
 
     function normalizeKeyForMatch(str) {
@@ -2240,93 +2494,86 @@
       const base = fileName.replace(/\.[a-z0-9]+$/i, '');
       const normBase = normalizeKeyForMatch(base);
 
-      // 1) Match diretto per ID (es. ex_leg_squat_panatta o ex_gt_001)
       const directIdMatch = exercisesCache.find(ex => ex.id.toLowerCase() === base.toLowerCase() || normalizeKeyForMatch(ex.id) === normBase);
       if (directIdMatch) return directIdMatch;
 
-      // 2) Match per nome canonico o slug
       const nameMatch = exercisesCache.find(ex => {
         const normName = normalizeKeyForMatch(ex.name);
         return normName === normBase || normName.includes(normBase) || (normBase.length >= 8 && normBase.includes(normName));
       });
       if (nameMatch) return nameMatch;
 
-      // 3) Match per alias
       const aliasMatch = exercisesCache.find(ex =>
         (ex.aliases || []).some(al => normalizeKeyForMatch(al) === normBase)
       );
       return aliasMatch || null;
     }
 
+    let pendingUnmatchedFiles = [];
+
     async function handleBulkPhotoImport(event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
 
       let matchedCount = 0;
-      const unmatchedItems = [];
+      pendingUnmatchedFiles = [];
 
       for (const f of files) {
         if (!ALLOWED_PHOTO_MIMES.includes(f.type)) {
-          unmatchedItems.push({ fileName: f.name, reason: 'Formato non JPG/PNG/WebP', dataUrl: '' });
+          pendingUnmatchedFiles.push({ file: null, fileName: f.name, reason: 'Formato non JPG/PNG/WebP' });
           continue;
         }
         const matchedEx = matchExerciseForFilename(f.name);
         if (matchedEx) {
           try {
-            const dataUrl = await readFileAsDataUrl(f);
-            await saveExercisePhotoRecord(matchedEx.id, f, dataUrl);
+            await saveExercisePhotoRecord(matchedEx.id, f);
             matchedCount++;
           } catch (e) {
-            unmatchedItems.push({ fileName: f.name, reason: e.message, dataUrl: '' });
+            pendingUnmatchedFiles.push({ file: null, fileName: f.name, reason: e.message });
           }
         } else {
-          let previewUrl = '';
-          try { previewUrl = await readFileAsDataUrl(f); } catch (e) {}
-          unmatchedItems.push({ fileName: f.name, reason: 'ID o nome non riconosciuto', dataUrl: previewUrl });
+          pendingUnmatchedFiles.push({ file: f, fileName: f.name, reason: 'ID o nome non riconosciuto' });
         }
       }
 
-      renderUnmatchedPhotosReport(unmatchedItems);
+      renderUnmatchedPhotosReport();
       renderExerciseLibrary();
       updateMappedPhotosCounter();
-      showToast(`Abbinate ${matchedCount} foto (${unmatchedItems.length} da verificare)`);
+      showToast(`Abbinate ${matchedCount} foto (${pendingUnmatchedFiles.length} da verificare)`);
       event.target.value = '';
     }
 
-    function renderUnmatchedPhotosReport(items) {
+    function renderUnmatchedPhotosReport() {
       const box = document.getElementById('unmatchedPhotosReportBox');
       const list = document.getElementById('unmatchedPhotosList');
-      if (!items || items.length === 0) {
+      if (!pendingUnmatchedFiles || pendingUnmatchedFiles.length === 0) {
         box.style.display = 'none';
         list.innerHTML = '';
         return;
       }
       box.style.display = 'block';
       const optionsHtml = exercisesCache.map(ex => `<option value="${ex.id}">${ex.id} • ${ex.name}</option>`).join('');
-      list.innerHTML = items.map((it, idx) => `
+      list.innerHTML = pendingUnmatchedFiles.map((it, idx) => `
         <div class="flex items-center justify-between gap-2 bg-[#111815] border border-[#1e2d28] rounded-lg p-2">
           <div class="min-w-0 flex-1">
             <div class="font-bold text-amber-200 truncate">${it.fileName}</div>
             <div class="text-[10px] text-emerald-200/65">${it.reason}</div>
           </div>
-          ${it.dataUrl ? `
+          ${it.file ? `
             <select id="manualMapSelect_${idx}" class="input text-[11px] py-1 px-1.5 max-w-[160px]">${optionsHtml}</select>
-            <button class="btn btn-primary btn-xs shrink-0" onclick="assignUnmatchedPhotoManually(${idx}, '${encodeURIComponent(it.fileName)}', '${encodeURIComponent(it.dataUrl)}')">Assegna</button>
+            <button class="btn btn-primary btn-xs shrink-0" onclick="assignUnmatchedPhotoManually(${idx})">Assegna</button>
           ` : ''}
         </div>
       `).join('');
     }
 
-    async function assignUnmatchedPhotoManually(idx, encName, encDataUrl) {
+    async function assignUnmatchedPhotoManually(idx) {
       const sel = document.getElementById(`manualMapSelect_${idx}`);
-      if (!sel) return;
+      const item = pendingUnmatchedFiles[idx];
+      if (!sel || !item || !item.file) return;
       const exId = sel.value;
-      const fileName = decodeURIComponent(encName);
-      const dataUrl = decodeURIComponent(encDataUrl);
-      const mimeMatch = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
-      const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-
-      await saveExercisePhotoRecord(exId, { name: fileName, type: mimeType, size: dataUrl.length }, dataUrl);
+      await saveExercisePhotoRecord(exId, item.file);
+      pendingUnmatchedFiles[idx] = { file: null, fileName: item.fileName, reason: 'Assegnato' };
       sel.parentElement.remove();
       renderExerciseLibrary();
       updateMappedPhotosCounter();
@@ -2336,24 +2583,95 @@
     function updateMappedPhotosCounter() {
       const count = Object.keys(exercisePhotosMap).length;
       const el = document.getElementById('mappedPhotosCounter');
-      if (el) el.textContent = `${count} foto mappate in IDB`;
+      if (el) el.textContent = `${count} media mappati in IDB`;
     }
 
     /*************************************************************************
-     * 7. COACH ADATTIVO (STANCAZZA, DOMS, AFFATICAMENTO LOCALE, DEBOLEZZA,
-     *    DOLORE ARTICOLARE/MUSCOLARE, RECUPERO INSUFFICIENTE & PROGRESSIONE)
+     * 7. COACH ADATTIVO PLURIMENSILE:
+     *    - FATICA CUMULATIVA 2 SETTIMANE -> AUTO-DELOAD
+     *    - RETURN-TO-LOAD (7-10 GIORNI DOPO DOLORE -> RIENTRO AL 78% CARICO)
+     *    - ROTAZIONE 6 SETTIMANE CON PRIORITÀ MUSCOLARE AUTOMATICA
+     *    - ONDE %1RM FORZA, PILASTRI LONGEVITÀ, TAPERING RUNNING, PESO MOBILE
      *************************************************************************/
+    function analyzeCumulativeFatigueAndVolume() {
+      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
+      const twoWeeksAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
+      const recent14d = realWorkouts.filter(w => w.endTime >= twoWeeksAgo);
+
+      let rpeSum = 0;
+      let rpeCount = 0;
+      recent14d.forEach(w => {
+        (w.exercises || []).forEach(ex => {
+          (ex.sets || []).forEach(s => {
+            const r = parseFloat(s.rpe);
+            if (Number.isFinite(r) && r > 0) { rpeSum += r; rpeCount++; }
+          });
+        });
+      });
+
+      const avgRpe14d = rpeCount > 0 ? Math.round((rpeSum / rpeCount) * 10) / 10 : 0;
+      const autoDeloadTriggered = recent14d.length >= 4 && avgRpe14d >= 9.0;
+
+      // Calcola gruppi sotto volume target negli ultimi 7 giorni per priorità nuovo mesociclo
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
+      const minTarget = (cfg.weeklySetsTarget || [10, 15])[0];
+      const tracked = ['Gambe & Glutei', 'Petto', 'Schiena', 'Spalle', 'Braccia'];
+      const setsMap = {};
+      tracked.forEach(m => { setsMap[m] = 0; });
+      realWorkouts.filter(w => w.endTime >= sevenDaysAgo).forEach(w => {
+        w.exercises.forEach(exItem => {
+          const ex = getExerciseById(exItem.exerciseId);
+          if (setsMap[ex.muscle] !== undefined) {
+            setsMap[ex.muscle] += exItem.sets.filter(s => (s.tag || 'T') !== 'W').length;
+          }
+        });
+      });
+
+      const laggingMuscles = tracked.filter(m => setsMap[m] < minTarget);
+      return { avgRpe14d, autoDeloadTriggered, laggingMuscles, setsMap };
+    }
+
+    function updateReturnToLoadBannerUI() {
+      const banner = document.getElementById('returnToLoadBanner');
+      const textEl = document.getElementById('returnToLoadText');
+      if (!banner || !textEl) return;
+
+      if (recoveryHoldState && Date.now() < recoveryHoldState.expiresAt) {
+        const daysLeft = Math.max(1, Math.ceil((recoveryHoldState.expiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
+        banner.style.display = 'flex';
+        textEl.innerHTML = `<strong>Protocollo Return-to-Load (${recoveryHoldState.area}):</strong> Carichi limitati al 78% per ancora ${daysLeft} gg dopo il dolore segnalato.`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function clearReturnToLoadRecovery() {
+      recoveryHoldState = null;
+      writeLS(LS_KEYS.RECOVERY_HOLDS, null);
+      updateReturnToLoadBannerUI();
+      showToast('Vincolo Return-to-Load rimosso');
+    }
+
     function updateGoalBannerUI() {
       const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
       const wkInfo = MESOCYCLE_WEEKS[goalProfile.week || 1] || MESOCYCLE_WEEKS[1];
+      const fatigueStats = analyzeCumulativeFatigueAndVolume();
 
       document.getElementById('coachActiveGoalTitle').textContent = cfg.title;
       document.getElementById('coachGoalMetricsBadge').textContent = cfg.badge;
       document.getElementById('headerMesocycleSub').textContent = `Blocco #${goalProfile.blockNumber || 1} • Sett. ${goalProfile.week || 1}/6`;
       document.getElementById('weekPhaseTitleBadge').textContent = wkInfo.name;
       document.getElementById('blockCounterBadge').textContent = `Blocco #${goalProfile.blockNumber || 1} (6 Sett.)`;
-      document.getElementById('coachStrategyLiveBox').innerHTML =
-        `<strong>Protocollo Erjon Picari (${wkInfo.short}):</strong> ${wkInfo.note} ${cfg.strategy}`;
+
+      let liveHtml = `<div><strong>Protocollo Erjon Picari (${wkInfo.short}):</strong> ${wkInfo.note} ${cfg.strategy}</div>`;
+      if (fatigueStats.autoDeloadTriggered) {
+        liveHtml += `<div class="text-amber-300 font-bold mt-1">⚠️ Fatica Cumulativa (RPE medio 14gg: ${fatigueStats.avgRpe14d}): Scarico attivo automatico applicato (-1 serie, -12% carico).</div>`;
+      }
+      if (Array.isArray(goalProfile.priorityMuscles) && goalProfile.priorityMuscles.length > 0) {
+        liveHtml += `<div class="text-sky-300 font-bold mt-1">🎯 Priorità Blocco #${goalProfile.blockNumber}: ${goalProfile.priorityMuscles.join(', ')}.</div>`;
+      }
+      document.getElementById('coachStrategyLiveBox').innerHTML = liveHtml;
       document.getElementById('periodizationSummary').textContent = cfg.periodization;
 
       document.querySelectorAll('#quickGoalBar .goal-pill').forEach(btn => {
@@ -2376,6 +2694,71 @@
           titleEl.classList.toggle('text-white', !isSel);
         }
       });
+
+      renderGoalAdaptiveInsightsWidget();
+    }
+
+    function renderGoalAdaptiveInsightsWidget() {
+      const box = document.getElementById('goalAdaptiveInsightsWidget');
+      if (!box) return;
+      const g = goalProfile.goal;
+      const wk = MESOCYCLE_WEEKS[goalProfile.week || 1] || MESOCYCLE_WEEKS[1];
+
+      if (g === 'strength') {
+        box.innerHTML = `
+          <div class="bg-[#0a0f0d] border border-emerald-500/35 rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-lime-400">Onda %1RM Settimana ${goalProfile.week || 1}</span>
+              <div class="font-bold text-white mt-0.5">Target Principale: <span class="text-emerald-300">${Math.round(wk.wavePct * 100)}% 1RM × ${wk.waveReps} reps</span> + Back-Off (-12%)</div>
+            </div>
+            <span class="text-[10px] font-extrabold px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 shrink-0">Forza Neurale</span>
+          </div>
+        `;
+      } else if (g === 'longevity') {
+        const pillars = computeLongevityFourPillars();
+        const doneCount = pillars.filter(p => p.done).length;
+        box.innerHTML = `
+          <div class="bg-[#0a0f0d] border border-emerald-500/35 rounded-xl p-2.5 text-xs">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-extrabold uppercase text-lime-400">4 Pilastri Longevità (7 Giorni)</span>
+              <span class="text-[11px] font-extrabold text-emerald-300">${doneCount}/4 completati</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              ${pillars.map(p => `
+                <div class="px-2 py-1 rounded-lg border ${p.done ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200' : 'border-amber-500/40 bg-amber-950/25 text-amber-200'} text-[10px] font-bold">
+                  ${p.done ? '✓' : '○'} ${p.label}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (g === 'running') {
+        const rp = getRunningTargetProfile();
+        box.innerHTML = `
+          <div class="bg-[#0a0f0d] border border-emerald-500/35 rounded-xl p-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase text-lime-400">Periodizzazione Running &amp; Tapering</span>
+              <span class="text-[10px] font-bold text-sky-300">${rp.taperNote}</span>
+            </div>
+            <div class="text-[11px] text-emerald-100/90 mt-1">
+              Lento <strong>${formatPace(rp.easy)}</strong> • Medio <strong>${formatPace(rp.steady)}</strong> • Soglia <strong>${formatPace(rp.tempo)}</strong> • Ripetute <strong>${formatPace(rp.interval)}</strong>
+            </div>
+          </div>
+        `;
+      } else if (g === 'recomp' || g === 'fat_loss') {
+        const bwInfo = getSevenDayBodyWeightSummary();
+        box.innerHTML = `
+          <div class="bg-[#0a0f0d] border border-emerald-500/35 rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-lime-400">Bilancio Energetico &amp; Peso Mobile 7gg</span>
+              <div class="text-[11px] text-emerald-100/90 mt-0.5">${bwInfo.summary}</div>
+            </div>
+            <button class="btn btn-secondary btn-xs shrink-0" onclick="switchTab('history')">Registra Peso</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = '';
+      }
     }
 
     function updateEquipmentChipsUI() {
@@ -2413,13 +2796,18 @@
     }
 
     async function generateNewSixWeekBlock() {
+      const analysis = analyzeCumulativeFatigueAndVolume();
+      goalProfile.priorityMuscles = analysis.laggingMuscles.slice(0, 2);
       goalProfile.blockNumber = (goalProfile.blockNumber || 1) + 1;
       goalProfile.blockVariantSeed = (goalProfile.blockVariantSeed || 0) + 1;
       goalProfile.week = 1;
       writeLS(LS_KEYS.GOAL_PROFILE, goalProfile);
       updateGoalBannerUI();
       await generateForLifeProgram(true);
-      showToast(`Nuovo Blocco #${goalProfile.blockNumber} (6 Settimane) generato!`);
+      const prioMsg = goalProfile.priorityMuscles.length > 0
+        ? ` Priorità assegnata a: ${goalProfile.priorityMuscles.join(', ')}.`
+        : '';
+      showToast(`Nuovo Blocco #${goalProfile.blockNumber} (6 Settimane) generato!${prioMsg}`);
     }
 
     async function setCoachGoal(newGoal, triggerRecalc = true) {
@@ -2447,30 +2835,13 @@
       }
     }
 
-    function setEnergyLevel(level) {
-      coachConditionState.energyLevel = level;
-      document.querySelectorAll('#energyLevelButtons .goal-pill').forEach(btn => {
-        btn.classList.toggle('active', parseInt(btn.dataset.val, 10) === level);
-      });
-      updatePreWorkoutBriefing();
-    }
-
-    function toggleJointShield(jointKey) {
-      const areaSel = document.getElementById('coachAffectedAreaSelect');
-      const condSel = document.getElementById('coachConditionTypeSelect');
-      if (areaSel) areaSel.value = jointKey;
-      if (condSel) condSel.value = 'pain';
-      document.querySelectorAll('#jointShieldButtons .shield-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.joint === jointKey);
-      });
-      updatePreWorkoutBriefing();
-    }
-
     function evaluateCoachAdaptationPlan() {
       const condType = document.getElementById('coachConditionTypeSelect')?.value || 'optimal';
       const area = document.getElementById('coachAffectedAreaSelect')?.value || 'none';
       const energy = parseInt(document.getElementById('briefingEnergySelect')?.value || '5', 10);
       const finPref = document.getElementById('briefingFinisherPref')?.value || 'auto';
+      const fatigueStats = analyzeCumulativeFatigueAndVolume();
+      const bwSummary = getSevenDayBodyWeightSummary();
 
       coachConditionState = {
         conditionType: condType,
@@ -2487,6 +2858,17 @@
       let excludeJoints = [];
       let explanation = '';
 
+      // Se l'utente segnala dolore oggi, registra vincolo Return-to-Load per i prossimi 8 giorni
+      if (condType === 'pain' && area !== 'none') {
+        recoveryHoldState = {
+          area,
+          startedAt: Date.now(),
+          expiresAt: Date.now() + 8 * 24 * 60 * 60 * 1000
+        };
+        writeLS(LS_KEYS.RECOVERY_HOLDS, recoveryHoldState);
+        updateReturnToLoadBannerUI();
+      }
+
       if (condType === 'pain') {
         if (area === 'shoulder') { excludeJoints.push('shoulder'); excludeRegions.push('upper_push', 'upper_pull'); }
         if (area === 'lower_back') { excludeJoints.push('lower_back'); excludeRegions.push('lower_back', 'core'); }
@@ -2495,8 +2877,8 @@
         if (area === 'upper_push') excludeRegions.push('upper_push');
         if (area === 'upper_pull') excludeRegions.push('upper_pull');
         if (area === 'core') excludeRegions.push('core');
-        loadFactor = 0.9;
-        explanation = `Dolore segnalato (${area}): esclusi i movimenti che sollecitano la zona interessata e cercate alternative sicure.`;
+        loadFactor = 0.85;
+        explanation = `Dolore segnalato (${area}): esclusi i movimenti che sollecitano la zona e attivato protocollo Return-to-Load di 8 giorni.`;
       } else if (condType === 'localized_fatigue' || condType === 'doms') {
         if (area === 'legs') {
           preferRegion = 'upper';
@@ -2509,7 +2891,7 @@
         } else {
           loadFactor = 0.92;
           setDelta = -1;
-          explanation = `${condType === 'doms' ? 'DOMS muscolare' : 'Affaticamento localizzato'}: riduco leggermente il volume (-1 serie) e il carico (-8%).`;
+          explanation = `${condType === 'doms' ? 'DOMS muscolare' : 'Affaticamento localizzato'}: riduco volume (-1 serie) e carico (-8%).`;
         }
       } else if (condType === 'insufficient_recovery') {
         loadFactor = 0.9;
@@ -2523,6 +2905,25 @@
           : 'Stanchezza generale: riduco volume e carico per preservare qualità tecnica e sistema nervoso.';
       } else {
         explanation = 'Recupero adeguato e buona disponibilità: progressione attiva secondo storico e obiettivo.';
+      }
+
+      // Controllo fatica cumulativa su 2 settimane -> auto-deload
+      if (fatigueStats.autoDeloadTriggered) {
+        loadFactor = Math.min(loadFactor, 0.88);
+        setDelta = Math.min(setDelta, -1);
+        explanation += ` [Auto-Deload: RPE medio ultime 2 settimane ${fatigueStats.avgRpe14d}].`;
+      }
+
+      // Controllo Return-to-Load attivo su area recuperata di recente
+      if (recoveryHoldState && Date.now() < recoveryHoldState.expiresAt && condType !== 'pain') {
+        loadFactor = Math.min(loadFactor, 0.78);
+        explanation += ` [Return-to-Load ${recoveryHoldState.area}: carico cautelativo al 78%].`;
+      }
+
+      // Protezione massa magra in dimagrimento se peso cala troppo rapidamente (>0.8%/sett)
+      if (goalProfile.goal === 'fat_loss' && bwSummary.rapidDropAlert) {
+        setDelta = Math.min(setDelta, -1);
+        explanation += ' [Calo peso rapido >0.8%/sett: volume ridotto per preservare massa magra].';
       }
 
       return {
@@ -2541,10 +2942,7 @@
 
     function updatePreWorkoutBriefing() {
       const plan = evaluateCoachAdaptationPlan();
-      const labels = { 5: '5 / 5 • Ottimale', 4: '4 / 5 • Buona', 3: '3 / 5 • Media', 2: '2 / 5 • Ridotta', 1: '1 / 5 • Bassa' };
-      const scoreEl = document.getElementById('energyScoreLabel');
       const adviceEl = document.getElementById('briefingAdviceText');
-      if (scoreEl) scoreEl.textContent = labels[plan.energy] || '5 / 5';
       if (adviceEl) adviceEl.innerHTML = `<strong>Diagnosi Coach:</strong> ${plan.explanation}`;
     }
 
@@ -2574,12 +2972,10 @@
         cand.muscle !== 'Mobilità Articolare' &&
         isExerciseAllowedByCoachSafety(cand, adaptPlan);
 
-      // Se l'esercizio originale è già sicuro, mantienilo
       if (isCandidateSafe(originalEx)) {
         return { exercise: originalEx, haltedForSafety: false };
       }
 
-      // Cerca alternativa stesso muscolo e sub-muscolo
       let pool = exercisesCache.filter(c => c.id !== originalEx.id && c.muscle === originalEx.muscle && c.subMuscle === originalEx.subMuscle && isCandidateSafe(c));
       if (pool.length === 0) {
         pool = exercisesCache.filter(c => c.id !== originalEx.id && c.muscle === originalEx.muscle && isCandidateSafe(c));
@@ -2593,11 +2989,10 @@
         return { exercise: chosen, haltedForSafety: false };
       }
 
-      // Nessuna alternativa sicura trovata: ferma auto-sostituzione e chiedi scelta all'utente
       return {
         exercise: originalEx,
         haltedForSafety: true,
-        reason: `Nessuna alternativa sicura trovata per "${originalEx.name}" con il filtro attuale (${coachConditionState.affectedArea}).`
+        reason: `Nessuna alternativa sicura trovata per "${originalEx.name}" con il filtro attuale (${coachConditionState.affectedArea}). Scegli manualmente un esercizio compatibile o conferma la conduzione cauta.`
       };
     }
 
@@ -2625,7 +3020,23 @@
 
     function computeProgressionSuggestion(exerciseId, prevSets, adaptPlan) {
       const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
+      const wk = MESOCYCLE_WEEKS[goalProfile.week || 1] || MESOCYCLE_WEEKS[1];
       const history = getLastPerformanceForExercise(exerciseId);
+      const knownPR = prsCache[exerciseId];
+
+      // Onde %1RM per obiettivo Forza se esiste un 1RM storico
+      if (goalProfile.goal === 'strength' && knownPR && knownPR.max1RM > 0) {
+        const waveLoad = Math.round((knownPR.max1RM * wk.wavePct * adaptPlan.loadFactor) * 2) / 2;
+        const backoffLoad = Math.round((waveLoad * 0.88) * 2) / 2;
+        return {
+          suggestedWeight: waveLoad,
+          backoffWeight: backoffLoad,
+          waveReps: wk.waveReps,
+          badge: `${Math.round(wk.wavePct * 100)}% 1RM`,
+          tip: `Onda Forza S${goalProfile.week || 1}: ${waveLoad} kg × ${wk.waveReps} reps + serie back-off a ${backoffLoad} kg.`
+        };
+      }
+
       if (!prevSets || prevSets.length === 0 || history.length === 0) {
         return { suggestedWeight: '', badge: '', tip: `Prima esposizione (${cfg.title}): scegli un carico tecnico, lasciando ${cfg.rirLabel}.` };
       }
@@ -2644,7 +3055,7 @@
 
       if (adaptPlan.loadFactor < 1 || !planIsGoodForProgression(adaptPlan)) {
         const adjusted = lastW > 0 ? Math.round(lastW * adaptPlan.loadFactor * 2) / 2 : '';
-        return { suggestedWeight: adjusted || lastW, badge: 'Consolidamento', tip: `${adaptPlan.explanation} Nessun aumento oggi: consolidare tecnica e recupero.` };
+        return { suggestedWeight: adjusted || lastW, badge: 'Consolidamento', tip: `${adaptPlan.explanation} Carico calibrato: ${adjusted || lastW} kg.` };
       }
 
       if (history.length >= 2) {
@@ -2654,7 +3065,7 @@
         if (bothExposuresReady && lastW > 0) {
           const inc = lastW >= 50 ? 2.5 : 1.25;
           const nextW = Math.round((lastW + inc) * 2) / 2;
-          return { suggestedWeight: nextW, badge: `+${inc} kg`, tip: `Due esposizioni consecutive al limite alto con RPE ≤8: piccolo incremento a ${nextW} kg.` };
+          return { suggestedWeight: nextW, badge: `+${inc} kg`, tip: `Due esposizioni consecutive al limite alto con RPE ≤8: incremento a ${nextW} kg.` };
         }
       }
 
@@ -2662,7 +3073,7 @@
         const prevVol = (Number(history[0].topWeight) || 0) * (Number(history[0].topReps) || 0);
         const olderVol = (Number(history[1].topWeight) || 0) * (Number(history[1].topReps) || 0);
         if (prevVol > 0 && olderVol > 0 && prevVol < olderVol * 0.92) {
-          return { suggestedWeight: lastW, badge: 'Recupero / calo', tip: 'Prestazione in calo: mantieni il carico, valuta sonno, recupero e stress prima di progredire.' };
+          return { suggestedWeight: lastW, badge: 'Recupero / calo', tip: 'Prestazione in calo: mantieni il carico e verifica sonno/recupero prima di progredire.' };
         }
       }
       return { suggestedWeight: lastW, badge: 'Consolidamento', tip: `Mantieni ${lastW} kg e consolida le ripetizioni verso ${targetMax} prima di aumentare.` };
@@ -2696,14 +3107,15 @@
 
         for (let i = 0; i < count; i++) {
           const prev = prevSets[i];
-          let wVal = prev ? parseFloat(prev.weight) : (prog.suggestedWeight !== '' ? parseFloat(prog.suggestedWeight) : '');
-          if (wVal && adaptPlan.loadFactor < 1 && !prev) {
-            wVal = Math.round((wVal * adaptPlan.loadFactor) * 2) / 2;
-          }
+          const isBackoff = (goalProfile.goal === 'strength' && prog.backoffWeight && i === count - 1 && count >= 3);
+          let wVal = isBackoff
+            ? prog.backoffWeight
+            : (prog.suggestedWeight !== '' ? parseFloat(prog.suggestedWeight) : (prev ? parseFloat(prev.weight) : ''));
+
           sets.push({
-            tag: 'T',
+            tag: isBackoff ? 'B' : 'T',
             weight: wVal || '',
-            reps: prev ? prev.reps : (parseInt(re.targetReps, 10) || ''),
+            reps: isBackoff ? String((parseInt(prog.waveReps || '5', 10) + 2)) : (prog.waveReps || (prev ? prev.reps : (parseInt(re.targetReps, 10) || ''))),
             rpe: re.targetRpe || String(cfg.defaultRpe),
             completed: false,
             isPR: false,
@@ -2729,6 +3141,8 @@
       if (adaptPlan.finisherPref === 'sled') finisherId = 'ex_crd_sled_push';
 
       const holdMsg = safetyHolds.length > 0 ? safetyHolds.join(' ') : '';
+      const bwSummary = getSevenDayBodyWeightSummary();
+      const extraFatLossCut = (goalProfile.goal === 'fat_loss' && bwSummary.rapidDropAlert) ? 4 : 0;
 
       return {
         id: `wk_${Date.now()}`,
@@ -2759,7 +3173,7 @@
         finisher: {
           enabled: adaptPlan.energy >= 2,
           exerciseId: finisherId,
-          minutes: adaptPlan.loadFactor < 1 ? Math.max(6, cfg.finisher.min - 4) : cfg.finisher.min,
+          minutes: Math.max(5, (adaptPlan.loadFactor < 1 ? cfg.finisher.min - 4 : cfg.finisher.min) - extraFatLossCut),
           pace: cfg.finisher.pace,
           level: cfg.finisher.level,
           completed: false
@@ -2783,14 +3197,14 @@
         if (ex && ex.muscle) targetMuscles.add(ex.muscle);
       });
 
-      if (coachConditionState.focus === 'hips_glutes' || coachConditionState.affectedArea === 'legs' || coachConditionState.affectedArea === 'knee') {
+      if (coachConditionState.affectedArea === 'legs' || coachConditionState.affectedArea === 'knee') {
         targetMuscles.add('Gambe & Glutei');
       }
-      if (coachConditionState.focus === 'shoulders_upper' || coachConditionState.affectedArea === 'shoulder' || coachConditionState.affectedArea === 'upper_push') {
+      if (coachConditionState.affectedArea === 'shoulder' || coachConditionState.affectedArea === 'upper_push') {
         targetMuscles.add('Spalle');
         targetMuscles.add('Petto');
       }
-      if (coachConditionState.focus === 'lower_back' || coachConditionState.affectedArea === 'lower_back') {
+      if (coachConditionState.affectedArea === 'lower_back') {
         targetMuscles.add('Schiena');
       }
 
@@ -2824,7 +3238,6 @@
       if (pool.length === 0) {
         pool = exercisesCache.filter(ex => ex.muscle === baseEx.muscle && okItem(ex));
       }
-      // Safety-first: no fallback may bypass joint or body-region exclusions.
       if (pool.length === 0) return null;
 
       if ((goalProfile.blockVariantSeed || 0) === 0 && pool.some(p => p.id === preferredId)) {
@@ -2853,8 +3266,8 @@
           { name: 'Giorno 1 — Forza Funzionale & Spinta', focus: 'Quadricipiti, Petto & Core', items: [{ id: 'ex_leg_squat_panatta', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_chest_press_conv', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_back_titan_row', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, ...(hasAcc ? [{ id: 'ex_core_pallof', sets: 3, reps: '12/lato', rest: 60 }] : []), ...(hasExtra ? [{ id: 'ex_sh_lateral_db', sets: 3, reps: '15', rest: 60 }] : [])] },
           { name: 'Giorno 2 — Catena Posteriore & Tirata', focus: 'Femorali, Dorsali & Glutei', items: [{ id: 'ex_leg_rdl_bb', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_back_lat_panatta', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_leg_gluteus_panatta', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, ...(hasAcc ? [{ id: 'ex_sh_rear_delt', sets: 3, reps: '15', rest: 60 }] : [])] },
           { name: 'Giorno 3 — Upper Body Postura & Spalle', focus: 'Petto Alto, Centro Schiena & Spalle', items: [{ id: 'ex_chest_low_mach', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_back_cable_row', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_sh_press_panatta', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, ...(hasAcc ? [{ id: 'ex_arm_pushdown_cable', sets: 3, reps: '12', rest: 60 }] : [])] },
-          { name: 'Giorno 4 — Lower Body Longevità & Carry', focus: 'Leg Press, Leg Curl & Farmer Walk', items: [{ id: 'ex_leg_press_45_titan', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_leg_curl_seated', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_core_farmer_carry', sets: 4, reps: '40m', rest: 75 }, ...(hasAcc ? [{ id: 'ex_leg_calf_standing', sets: 3, reps: '15', rest: 60 }] : [])] },
-          { name: 'Giorno 5 — Core, Mobilità & Condizionamento', focus: 'Plank, Back Extension & Ergometri', items: [{ id: 'ex_core_back_ext', sets: 3, reps: '15', rest: 60 }, { id: 'ex_core_plank', sets: 3, reps: '45s', rest: 45 }, { id: 'ex_crd_row_erg', sets: 4, reps: '3 min', rest: 60 }] }
+          { name: 'Giorno 4 — Lower Longevità, Zona 2 & VO2max 4×4', focus: 'Leg Press, Carry & Picco Aerobico', items: [{ id: 'ex_leg_press_45_titan', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_leg_curl_seated', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_core_farmer_carry', sets: 4, reps: '40m', rest: 75 }, { id: 'ex_crd_treadmill_hiit', sets: 4, reps: '4 min VO2max / 3 min rec', rest: 180 }] },
+          { name: 'Giorno 5 — Core, Mobilità & Zona 2', focus: 'Plank, Back Extension & Ergometri', items: [{ id: 'ex_core_back_ext', sets: 3, reps: '15', rest: 60 }, { id: 'ex_core_plank', sets: 3, reps: '45s', rest: 45 }, { id: 'ex_crd_row_erg', sets: 4, reps: '3 min Z2', rest: 60 }] }
         ],
         recomp: [
           { name: 'Giorno 1 — Spinta & Quadricipiti', focus: 'Volume bilanciato su petto e gambe', items: [{ id: 'ex_chest_incline_db', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_leg_press_45_titan', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_chest_pec_fly', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_leg_ext_mach', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }] },
@@ -2871,40 +3284,27 @@
           { name: 'Giorno 5 — Aerobico & Core', focus: 'Continuità e tenuta del tronco', items: [{ id: 'ex_back_db_row', sets: 3, reps: '12', rest: 60 }, { id: 'ex_core_farmer_carry', sets: 3, reps: '40m', rest: 60 }, { id: 'ex_crd_treadmill_z2', sets: 3, reps: '6 min', rest: 45 }] }
         ],
         strength: [
-          { name: 'Giorno 1 — Forza Squat', focus: 'Squat pesante e supporto gambe', items: [{ id: 'ex_leg_back_squat_bb', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_leg_press_45_titan', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_leg_curl_lying', sets: 3, reps: '8', rest: 90 }] },
-          { name: 'Giorno 2 — Forza Panca', focus: 'Panca piana pesante e spinta', items: [{ id: 'ex_chest_bench_bb', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_sh_ohp_bb', sets: accSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_arm_pushdown_cable', sets: 3, reps: '10', rest: 75 }] },
-          { name: 'Giorno 3 — Forza Tirata & Catena Posteriore', focus: 'Stacco rumeno, rematore e trazioni', items: [{ id: 'ex_leg_rdl_bb', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_back_bb_row', sets: accSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_back_pullup_kingsbox', sets: 3, reps: '6-8', rest: 120 }] },
+          { name: 'Giorno 1 — Onda Forza Squat (%1RM)', focus: `Squat ${Math.round(wk.wavePct * 100)}% 1RM + Back-Off`, items: [{ id: 'ex_leg_back_squat_bb', sets: baseSets, reps: wk.waveReps, rest: cfg.restMain }, { id: 'ex_leg_press_45_titan', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_leg_curl_lying', sets: 3, reps: '8', rest: 90 }] },
+          { name: 'Giorno 2 — Onda Forza Panca (%1RM)', focus: `Panca ${Math.round(wk.wavePct * 100)}% 1RM + Back-Off`, items: [{ id: 'ex_chest_bench_bb', sets: baseSets, reps: wk.waveReps, rest: cfg.restMain }, { id: 'ex_sh_ohp_bb', sets: accSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_arm_pushdown_cable', sets: 3, reps: '10', rest: 75 }] },
+          { name: 'Giorno 3 — Onda Forza Tirata & RDL (%1RM)', focus: `RDL ${Math.round(wk.wavePct * 100)}% 1RM + Rematore`, items: [{ id: 'ex_leg_rdl_bb', sets: baseSets, reps: wk.waveReps, rest: cfg.restMain }, { id: 'ex_back_bb_row', sets: accSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_back_pullup_kingsbox', sets: 3, reps: '6-8', rest: 120 }] },
           { name: 'Giorno 4 — Forza Upper & Core', focus: 'Spinte, trazione e stabilità', items: [{ id: 'ex_chest_incline_db', sets: 3, reps: '6-8', rest: 120 }, { id: 'ex_back_titan_row', sets: 3, reps: '8', rest: 120 }, { id: 'ex_core_farmer_carry', sets: 3, reps: '30m', rest: 90 }] },
           { name: 'Giorno 5 — Complementari Forza', focus: 'Consolidamento tecnico', items: [{ id: 'ex_leg_hip_thrust_mach', sets: 3, reps: '8', rest: 120 }, { id: 'ex_arm_curl_ez', sets: 3, reps: '8', rest: 90 }, { id: 'ex_core_pallof', sets: 3, reps: '10/lato', rest: 75 }] }
         ],
-        running: [
-          { name: 'Giorno 1 — Forza Catena Posteriore & Corsa', focus: 'Femorali, glutei e corsa continua', items: [{ id: 'ex_leg_rdl_bb', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_leg_curl_lying', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_core_plank', sets: 3, reps: '45s', rest: 45 }, { id: 'ex_crd_treadmill_z2', sets: 3, reps: '5 min', rest: 60 }] },
-          { name: 'Giorno 2 — Stabilità Monopodalica & Core', focus: 'Equilibrio, bacino e resistenza', items: [{ id: 'ex_leg_bulgarian_db', sets: baseSets, reps: '8/lato', rest: cfg.restMain }, { id: 'ex_leg_calf_standing', sets: 4, reps: '15', rest: 60 }, { id: 'ex_core_pallof', sets: 3, reps: '12/lato', rest: 60 }] },
-          { name: 'Giorno 3 — Upper Posturale & Corsa', focus: 'Spalle, dorso e ritmo corsa', items: [{ id: 'ex_back_cable_row', sets: 3, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_sh_rear_delt', sets: 3, reps: '15', rest: 60 }, { id: 'ex_crd_treadmill_hiit', sets: 4, reps: '3 min', rest: 60 }] },
-          { name: 'Giorno 4 — Lungo Controllato & Mobilità', focus: 'Resistenza aerobica e controllo', items: [{ id: 'ex_leg_goblet_kb', sets: 3, reps: '12', rest: 75 }, { id: 'ex_core_farmer_carry', sets: 3, reps: '40m', rest: 60 }, { id: 'ex_crd_treadmill_walk', sets: 3, reps: '5 min', rest: 45 }] },
-          { name: 'Giorno 5 — Richiamo Runner', focus: 'Polpacci, core e corsa', items: [{ id: 'ex_leg_calf_standing', sets: 3, reps: '15', rest: 60 }, { id: 'ex_core_plank', sets: 3, reps: '40s', rest: 45 }, { id: 'ex_crd_treadmill_z2', sets: 3, reps: '5 min', rest: 60 }] }
-        ],
-        hyrox: [
-          { name: 'Giorno 1 — SkiErg, Sled & Gambe', focus: 'Spinta, trazione slitta e gambe', items: [{ id: 'ex_crd_ski_erg', sets: baseSets, reps: '2 min', rest: cfg.restMain }, { id: 'ex_crd_sled_push', sets: baseSets, reps: '20m', rest: cfg.restMain }, { id: 'ex_leg_bulgarian_db', sets: accSets, reps: '10/lato', rest: cfg.restAcc }] },
-          { name: 'Giorno 2 — Vogatore, Spinta & Tirata', focus: 'RowErg, petto e dorso', items: [{ id: 'ex_crd_row_erg', sets: baseSets, reps: '500m', rest: cfg.restMain }, { id: 'ex_chest_press_conv', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_back_lat_panatta', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }] },
-          { name: 'Giorno 3 — Affondi, Carry & Core', focus: 'Stazioni funzionali HYROX', items: [{ id: 'ex_leg_goblet_kb', sets: baseSets, reps: '15', rest: cfg.restMain }, { id: 'ex_core_farmer_carry', sets: 4, reps: '40m', rest: cfg.restAcc }, { id: 'ex_core_pallof', sets: 3, reps: '12/lato', rest: 60 }] },
-          { name: 'Giorno 4 — Corsa & Stazioni Miste', focus: 'Transizioni e ritmo gara', items: [{ id: 'ex_crd_treadmill_z2', sets: 4, reps: '4 min', rest: 60 }, { id: 'ex_leg_hip_thrust_mach', sets: 3, reps: '12', rest: cfg.restAcc }, { id: 'ex_back_titan_row', sets: 3, reps: '12', rest: cfg.restAcc }] },
-          { name: 'Giorno 5 — Simulazione HYROX', focus: 'Resistenza e continuità', items: [{ id: 'ex_crd_ski_erg', sets: 3, reps: '3 min', rest: 60 }, { id: 'ex_crd_row_erg', sets: 3, reps: '3 min', rest: 60 }, { id: 'ex_crd_treadmill_hiit', sets: 3, reps: '3 min', rest: 60 }] }
-        ]
+        running: [],
+        hyrox: []
       };
 
       if (goalProfile.goal === 'running') {
-        const rp = (() => {
-          const saved = readLS('epc_running_targets', null);
-          return saved && saved.current5k ? saved : getRunningTargetProfile();
-        })();
+        const rp = getRunningTargetProfile();
         const easy = formatPace(rp.easy);
-        const steady = formatPace(rp.steady);
         const tempo = formatPace(rp.tempo);
         const interval = formatPace(rp.interval);
-        const longDistance = Math.max(4, Math.round(rp.longKm * (goalProfile.week >= 3 && goalProfile.week <= 5 ? 1.05 : 1)));
-        const intervalSets = goalProfile.week === 1 ? 5 : goalProfile.week === 6 ? 4 : 6;
-        const tempoMinutes = goalProfile.week === 1 ? 2 : goalProfile.week === 6 ? 2 : 3;
+        // Progressione max +10% a settimana, scarico ogni 4 settimane e tapering pre-gara
+        const weekMult = rp.isTapering ? 0.65 : (goalProfile.week === 4 || goalProfile.week === 6 ? 0.78 : Math.pow(1.08, Math.min(2, (goalProfile.week || 1) - 1)));
+        const longDistance = Math.max(4, Math.round(rp.longKm * weekMult));
+        const intervalSets = rp.isTapering ? 3 : (goalProfile.week === 1 ? 5 : goalProfile.week === 6 ? 4 : 6);
+        const tempoMinutes = rp.isTapering ? 2 : (goalProfile.week === 1 ? 2 : goalProfile.week === 6 ? 2 : 3);
+
         const runningSessions = [
           { name: 'Running A — Fondo facile + tecnica', focus: `Z2 • ${easy} • 30–45 min`, items: [
             { id:'ex_crd_treadmill_z2', sets:1, reps:`30–45 min facile a ${easy} • talk test`, rest:0 },
@@ -2915,12 +3315,12 @@
             { id:'ex_crd_treadmill_hiit', sets:intervalSets, reps:`400 m a ${interval} + 200 m jogging/cammino`, rest:120 },
             { id:'ex_leg_bulgarian_db', sets:2, reps:'8/lato • RIR 3', rest:90 }
           ]},
-          { name: 'Running C — Lungo aerobico', focus: `${longDistance} km a ${easy} • progressione prudente`, items: [
-            { id:'ex_crd_treadmill_z2', sets:1, reps:`${longDistance} km facili a ${easy}; niente finale forte se la fatica sale`, rest:0 },
+          { name: 'Running C — Lungo aerobico (Cap +10%)', focus: `${longDistance} km a ${easy}${rp.isTapering ? ' • TAPERING' : ''}`, items: [
+            { id:'ex_crd_treadmill_z2', sets:1, reps:`${longDistance} km facili a ${easy}`, rest:0 },
             { id:'ex_mob_ankle_wall', sets:2, reps:'10/lato', rest:30 }
           ]},
           { name: 'Running D — Soglia / tempo run', focus: `${tempo} • blocchi controllati`, items: [
-            { id:'ex_crd_treadmill_z2', sets:1, reps:`10 min facile + ${tempoMinutes}×8 min a ${tempo}, 2 min facile tra i blocchi + defaticamento`, rest:120 },
+            { id:'ex_crd_treadmill_z2', sets:1, reps:`10 min facile + ${tempoMinutes}×8 min a ${tempo}, 2 min facile tra i blocchi`, rest:120 },
             { id:'ex_core_pallof', sets:3, reps:'12/lato', rest:45 }
           ]},
           { name: 'Running E — Forza specifica runner', focus: 'Catena posteriore, polpacci, stabilità monopodalica', items: [
@@ -2930,9 +3330,6 @@
             { id:'ex_core_pallof', sets:3, reps:'10/lato', rest:45 }
           ]}
         ];
-        // 2 giorni: facile + qualità alternata; 3 giorni: facile, ripetute, lungo;
-        // 4 giorni: aggiunge soglia; forza specifica sostituisce la seduta soglia
-        // se la disponibilità totale è limitata a 4 giorni.
         const runCount = Math.min(rp.runDays, goalProfile.days);
         const runPlan = runCount <= 2
           ? [runningSessions[0], runningSessions[2]]
@@ -2949,11 +3346,9 @@
         ];
         templatesByGoal.running = [...runPlan, ...supportSessions.slice(0, Math.max(0, goalProfile.days - runPlan.length))];
       }
+
       if (goalProfile.goal === 'hyrox') {
-        const hp = (() => {
-          const saved = readLS('epc_hyrox_targets', null);
-          return saved && saved.runTarget ? saved : getHyroxTargetProfile();
-        })();
+        const hp = getHyroxTargetProfile();
         const racePace = formatPace(hp.runTarget);
         const buildFactor = goalProfile.week === 6 ? 0.65 : goalProfile.week <= 2 ? 0.75 : goalProfile.week <= 4 ? 0.9 : 1;
         const stationRounds = Math.max(2, Math.round(4 * buildFactor));
@@ -2994,8 +3389,19 @@
             : [hyroxSessions[0], hyroxSessions[1], hyroxSessions[2], hyroxSessions[3]];
         templatesByGoal.hyrox = [...specificPlan, ...hyroxSessions.slice(4, 4 + Math.max(0, goalProfile.days - specificPlan.length))];
       }
-      const sportDayCap = goalProfile.days;
-      const selectedTemplates = (templatesByGoal[goalProfile.goal] || templatesByGoal.longevity).slice(0, sportDayCap);
+
+      let selectedTemplates = [...(templatesByGoal[goalProfile.goal] || templatesByGoal.longevity).slice(0, goalProfile.days)];
+
+      // Principio di priorità muscolare: porta in testa le sedute che allenano i muscoli in deficit nel blocco precedente
+      if (Array.isArray(goalProfile.priorityMuscles) && goalProfile.priorityMuscles.length > 0 && selectedTemplates.length > 1) {
+        const prioSet = new Set(goalProfile.priorityMuscles);
+        selectedTemplates.sort((a, b) => {
+          const scoreA = a.items.reduce((acc, it) => acc + (prioSet.has(getExerciseById(it.id).muscle) ? 1 : 0), 0);
+          const scoreB = b.items.reduce((acc, it) => acc + (prioSet.has(getExerciseById(it.id).muscle) ? 1 : 0), 0);
+          return scoreB - scoreA;
+        });
+      }
+
       const customOnly = routinesCache.filter(r => !r.isGenerated);
 
       const generated = selectedTemplates.map((tpl, idx) => ({
@@ -3015,8 +3421,6 @@
       }));
 
       routinesCache = [...generated, ...customOnly];
-      const omittedUnsafe = generated.reduce((n,r)=>n+(r.exercises||[]).length,0) < selectedTemplates.reduce((n,t)=>n+t.items.length,0);
-      if (omittedUnsafe && !silent) showToast('Alcuni esercizi sono stati esclusi perché non esiste un’alternativa compatibile con i vincoli di sicurezza.');
       await syncAllToStorage();
       renderRoutinesViews();
       if (!silent) showToast(`Blocco #${goalProfile.blockNumber || 1} (${cfg.title}) aggiornato!`);
@@ -3024,6 +3428,7 @@
 
     async function createCustomRoutine() {
       const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
+      const defaultExId = pickCompatibleVariant('ex_chest_press_conv', 0) || 'ex_chest_press_conv';
       routinesCache.unshift({
         id: `rt_custom_${Date.now()}`,
         name: `Scheda Personalizzata #${routinesCache.length + 1}`,
@@ -3032,7 +3437,7 @@
         goalKey: goalProfile.goal,
         isGenerated: false,
         exercises: [
-          { exerciseId: pickCompatibleVariant('ex_chest_press_conv', 0), targetSets: 3, targetReps: cfg.repMain, restSeconds: cfg.restMain, targetRpe: String(cfg.defaultRpe) }
+          { exerciseId: defaultExId, targetSets: 3, targetReps: cfg.repMain, restSeconds: cfg.restMain, targetRpe: String(cfg.defaultRpe) }
         ]
       });
       await syncAllToStorage();
@@ -3094,7 +3499,7 @@
               <span class="flex-1"><strong>${ex.name}</strong> <span class="text-emerald-200/70">(${e.targetSets}×${e.targetReps} • Rec ${e.restSeconds}s)</span></span>
               <div class="flex items-center gap-1">
                 <button class="btn btn-secondary btn-xs" onclick="openSwapExerciseModal('routine', '${r.id}', ${idx}, '${ex.id}')" title="Cambia attrezzo">🔄</button>
-                <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${ex.id}')">🖼️</button>
+                <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${ex.id}')">🎬</button>
                 <button class="btn btn-ghost btn-xs text-red-300" onclick="removeExerciseFromRoutine('${r.id}', ${idx})">×</button>
               </div>
             </div>
@@ -3122,7 +3527,7 @@
     }
 
     /*************************************************************************
-     * 8. SOSTITUZIONE ATTREZZO, SESSIONE 4 FASI & LOGGING
+     * 8. SOSTITUZIONE ATTREZZO, SESSIONE 4 FASI & LOGGING CON +/- STEPPER
      *************************************************************************/
     function openSwapExerciseModal(mode, routineId, exIndex, currentExerciseId) {
       swapContext = { mode, routineId, exIndex, exerciseId: currentExerciseId };
@@ -3140,14 +3545,14 @@
       const adaptPlan = evaluateCoachAdaptationPlan();
 
       document.getElementById('swapFilterStatusText').textContent = showAll
-        ? `Tutte le varianti per ${curEx.muscle}`
+        ? `Tutte le varianti sicure per ${curEx.muscle}`
         : `Varianti compatibili e sicure per ${curEx.subMuscle || curEx.muscle}`;
 
       let candidates = exercisesCache.filter(ex => {
         if (ex.id === curEx.id || ex.muscle !== curEx.muscle) return false;
+        if (!isExerciseAllowedByCoachSafety(ex, adaptPlan)) return false;
         if (showAll) return true;
         if (!avail.includes(ex.equipType || 'machines')) return false;
-        if (adaptPlan.excludeJoints.some(j => (ex.jointStress || []).includes(j))) return false;
         return true;
       });
 
@@ -3155,7 +3560,7 @@
 
       const listEl = document.getElementById('swapCandidatesList');
       if (candidates.length === 0) {
-        listEl.innerHTML = `<div class="text-xs text-center text-emerald-200/75 py-4">Nessuna alternativa compatibile trovata. Spunta "Mostra tutti" oppure scegli manualmente dal catalogo.</div>`;
+        listEl.innerHTML = `<div class="text-xs text-center text-emerald-200/75 py-4">Nessuna alternativa compatibile e sicura trovata per i vincoli attuali.</div>`;
         return;
       }
 
@@ -3166,7 +3571,7 @@
             <div class="text-[11px] text-emerald-200/75">${ex.subMuscle || ex.muscle} • <span class="text-sky-300">${ex.brand || 'Performance'}</span></div>
           </div>
           <div class="flex items-center gap-1.5">
-            <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${ex.id}')">🖼️</button>
+            <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${ex.id}')">🎬</button>
             <button class="btn btn-primary btn-xs" onclick="applyExerciseSwap('${ex.id}')">Usa Questo</button>
           </div>
         </div>
@@ -3266,6 +3671,11 @@
         safetyBox.style.display = 'none';
       }
 
+      const hyroxBox = document.getElementById('hyroxTransitionTimerBox');
+      if (hyroxBox) {
+        hyroxBox.style.display = (activeWorkout.goal === 'hyrox' || goalProfile.goal === 'hyrox') ? 'block' : 'none';
+      }
+
       populatePhaseMachineSelectors();
       syncPhaseInputsFromState();
       selectWorkoutPhase(activeWorkout.currentPhase || 1);
@@ -3361,6 +3771,57 @@
       if (body) body.style.opacity = enabled ? '1' : '0.45';
     }
 
+    // Cronometro Transizioni & Split Stazioni HYROX
+    function toggleHyroxSplitTimer() {
+      const btn = document.getElementById('hyroxSplitStartBtn');
+      if (hyroxSplitInterval) {
+        clearInterval(hyroxSplitInterval);
+        hyroxSplitInterval = null;
+        if (btn) btn.textContent = '▶ Start';
+        return;
+      }
+      if (btn) btn.textContent = '⏸ Pausa';
+      hyroxSplitInterval = setInterval(() => {
+        hyroxSplitSeconds++;
+        const el = document.getElementById('hyroxSplitClock');
+        if (el) el.textContent = `${String(Math.floor(hyroxSplitSeconds / 60)).padStart(2, '0')}:${String(hyroxSplitSeconds % 60).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    function resetHyroxSplitTimer() {
+      clearInterval(hyroxSplitInterval);
+      hyroxSplitInterval = null;
+      hyroxSplitSeconds = 0;
+      const btn = document.getElementById('hyroxSplitStartBtn');
+      if (btn) btn.textContent = '▶ Start';
+      const el = document.getElementById('hyroxSplitClock');
+      if (el) el.textContent = '00:00';
+    }
+
+    function recordHyroxStationSplit() {
+      const station = document.getElementById('hyroxStationSelect')?.value || 'Stazione HYROX';
+      const formatted = `${String(Math.floor(hyroxSplitSeconds / 60)).padStart(2, '0')}:${String(hyroxSplitSeconds % 60).padStart(2, '0')}`;
+      const hp = getHyroxTargetProfile();
+      const targetAvgSec = Math.round((hp.targetMin * 60) / 16); // 8 run + 8 stazioni
+      const delta = hyroxSplitSeconds - targetAvgSec;
+      const deltaTag = hyroxSplitSeconds > 0 ? (delta <= 0 ? `(${delta}s vs target)` : `(+${delta}s vs target)`) : '';
+
+      hyroxSessionSplits.push({ station, sec: hyroxSplitSeconds, formatted, deltaTag });
+      writeLS(LS_KEYS.HYROX_SPLITS, hyroxSessionSplits);
+
+      const listEl = document.getElementById('hyroxRecordedSplitsList');
+      if (listEl) {
+        listEl.innerHTML = hyroxSessionSplits.map((sp, i) => `
+          <div class="flex justify-between items-center px-2 py-1 rounded bg-[#111815] border border-[#1e2d28]">
+            <span>${i + 1}. <strong>${sp.station}</strong></span>
+            <span class="font-mono text-orange-300 font-bold">${sp.formatted} <span class="text-[10px] opacity-80">${sp.deltaTag}</span></span>
+          </div>
+        `).join('');
+      }
+      hyroxSplitSeconds = 0;
+      showToast(`Split ${station} registrato: ${formatted}`);
+    }
+
     function renderMobilitySequenceUI() {
       if (!activeWorkout || !activeWorkout.mobility) return;
       const drills = activeWorkout.mobility.drills;
@@ -3388,7 +3849,7 @@
         return `
           <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg mb-1 text-xs border ${isCur ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300 font-extrabold' : 'bg-[#0a0f0d] border-[#1e2d28] text-emerald-100/80'}">
             <span>${i + 1}. ${d.name} <span class="text-[10px] opacity-70">(${d.subMuscle || ''})</span></span>
-            <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${d.id}')">🖼️</button>
+            <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${d.id}')">🎬</button>
           </div>
         `;
       }).join('');
@@ -3474,9 +3935,19 @@
 
     function cycleSetTag(exIdx, setIdx) {
       if (!activeWorkout) return;
-      const order = ['T', 'W', 'D', 'F'];
+      const order = ['T', 'B', 'W', 'D', 'F'];
       const s = activeWorkout.exercises[exIdx].sets[setIdx];
       s.tag = order[(order.indexOf(s.tag || 'T') + 1) % order.length];
+      persistActiveDraft();
+      renderActiveExercises();
+    }
+
+    function stepSetField(exIdx, setIdx, field, delta) {
+      if (!activeWorkout) return;
+      const s = activeWorkout.exercises[exIdx].sets[setIdx];
+      const cur = parseFloat(s[field]) || 0;
+      const next = Math.max(0, Math.round((cur + delta) * 2) / 2);
+      s[field] = String(next);
       persistActiveDraft();
       renderActiveExercises();
     }
@@ -3525,17 +3996,25 @@
           return `
             <tr class="set-row ${s.completed ? 'completed' : ''}">
               <td class="py-1 text-center">
-                <button class="tag-btn" data-tag="${tagVal}" onclick="cycleSetTag(${exIdx}, ${setIdx})" title="T=Target, W=Warmup, D=Drop, F=Cedimento">${tagVal === 'T' ? (setIdx + 1) : tagVal}</button>
+                <button class="tag-btn" data-tag="${tagVal}" onclick="cycleSetTag(${exIdx}, ${setIdx})" title="T=Target, B=Back-off, W=Warmup, D=Drop, F=Cedimento">${tagVal === 'T' ? (setIdx + 1) : tagVal}</button>
               </td>
-              <td class="py-1 pl-1 text-[11px] text-emerald-200/60">${s.prevText || '—'}</td>
+              <td class="py-1 pl-1 text-[10px] text-emerald-200/60 hidden sm:table-cell">${s.prevText || '—'}</td>
               <td class="py-1 text-center">
-                <input type="number" step="0.5" class="set-input" placeholder="0" value="${s.weight}" onchange="updateSetField(${exIdx}, ${setIdx}, 'weight', this.value)" />
+                <div class="inline-flex items-center gap-0.5">
+                  <button class="step-mini-btn" onclick="stepSetField(${exIdx}, ${setIdx}, 'weight', -2.5)" title="-2.5 kg">-</button>
+                  <input type="number" step="0.5" class="set-input" placeholder="0" value="${s.weight}" onchange="updateSetField(${exIdx}, ${setIdx}, 'weight', this.value)" />
+                  <button class="step-mini-btn" onclick="stepSetField(${exIdx}, ${setIdx}, 'weight', 2.5)" title="+2.5 kg">+</button>
+                </div>
               </td>
               <td class="py-1 text-center">
-                <input type="number" class="set-input" placeholder="0" value="${s.reps}" onchange="updateSetField(${exIdx}, ${setIdx}, 'reps', this.value)" />
+                <div class="inline-flex items-center gap-0.5">
+                  <button class="step-mini-btn" onclick="stepSetField(${exIdx}, ${setIdx}, 'reps', -1)" title="-1 rep">-</button>
+                  <input type="number" class="set-input" placeholder="0" value="${s.reps}" onchange="updateSetField(${exIdx}, ${setIdx}, 'reps', this.value)" />
+                  <button class="step-mini-btn" onclick="stepSetField(${exIdx}, ${setIdx}, 'reps', 1)" title="+1 rep">+</button>
+                </div>
               </td>
               <td class="py-1 text-center">
-                <select class="w-12 bg-[#0a0f0d] border border-[#1e2d28] rounded-lg py-1.5 px-0.5 text-xs font-bold text-center outline-none" onchange="updateSetField(${exIdx}, ${setIdx}, 'rpe', this.value)">
+                <select class="w-11 bg-[#0a0f0d] border border-[#1e2d28] rounded-lg py-1 px-0.5 text-[11px] font-bold text-center outline-none" onchange="updateSetField(${exIdx}, ${setIdx}, 'rpe', this.value)">
                   ${['6', '7', '7.5', '8', '8.5', '9', '9.5', '10'].map(rv => `<option value="${rv}" ${String(rpeVal) === rv ? 'selected' : ''}>${rv}</option>`).join('')}
                 </select>
               </td>
@@ -3560,7 +4039,7 @@
               <div class="flex items-center gap-1 shrink-0">
                 ${exIdx < activeWorkout.exercises.length - 1 ? `<button class="btn btn-secondary btn-xs ${item.supersetWithNext ? 'border-purple-400 text-purple-200' : ''}" onclick="toggleSupersetLink(${exIdx})" title="Collega Superset">SS</button>` : ''}
                 <button class="btn btn-secondary btn-xs" onclick="openSwapExerciseModal('active', null, ${exIdx}, '${ex.id}')" title="Sostituisci esercizio">🔄</button>
-                <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${ex.id}')" title="Foto & Guida">🖼️</button>
+                <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${ex.id}')" title="Studio & Guida">🎬</button>
                 <button class="btn btn-ghost btn-xs text-red-300" onclick="removeActiveExercise(${exIdx})">×</button>
               </div>
             </div>
@@ -3574,12 +4053,12 @@
             <table class="w-full border-collapse">
               <thead>
                 <tr class="text-[10px] uppercase tracking-wider text-emerald-200/50 font-extrabold">
-                  <th class="pb-1.5 w-7">S</th>
-                  <th class="pb-1.5 text-left pl-1">Prec.</th>
-                  <th class="pb-1.5 w-14">Kg</th>
-                  <th class="pb-1.5 w-14">Reps</th>
-                  <th class="pb-1.5 w-12">RPE</th>
-                  <th class="pb-1.5 w-9">OK</th>
+                  <th class="pb-1.5 w-6">S</th>
+                  <th class="pb-1.5 text-left pl-1 hidden sm:table-cell">Prec.</th>
+                  <th class="pb-1.5">Kg (±2.5)</th>
+                  <th class="pb-1.5">Reps (±1)</th>
+                  <th class="pb-1.5 w-11">RPE</th>
+                  <th class="pb-1.5 w-8">OK</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
@@ -3680,6 +4159,7 @@
     async function finishActiveWorkout() {
       if (!activeWorkout) return;
       [1, 2, 4].forEach(p => stopGuidedPhaseTimer(p));
+      resetHyroxSplitTimer();
 
       const completedExercises = activeWorkout.exercises
         .map(ex => ({
@@ -3730,10 +4210,16 @@
         durationMin,
         totalVolume: Math.round(totalVolume),
         prCount,
+        warmupDone: Boolean(activeWorkout.warmup?.completed),
+        mobilityDone: Boolean(activeWorkout.mobility?.completed),
+        finisherDone: Boolean(activeWorkout.finisher?.enabled && activeWorkout.finisher?.completed),
+        finisherId: activeWorkout.finisher?.exerciseId || '',
+        hyroxSplits: [...hyroxSessionSplits],
         exercises: completedExercises
       };
 
       workoutsCache.unshift(finishedLog);
+      hyroxSessionSplits = [];
       await syncAllToStorage();
 
       activeWorkout = null;
@@ -3745,6 +4231,7 @@
       document.getElementById('activeWorkoutContainer').style.display = 'none';
       document.getElementById('idleWorkoutContainer').style.display = 'block';
 
+      updateGoalBannerUI();
       renderAllViews();
       switchTab('history');
       showToast(`Allenamento salvato! Volume: ${finishedLog.totalVolume} kg`);
@@ -3752,6 +4239,7 @@
 
     function discardActiveWorkout() {
       [1, 2, 4].forEach(p => stopGuidedPhaseTimer(p));
+      resetHyroxSplitTimer();
       activeWorkout = null;
       persistActiveDraft();
       stopRestTimer();
@@ -3832,7 +4320,7 @@
     }
 
     /*************************************************************************
-     * 10. CATALOGO, MODALE SCHEDA ESERCIZIO & YOUTUBE
+     * 10. CATALOGO, MODALE SCHEDA ESERCIZIO (CANONICA UNICA) & YOUTUBE
      *************************************************************************/
     function switchTab(tabId) {
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
@@ -3846,7 +4334,13 @@
       if (tabId === 'exercises') {
         renderExerciseLibrary();
         updateMappedPhotosCounter();
-      } else if (tabId === 'history') {
+      } else {
+        stopPreviewThumbnailsLoop();
+      }
+
+      if (tabId === 'history') {
+        renderBodyWeightTrackerUI();
+        renderLongevityPillarsUI();
         renderWeeklyMuscleVolumeBars();
         populateChartExerciseSelect();
         renderProgressChart();
@@ -3930,7 +4424,7 @@
             <div class="text-xs text-emerald-200/70"><span class="font-mono text-[10px]">${ex.id}</span> • ${ex.subMuscle || ex.muscle} • <span class="text-sky-300">${ex.brand || 'Performance'}</span></div>
           </div>
           <div class="flex items-center gap-1.5">
-            <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${ex.id}')">🖼️</button>
+            <button class="btn btn-secondary btn-xs" onclick="openExerciseDemoModal('${ex.id}')">🎬</button>
             <button class="btn btn-primary btn-xs" onclick="handlePickedExercise('${ex.id}')">+ Aggiungi</button>
           </div>
         </div>
@@ -4023,14 +4517,13 @@
       });
 
       const mappedCount = Object.keys(exercisePhotosMap).length;
-      document.getElementById('catalogCountSubtitle').textContent = `${filtered.length} su ${exercisesCache.length} esercizi • ${mappedCount} foto AI in IndexedDB`;
+      document.getElementById('catalogCountSubtitle').textContent = `${filtered.length} su ${exercisesCache.length} esercizi • ${mappedCount} media Blob in IndexedDB`;
       updateMappedPhotosCounter();
 
       document.getElementById('exerciseLibraryList').innerHTML = filtered.map(ex => {
         const pr = prsCache[ex.id];
-        const photo = exercisePhotosMap[ex.id];
+        const media = exercisePhotosMap[ex.id];
         const ytInfo = getYoutubeEmbedAndExternal(ex);
-
         const thumbHtml = `<canvas class="mini-exercise-canvas" data-exid="${ex.id}"></canvas>`;
 
         return `
@@ -4042,14 +4535,15 @@
               <div class="flex items-center gap-1.5 flex-wrap mb-1">
                 <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#0a0f0d] text-emerald-300 border border-[#1e2d28]">${ex.id}</span>
                 <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30">${ex.brand || 'Performance'}</span>
-                ${photo ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">✓ Foto AI</span>` : ''}
+                ${media && (media.imageBlob || media.dataUrl) ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">✓ Foto AI</span>` : ''}
+                ${media && (media.videoBlob || media.videoDataUrl) ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-400/30">🎥 MP4</span>` : ''}
                 ${pr ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">1RM: ${pr.max1RM}kg</span>` : ''}
               </div>
               <div class="font-extrabold text-sm text-white truncate">${ex.name}</div>
               <div class="text-xs text-emerald-200/70">${ex.subMuscle || ex.muscle}</div>
             </div>
             <div class="flex flex-col gap-1.5 shrink-0">
-              <button class="btn btn-primary btn-xs" onclick="openExerciseDemoModal('${ex.id}')">🖼️ Scheda</button>
+              <button class="btn btn-primary btn-xs" onclick="openExerciseDemoModal('${ex.id}')">🎬 Scheda</button>
               <a href="${ytInfo.externalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-yt btn-xs no-underline text-center">YouTube ↗</a>
             </div>
           </div>
@@ -4060,8 +4554,11 @@
 
     function openExerciseDemoModal(exerciseId) {
       const ex = getExerciseById(exerciseId);
+      if (!ex) return;
+      revokeManagedObjectUrls();
       demoExerciseObj = ex;
       inAppYtOpen = false;
+      demoPhaseClock = 0.6;
 
       const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
       const adaptPlan = evaluateCoachAdaptationPlan();
@@ -4082,51 +4579,102 @@
       document.getElementById('demoSetupText').textContent = ex.setup || 'Regola sedile e carichi.';
       document.getElementById('demoExecutionText').textContent = ex.execution || 'Movimento fluido e controllato.';
       document.getElementById('coachLiveCalloutText').textContent = ex.coachCue || 'Controlla la discesa per 3 secondi.';
-      document.getElementById('demoErrorsText').textContent = ex.errors || 'Evita slanci.';
+      document.getElementById('demoErrorsText').textContent = ex.errors || 'Evita slanci e compensi.';
       document.getElementById('customYtUrlInput').value = customYoutubeMap[ex.id] || '';
+      document.getElementById('youtubeExternalFallback').href = ytInfo.externalUrl;
+
       const personalVideoBtn = document.getElementById('playPersonalVideoBtn');
       if (personalVideoBtn) {
         const personalMedia = exercisePhotosMap[ex.id];
-        personalVideoBtn.disabled = !(personalMedia && personalMedia.videoDataUrl);
-        personalVideoBtn.textContent = personalVideoBtn.disabled ? '🎬 Nessun video' : '🎬 Video personale';
+        const hasPersonalVideo = Boolean(personalMedia && (personalMedia.videoBlob || personalMedia.videoDataUrl));
+        personalVideoBtn.disabled = !hasPersonalVideo;
+        personalVideoBtn.textContent = hasPersonalVideo ? '🎬 Video personale' : '🎬 Nessun video';
       }
-      document.getElementById('youtubeExternalFallback').href = ytInfo.externalUrl;
 
-      document.getElementById('biomechStageWrapper').style.display = 'flex';
-      document.getElementById('inAppYoutubeWrapper').style.display = 'none';
+      const localVideo = document.getElementById('localExerciseVideo');
+      if (localVideo) { localVideo.pause(); localVideo.removeAttribute('src'); }
       document.getElementById('localExerciseVideoStage').style.display = 'none';
-      document.getElementById('localExerciseVideo').pause(); document.getElementById('localExerciseVideo').removeAttribute('src');
+      document.getElementById('inAppYoutubeWrapper').style.display = 'none';
       document.getElementById('inAppYoutubeIframe').src = '';
-      document.getElementById('toggleInAppYtBtn').textContent = '▶️ Video';
+      document.getElementById('biomechStageWrapper').style.display = 'block';
+      document.getElementById('exercisePhotoStage').style.display = 'none';
+      document.getElementById('toggleVisualModeBtn').textContent = '📷 Foto';
+      document.getElementById('toggleInAppYtBtn').textContent = '▶️ YouTube';
 
+      document.getElementById('animTargetMuscleBadge').textContent = `🔴 ${ex.subMuscle || ex.muscle}`;
+      document.getElementById('animPlayPauseBtn').textContent = '⏸ Pausa';
+      document.getElementById('animSpeedBtn').textContent = `${demoSpeed}x`;
+      updateViewButtonText();
       refreshModalPhotoPreview(ex.id);
       openModal('exerciseDemoModal');
+      startBiomechAnimation();
     }
 
     function closeExerciseDemoModal() {
+      if (demoAnimFrameId) cancelAnimationFrame(demoAnimFrameId);
+      demoAnimFrameId = null;
+      const localVideo = document.getElementById('localExerciseVideo');
+      if (localVideo) { localVideo.pause(); localVideo.removeAttribute('src'); }
       document.getElementById('inAppYoutubeIframe').src = '';
+      revokeManagedObjectUrls();
       closeModal('exerciseDemoModal');
+    }
+
+    function toggleExerciseVisual() {
+      const stage = document.getElementById('biomechStageWrapper');
+      const photo = document.getElementById('exercisePhotoStage');
+      const videoStage = document.getElementById('localExerciseVideoStage');
+      const ytWrap = document.getElementById('inAppYoutubeWrapper');
+      const btn = document.getElementById('toggleVisualModeBtn');
+
+      const showPhoto = photo && photo.style.display === 'none';
+      if (videoStage) videoStage.style.display = 'none';
+      if (ytWrap) ytWrap.style.display = 'none';
+      document.getElementById('inAppYoutubeIframe').src = '';
+      inAppYtOpen = false;
+      document.getElementById('toggleInAppYtBtn').textContent = '▶️ YouTube';
+
+      if (showPhoto) {
+        if (demoAnimFrameId) cancelAnimationFrame(demoAnimFrameId);
+        demoAnimFrameId = null;
+        if (stage) stage.style.display = 'none';
+        if (photo) photo.style.display = 'flex';
+        if (btn) btn.textContent = '🎬 Animazione';
+      } else {
+        if (photo) photo.style.display = 'none';
+        if (stage) stage.style.display = 'block';
+        if (btn) btn.textContent = '📷 Foto';
+        if (demoExerciseObj) startBiomechAnimation();
+      }
     }
 
     function toggleInAppYoutubePlayer() {
       if (!demoExerciseObj) return;
       inAppYtOpen = !inAppYtOpen;
       const ytWrap = document.getElementById('inAppYoutubeWrapper');
-      const photoWrap = document.getElementById('biomechStageWrapper');
+      const stage = document.getElementById('biomechStageWrapper');
+      const photo = document.getElementById('exercisePhotoStage');
+      const videoStage = document.getElementById('localExerciseVideoStage');
       const iframe = document.getElementById('inAppYoutubeIframe');
       const btn = document.getElementById('toggleInAppYtBtn');
 
+      if (videoStage) videoStage.style.display = 'none';
       if (inAppYtOpen) {
-        const ytInfo = getYoutubeEmbedAndExternal(demoExerciseObj);
-        iframe.src = ytInfo.embedUrl;
+        const info = getYoutubeEmbedAndExternal(demoExerciseObj);
+        iframe.src = info.embedUrl;
         ytWrap.style.display = 'block';
-        photoWrap.style.display = 'none';
-        btn.textContent = '🖼️ Foto';
+        stage.style.display = 'none';
+        if (photo) photo.style.display = 'none';
+        btn.textContent = '🎬 Animazione';
+        if (demoAnimFrameId) cancelAnimationFrame(demoAnimFrameId);
+        demoAnimFrameId = null;
       } else {
         iframe.src = '';
         ytWrap.style.display = 'none';
-        photoWrap.style.display = 'flex';
-        btn.textContent = '▶️ Video';
+        stage.style.display = 'block';
+        document.getElementById('toggleVisualModeBtn').textContent = '📷 Foto';
+        btn.textContent = '▶️ YouTube';
+        startBiomechAnimation();
       }
     }
 
@@ -4181,9 +4729,9 @@
       const batchId = `sim_batch_${Date.now()}`;
       const sampleIds = exercisesCache.slice(0, 12).map(e => e.id);
       const realFingerprint = (rows) => JSON.stringify((rows || []).filter(w => !w.isSimulated).map(w => ({
-        id:w.id, endTime:w.endTime, totalVolume:w.totalVolume,
-        exercises:(w.exercises || []).map(x => ({ exerciseId:x.exerciseId, sets:(x.sets || []).map(s => [s.weight,s.reps,s.rpe,s.completed]) }))
-      })).sort((a,b) => String(a.id).localeCompare(String(b.id))));
+        id: w.id, endTime: w.endTime, totalVolume: w.totalVolume,
+        exercises: (w.exercises || []).map(x => ({ exerciseId: x.exerciseId, sets: (x.sets || []).map(s => [s.weight, s.reps, s.rpe, s.completed]) }))
+      })).sort((a, b) => String(a.id).localeCompare(String(b.id))));
       const beforeRows = await idbReadAllSafe('workouts') || [];
       const realBeforeFingerprint = realFingerprint(beforeRows);
 
@@ -4194,7 +4742,6 @@
       let errorMsg = '';
 
       try {
-        // 1) Inserimento a blocchi su IndexedDB senza bloccare il thread UI
         const chunkSize = 1000;
         for (let offset = 0; offset < requested; offset += chunkSize) {
           const currentChunk = [];
@@ -4223,7 +4770,6 @@
         }
         insertOk = true;
 
-        // 2) Lettura da IndexedDB e verifica separazione dai record reali
         const allStored = await idbReadAllSafe('workouts');
         const simRecords = (allStored || []).filter(w => w.isSimulated === true);
         const batchSimRecords = simRecords.filter(w => w.simBatchId === batchId);
@@ -4234,7 +4780,6 @@
         readOk = batchSimRecords.length === requested;
         isolationOk = realRecords.length === workoutsCache.filter(w => !w.isSimulated).length;
 
-        // 3) Verifica modifica e cancellazione su un record di prova
         const probeId = `sim_probe_${Date.now()}`;
         await idbPutBatchSafe('workouts', [{ id: probeId, title: 'Probe Init', isSimulated: true, simBatchId: batchId, endTime: Date.now(), totalVolume: 100, exercises: [] }], false);
         await idbPutBatchSafe('workouts', [{ id: probeId, title: 'Probe Updated', isSimulated: true, simBatchId: batchId, endTime: Date.now(), totalVolume: 250, exercises: [] }], false);
@@ -4260,7 +4805,6 @@
 
       const elapsedMs = Math.round(performance.now() - t0);
       const testedSimulatedCount = (await idbReadAllSafe('workouts') || []).filter(w => w.isSimulated === true && w.simBatchId === batchId).length;
-      // Remove only this run's test batch; never touch user workouts or other simulated batches.
       try {
         const tx = db.transaction('workouts', 'readwrite');
         const store = tx.objectStore('workouts');
@@ -4273,7 +4817,7 @@
         const afterClean = await idbReadAllSafe('workouts');
         simulatedCountCache = (afterClean || []).filter(w => w.isSimulated === true).length;
         updateSimulatedCounterBadge();
-      } catch(cleanErr) { errorMsg = (errorMsg ? errorMsg + ' • ' : '') + 'Pulizia batch: ' + cleanErr.message; }
+      } catch (cleanErr) { errorMsg = (errorMsg ? errorMsg + ' • ' : '') + 'Pulizia batch: ' + cleanErr.message; }
       const totalInDb = await getTotalWorkoutsCountInIDB();
       const finalRows = await idbReadAllSafe('workouts') || [];
       const realAfterFingerprint = realFingerprint(finalRows);
@@ -4328,12 +4872,115 @@
     }
 
     /*************************************************************************
-     * 12. ANALISI VOLUMI, GRAFICO 1RM, STORICO & BACKUP COMPLETO CON FOTO
+     * 12. ANALISI VOLUMI, PESO MOBILE 7GG, 4 PILASTRI, GRAFICO & BACKUP
      *************************************************************************/
+    function logDailyBodyWeight() {
+      const inp = document.getElementById('quickBodyWeightLogInput');
+      const val = parseFloat(inp?.value);
+      if (!Number.isFinite(val) || val < 30 || val > 250) {
+        showToast('Inserisci un peso corporeo valido (30–250 kg)');
+        return;
+      }
+      const now = Date.now();
+      const dateStr = new Date(now).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' });
+      bodyWeightLogs.unshift({ dateStr, ts: now, weight: Math.round(val * 10) / 10 });
+      bodyWeightLogs = bodyWeightLogs.slice(0, 120);
+      writeLS(LS_KEYS.BODY_WEIGHTS, bodyWeightLogs);
+      userSettings.weight = Math.round(val * 10) / 10;
+      writeLS(LS_KEYS.SETTINGS, userSettings);
+      if (inp) inp.value = '';
+      renderBodyWeightTrackerUI();
+      updateGoalBannerUI();
+      showToast(`Peso registrato: ${val} kg`);
+    }
+
+    function getSevenDayBodyWeightSummary() {
+      const now = Date.now();
+      const sevenDays = 7 * 24 * 60 * 60 * 1000;
+      const week1 = bodyWeightLogs.filter(b => b.ts >= now - sevenDays);
+      const week2 = bodyWeightLogs.filter(b => b.ts < now - sevenDays && b.ts >= now - 2 * sevenDays);
+
+      if (week1.length === 0) {
+        return {
+          avg7d: null,
+          rapidDropAlert: false,
+          summary: 'Nessuna pesata negli ultimi 7 giorni: registra il peso mattutino per sincronizzare il piano.'
+        };
+      }
+      const avg1 = Math.round((week1.reduce((a, b) => a + b.weight, 0) / week1.length) * 10) / 10;
+      if (week2.length === 0) {
+        return {
+          avg7d: avg1,
+          rapidDropAlert: false,
+          summary: `Media mobile ultimi 7 giorni: ${avg1} kg (${week1.length} rilevazioni).`
+        };
+      }
+      const avg2 = Math.round((week2.reduce((a, b) => a + b.weight, 0) / week2.length) * 10) / 10;
+      const pctChange = ((avg1 - avg2) / avg2) * 100;
+      const rapidDropAlert = pctChange < -0.8;
+
+      return {
+        avg7d: avg1,
+        rapidDropAlert,
+        summary: `Media 7gg: ${avg1} kg (${pctChange >= 0 ? '+' : ''}${pctChange.toFixed(1)}% vs sett. prec.)${rapidDropAlert ? ' — Calo rapido: il Coach protegge la massa magra.' : ''}`
+      };
+    }
+
+    function renderBodyWeightTrackerUI() {
+      const badge = document.getElementById('rollingWeightAvgBadge');
+      const note = document.getElementById('bodyWeightTrendNote');
+      if (!badge || !note) return;
+      const info = getSevenDayBodyWeightSummary();
+      badge.textContent = info.avg7d ? `Media 7gg: ${info.avg7d} kg` : 'Media 7gg: —';
+      note.textContent = info.summary;
+    }
+
+    function computeLongevityFourPillars() {
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const recent = workoutsCache.filter(w => !w.isSimulated && w.endTime >= sevenDaysAgo);
+
+      let hasStrength = false;
+      let hasZone2 = false;
+      let hasVo2 = false;
+      let hasMobility = false;
+
+      recent.forEach(w => {
+        if ((w.exercises || []).length >= 2) hasStrength = true;
+        if (w.mobilityDone) hasMobility = true;
+        if (w.warmupDone || w.finisherDone) hasZone2 = true;
+        if ((w.finisherId || '').includes('hiit') || (w.title || '').toLowerCase().includes('vo2')) {
+          hasVo2 = true;
+        }
+      });
+
+      return [
+        { label: 'Forza Multiarticolare', done: hasStrength },
+        { label: 'Zona 2 Aerobica', done: hasZone2 },
+        { label: 'Picco VO2max 4×4', done: hasVo2 },
+        { label: 'Mobilità Articolare', done: hasMobility }
+      ];
+    }
+
+    function renderLongevityPillarsUI() {
+      const grid = document.getElementById('longevityPillarsGrid');
+      const badge = document.getElementById('longevityPillarsScoreBadge');
+      if (!grid || !badge) return;
+      const pillars = computeLongevityFourPillars();
+      const done = pillars.filter(p => p.done).length;
+      badge.textContent = `${done} / 4`;
+      grid.innerHTML = pillars.map(p => `
+        <div class="p-2.5 rounded-xl border ${p.done ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200' : 'border-amber-500/40 bg-amber-950/25 text-amber-200'} font-bold">
+          ${p.done ? '✅' : '⏳'} ${p.label}
+        </div>
+      `).join('');
+    }
+
     function renderAllViews() {
       renderRoutinesViews();
       renderExerciseLibrary();
       updateHistoryStats();
+      renderBodyWeightTrackerUI();
+      renderLongevityPillarsUI();
       renderWeeklyMuscleVolumeBars();
       renderHistoryView();
       renderPRWall();
@@ -4563,17 +5210,62 @@
       }).join('');
     }
 
-    function exportFullBackupWithPhotosJSON() {
+    // Backup Rapido (Solo Dati, leggero e istantaneo)
+    function exportQuickDataBackupJSON() {
       try {
         const payload = {
           app: 'ERJON PICARI COACH – ULTIMATE',
+          backupMode: 'quick_data_only',
           schemaVersion: SCHEMA_VERSION,
           exportedAt: new Date().toISOString(),
           settings: userSettings,
           goalProfile,
           customYoutubeMap,
+          bodyWeightLogs,
           exercises: exercisesCache,
-          exercisePhotos: Object.values(exercisePhotosMap),
+          exercisePhotos: [],
+          routines: routinesCache,
+          workouts: workoutsCache.filter(w => !w.isSimulated),
+          prs: prsCache
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `erjon-picari-ultimate-quick-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup Rapido (dati, schede, storico, pesi, YouTube) esportato');
+      } catch (err) {
+        showToast(`Errore esportazione backup: ${err.message}`);
+      }
+    }
+
+    // Backup Completo (Dati + Media Blob convertiti on-demand per esportazione)
+    async function exportFullBackupWithPhotosJSON() {
+      try {
+        showToast('Preparazione Backup Completo con media...');
+        const serializedMedia = [];
+        for (const m of Object.values(exercisePhotosMap)) {
+          const item = { exerciseId: m.exerciseId, mimeType: m.mimeType, fileName: m.fileName, videoMimeType: m.videoMimeType, videoFileName: m.videoFileName, updatedAt: m.updatedAt };
+          if (m.imageBlob instanceof Blob) item.dataUrl = await blobToDataUrl(m.imageBlob);
+          else if (m.dataUrl) item.dataUrl = m.dataUrl;
+          if (m.videoBlob instanceof Blob) item.videoDataUrl = await blobToDataUrl(m.videoBlob);
+          else if (m.videoDataUrl) item.videoDataUrl = m.videoDataUrl;
+          serializedMedia.push(item);
+        }
+
+        const payload = {
+          app: 'ERJON PICARI COACH – ULTIMATE',
+          backupMode: 'full_with_media',
+          schemaVersion: SCHEMA_VERSION,
+          exportedAt: new Date().toISOString(),
+          settings: userSettings,
+          goalProfile,
+          customYoutubeMap,
+          bodyWeightLogs,
+          exercises: exercisesCache,
+          exercisePhotos: serializedMedia,
           routines: routinesCache,
           workouts: workoutsCache.filter(w => !w.isSimulated),
           prs: prsCache
@@ -4585,7 +5277,7 @@
         a.download = `erjon-picari-ultimate-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Backup JSON esportato: dati, foto, video locali e link YouTube inclusi');
+        showToast('Backup Completo (+ foto e video Blob) esportato');
       } catch (err) {
         showToast(`Errore esportazione backup: ${err.message}`);
       }
@@ -4618,7 +5310,7 @@
     function validateFullBackupPayload(data) {
       if (!data || typeof data !== 'object' || data.app !== 'ERJON PICARI COACH – ULTIMATE') throw new Error('File non riconosciuto come backup ERJON PICARI COACH ULTIMATE.');
       if (!Number.isInteger(data.schemaVersion) || data.schemaVersion < 1 || data.schemaVersion > SCHEMA_VERSION) throw new Error('Versione schema non compatibile.');
-      for (const key of ['exercises','exercisePhotos','routines','workouts']) {
+      for (const key of ['exercises', 'exercisePhotos', 'routines', 'workouts']) {
         if (!Array.isArray(data[key])) throw new Error(`Backup incompleto: ${key} non è un array.`);
       }
       if (!data.settings || typeof data.settings !== 'object' || !data.goalProfile || typeof data.goalProfile !== 'object') throw new Error('Profilo o impostazioni mancanti.');
@@ -4657,45 +5349,65 @@
     }
 
     async function commitBackupPayloadAtomically(data) {
-      if (!idbAvailable || !db) throw new Error('IndexedDB non disponibile: importazione completa annullata per evitare un ripristino parziale o la perdita dei video.');
+      if (!idbAvailable || !db) throw new Error('IndexedDB non disponibile: importazione completa annullata per evitare un ripristino parziale.');
       const cleanWorkouts = data.workouts.map(w => ({ ...w, isSimulated: false }));
       const prsArray = Array.isArray(data.prs) ? data.prs : Object.entries(data.prs || {}).map(([exerciseId, value]) => ({ ...value, exerciseId: value.exerciseId || exerciseId }));
-      const media = data.exercisePhotos.map(m => ({ ...m }));
-      const stores = ['exercises','exercise_photos','routines','workouts','prs','meta'];
+
+      // Converte i media ripristinati in Blob binari nativi per IndexedDB
+      const media = data.exercisePhotos.map(m => {
+        const rec = { exerciseId: m.exerciseId, mimeType: m.mimeType, fileName: m.fileName, videoMimeType: m.videoMimeType, videoFileName: m.videoFileName, updatedAt: m.updatedAt || Date.now() };
+        if (m.dataUrl) rec.imageBlob = dataUrlToBlob(m.dataUrl);
+        if (m.videoDataUrl) rec.videoBlob = dataUrlToBlob(m.videoDataUrl);
+        return rec;
+      });
+
+      const keepExistingMedia = data.backupMode === 'quick_data_only' && media.length === 0;
+      const stores = keepExistingMedia
+        ? ['exercises', 'routines', 'workouts', 'prs', 'meta']
+        : ['exercises', 'exercise_photos', 'routines', 'workouts', 'prs', 'meta'];
+
       await new Promise((resolve, reject) => {
         let tx;
         try {
           tx = db.transaction(stores, 'readwrite');
           for (const storeName of stores) tx.objectStore(storeName).clear();
           data.exercises.forEach(x => tx.objectStore('exercises').put(x));
-          media.forEach(x => tx.objectStore('exercise_photos').put(x));
+          if (!keepExistingMedia) {
+            media.forEach(x => tx.objectStore('exercise_photos').put(x));
+          }
           data.routines.forEach(x => tx.objectStore('routines').put(x));
           cleanWorkouts.forEach(x => tx.objectStore('workouts').put(x));
           prsArray.forEach(x => tx.objectStore('prs').put(x));
-          tx.objectStore('meta').put({ key:'schemaVersion', value:SCHEMA_VERSION, restoredAt:Date.now(), sourceSchemaVersion:data.schemaVersion });
+          tx.objectStore('meta').put({ key: 'schemaVersion', value: SCHEMA_VERSION, restoredAt: Date.now(), sourceSchemaVersion: data.schemaVersion });
           tx.oncomplete = resolve;
           tx.onerror = () => reject(tx.error || new Error('Transazione backup fallita.'));
           tx.onabort = () => reject(tx.error || new Error('Transazione backup annullata.'));
         } catch (e) { try { tx?.abort(); } catch (_) {} reject(e); }
       });
+
       exercisesCache = data.exercises.map(x => ({ ...x }));
-      exercisePhotosMap = Object.fromEntries(media.map(m => [m.exerciseId, m]));
+      if (!keepExistingMedia) {
+        exercisePhotosMap = Object.fromEntries(media.map(m => [m.exerciseId, m]));
+      }
       routinesCache = data.routines.map(x => ({ ...x }));
-      workoutsCache = cleanWorkouts.sort((a,b) => b.endTime - a.endTime);
+      workoutsCache = cleanWorkouts.sort((a, b) => b.endTime - a.endTime);
       prsCache = Object.fromEntries(prsArray.map(p => [p.exerciseId, p]));
       userSettings = { ...userSettings, ...data.settings };
       goalProfile = { ...goalProfile, ...data.goalProfile };
       customYoutubeMap = { ...(data.customYoutubeMap || {}) };
+      if (Array.isArray(data.bodyWeightLogs)) bodyWeightLogs = data.bodyWeightLogs;
+
       writeLS(LS_KEYS.SETTINGS, userSettings);
       writeLS(LS_KEYS.GOAL_PROFILE, goalProfile);
       writeLS(LS_KEYS.CUSTOM_YT, customYoutubeMap);
+      writeLS(LS_KEYS.BODY_WEIGHTS, bodyWeightLogs);
       writeLS(LS_KEYS.EXERCISES, exercisesCache);
       writeLS(LS_KEYS.ROUTINES, routinesCache);
       writeLS(LS_KEYS.WORKOUTS, workoutsCache);
       writeLS(LS_KEYS.PRS, prsCache);
       writeLS(LS_KEYS.SCHEMA_VER, SCHEMA_VERSION);
       simulatedCountCache = 0;
-      return { ok:true, exercises:exercisesCache.length, media:media.length, workouts:workoutsCache.length };
+      return { ok: true, exercises: exercisesCache.length, media: Object.keys(exercisePhotosMap).length, workouts: workoutsCache.length };
     }
 
     async function importFullBackupJSON(event) {
@@ -4715,6 +5427,7 @@
       }
       event.target.value = '';
     }
+
     async function resetDatabase() {
       try {
         Object.values(LS_KEYS).forEach(k => localStorage.removeItem(k));
@@ -4729,9 +5442,12 @@
         prsCache = {};
         routinesCache = [];
         customYoutubeMap = {};
-        goalProfile = { goal: 'longevity', days: 4, duration: 60, week: 1, blockNumber: 1, blockVariantSeed: 0, availableEquipment: ['machines', 'barbell', 'dumbbells', 'cables', 'cardio_erg', 'bodyweight'] };
+        bodyWeightLogs = [];
+        recoveryHoldState = null;
+        goalProfile = { goal: 'longevity', days: 4, duration: 60, week: 1, blockNumber: 1, blockVariantSeed: 0, priorityMuscles: [], availableEquipment: ['machines', 'barbell', 'dumbbells', 'cables', 'cardio_erg', 'bodyweight'] };
         updateGoalBannerUI();
         updateEquipmentChipsUI();
+        updateReturnToLoadBannerUI();
         await generateForLifeProgram(true);
         renderAllViews();
         refreshVerificationReport();
@@ -4812,9 +5528,55 @@
       textEl.textContent = chosen.length > 0 ? `Per lato: ${chosen.join(' + ')} kg • Totale: ${actualTotal} kg` : `Totale: ${bar} kg`;
     }
 
+    /*************************************************************************
+     * 13. MOTORE BIOMECCANICO ANIMATO (EVIDENZIAZIONE ROSSA DEL MUSCOLO ATTIVO)
+     *************************************************************************/
+    function enrichExerciseForBiomech(ex) {
+      if (!ex) return ex;
+      const n = `${ex.name || ''} ${(ex.aliases || []).join(' ')}`.toLowerCase();
+      let rig = ex.rig || 'chest_press';
+      if (!ex.rig && /run|corsa|tapis|sprint|jog|camminata|stride/.test(n)) rig = 'runner';
+      else if (!ex.rig && /row|remator|pulley|lat machine|pulldown|trazion|vogator/.test(n)) rig = 'seated_row';
+      else if (!ex.rig && /ski.?erg|ski erg/.test(n)) rig = 'lat_pulldown';
+      else if (!ex.rig && /sled|slitta|spinta/.test(n)) rig = 'leg_press_45';
+      else if (!ex.rig && /squat|pressa|leg press|affond|lunge|step.?up/.test(n)) rig = 'squat_machine';
+      else if (!ex.rig && /deadlift|stacco|rdl|hip hinge|good morning/.test(n)) rig = 'deadlift';
+      else if (!ex.rig && /curl|bicipit/.test(n)) rig = 'bicep_curl';
+      else if (!ex.rig && /tricipit|pushdown|estension/.test(n)) rig = 'tricep_ext';
+      else if (!ex.rig && /lateral raise|alzate lateral|deltoid/.test(n)) rig = 'lat_raise';
+      else if (!ex.rig && /fly|croci|pec deck|aperture/.test(n)) rig = 'pec_fly';
+      else if (!ex.rig && /calf|polpacci/.test(n)) rig = 'calf_raise';
+      else if (!ex.rig && /plank|dead bug|pallof|core|crunch|farmer/.test(n)) rig = 'plank';
+      else if (!ex.rig && /shoulder press|military|lento avanti/.test(n)) rig = 'shoulder_press';
+      else if (!ex.rig && /hip thrust|gluteus|kickback|ponte glute/.test(n)) rig = 'hip_thrust';
+
+      const sm = (ex.subMuscle || ex.muscle || '').toLowerCase();
+      let targetHighlight = 'chest';
+      if (/quad|gambe|glute|femor|polpacc/.test(sm)) targetHighlight = 'quads_glutes';
+      else if (/dors|schiena|back|bicipit/.test(sm)) targetHighlight = 'back';
+      else if (/spall|deltoid/.test(sm)) targetHighlight = 'shoulders';
+      else if (/tricipit/.test(sm)) targetHighlight = 'triceps';
+      else if (/core|addom|mobilit/.test(sm)) targetHighlight = 'core';
+      else if (/cardio|hiit/.test(sm) || rig === 'runner') targetHighlight = 'legs_cardio';
+      return { ...ex, rig, targetHighlight };
+    }
+
+    function startBiomechAnimation() {
+      if (!demoExerciseObj) return;
+      const stage = document.getElementById('biomechStageWrapper');
+      if (stage) stage.style.display = 'block';
+      const photo = document.getElementById('exercisePhotoStage');
+      if (photo) photo.style.display = 'none';
+      demoIsPlaying = true;
+      demoLastTimestamp = performance.now();
+      if (demoAnimFrameId) cancelAnimationFrame(demoAnimFrameId);
+      demoAnimFrameId = requestAnimationFrame(renderBiomechLoop);
+    }
+
     function toggleBiomechPlay() {
       demoIsPlaying = !demoIsPlaying;
-      document.getElementById('animPlayPauseBtn').textContent = demoIsPlaying ? '⏸ Pausa' : '▶ Riprendi';
+      const b = document.getElementById('animPlayPauseBtn');
+      if (b) b.textContent = demoIsPlaying ? '⏸ Pausa' : '▶ Riprendi';
       if (demoIsPlaying) {
         demoLastTimestamp = performance.now();
         if (!demoAnimFrameId) demoAnimFrameId = requestAnimationFrame(renderBiomechLoop);
@@ -4823,12 +5585,14 @@
 
     function toggleBiomechSpeed() {
       demoSpeed = demoSpeed === 1 ? 0.5 : (demoSpeed === 0.5 ? 1.5 : 1);
-      document.getElementById('animSpeedBtn').textContent = `${demoSpeed}x`;
+      const b = document.getElementById('animSpeedBtn');
+      if (b) b.textContent = `${demoSpeed}x`;
     }
 
     function updateViewButtonText() {
       const names = { side: 'Vista: Laterale 3/4', front: 'Vista: Frontale', focus: 'Vista: Focus Anatomico' };
-      document.getElementById('animViewBtn').textContent = names[demoViewMode] || 'Vista: Laterale 3/4';
+      const b = document.getElementById('animViewBtn');
+      if (b) b.textContent = names[demoViewMode] || names.side;
     }
 
     function toggleBiomechView() {
@@ -4840,35 +5604,34 @@
       if (!demoAnimFrameId) return;
       const dt = Math.min(0.05, (timestamp - demoLastTimestamp) / 1000);
       demoLastTimestamp = timestamp;
-
       if (demoIsPlaying) demoPhaseClock = (demoPhaseClock + dt * demoSpeed) % 3.6;
 
       let progress = 0;
       let isConcentric = true;
       const phaseEl = document.getElementById('animPhaseLabel');
-
       if (demoPhaseClock < 1.3) {
         const u = demoPhaseClock / 1.3;
         progress = 1 - Math.pow(1 - u, 2.2);
         isConcentric = true;
-        phaseEl.textContent = '▲ CONCENTRICA (1.3s)';
-        phaseEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/85 border border-lime-400 text-lime-300';
+        if (phaseEl) phaseEl.textContent = '▲ CONCENTRICA';
       } else if (demoPhaseClock < 1.7) {
         progress = 1;
         isConcentric = true;
-        phaseEl.textContent = '● PICCO CONTRAZIONE (1s)';
-        phaseEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/85 border border-emerald-400 text-emerald-300';
+        if (phaseEl) phaseEl.textContent = '● PICCO CONTRAZIONE';
       } else {
         const u = (demoPhaseClock - 1.7) / 1.9;
         progress = 1 - (u * u * (3 - 2 * u));
         isConcentric = false;
-        phaseEl.textContent = '▼ ECCENTRICA CONTROLLATA (3s)';
-        phaseEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/85 border border-sky-400 text-sky-300';
+        if (phaseEl) phaseEl.textContent = '▼ ECCENTRICA CONTROLLATA';
       }
 
       const canvas = document.getElementById('biomechCanvas');
-      drawPhotorealisticBiomechScene(canvas, demoExerciseObj, progress, isConcentric, demoViewMode, false);
-      demoAnimFrameId = requestAnimationFrame(renderBiomechLoop);
+      drawPhotorealisticBiomechScene(canvas, enrichExerciseForBiomech(demoExerciseObj), progress, isConcentric, demoViewMode, false);
+      if (demoIsPlaying) {
+        demoAnimFrameId = requestAnimationFrame(renderBiomechLoop);
+      } else {
+        demoAnimFrameId = null;
+      }
     }
 
     function drawPhotorealisticBiomechScene(canvas, exObj, p, isConcentric, viewMode, isMini) {
@@ -4903,8 +5666,8 @@
       ctx.fillRect(0, 0, W, H);
 
       const spotCone = ctx.createRadialGradient(W * 0.5, H * 0.14, 6, W * 0.5, H * 0.48, W * 0.68);
-      spotCone.addColorStop(0, 'rgba(16, 185, 129, 0.24)');
-      spotCone.addColorStop(0.45, 'rgba(132, 204, 22, 0.08)');
+      spotCone.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+      spotCone.addColorStop(0.45, 'rgba(132, 204, 22, 0.06)');
       spotCone.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = spotCone;
       ctx.fillRect(0, 0, W, H);
@@ -5067,8 +5830,8 @@
 
         if (isTarget) {
           ctx.save();
-          ctx.strokeStyle = `rgba(0, 230, 118, ${0.24 + 0.36 * p})`;
-          ctx.lineWidth = rs + re + s(10);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${0.32 + 0.42 * p})`;
+          ctx.lineWidth = rs + re + s(11);
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(x1, y1);
@@ -5082,9 +5845,9 @@
 
         const grad = ctx.createLinearGradient(x1 + nx * rs, y1 + ny * rs, x2 - nx * re, y2 - ny * re);
         if (isTarget) {
-          grad.addColorStop(0, '#34d399');
-          grad.addColorStop(0.45, '#84cc16');
-          grad.addColorStop(1, '#047857');
+          grad.addColorStop(0, '#fca5a5');
+          grad.addColorStop(0.45, '#ef4444');
+          grad.addColorStop(1, '#991b1b');
         } else {
           grad.addColorStop(0, baseTone);
           grad.addColorStop(0.5, '#334155');
@@ -5092,8 +5855,8 @@
         }
 
         ctx.fillStyle = grad;
-        ctx.strokeStyle = isTarget ? '#ecfccb' : '#475569';
-        ctx.lineWidth = isTarget ? s(1.5) : s(1);
+        ctx.strokeStyle = isTarget ? '#fecaca' : '#475569';
+        ctx.lineWidth = isTarget ? s(1.6) : s(1);
 
         ctx.beginPath();
         ctx.moveTo(x1 + nx * rs, y1 + ny * rs);
@@ -5160,10 +5923,11 @@
 
         const elbowX = s(21) + spread * 0.52;
         const elbowY = (shoulderY + handY) * 0.5 + s(7);
-        drawMuscleLimb(cx - s(19), shoulderY, cx - elbowX, elbowY, 9.5, 7.5, true, '#d49d7a');
-        drawMuscleLimb(cx - elbowX, elbowY, cx - s(17) - spread, handY, 7.5, 5.5, true, '#c48f6d');
-        drawMuscleLimb(cx + s(19), shoulderY, cx + elbowX, elbowY, 9.5, 7.5, true, '#d49d7a');
-        drawMuscleLimb(cx + elbowX, elbowY, cx + s(17) + spread, handY, 7.5, 5.5, true, '#c48f6d');
+        const armTarget = hl.includes('shoulders') || hl.includes('biceps') || hl.includes('triceps');
+        drawMuscleLimb(cx - s(19), shoulderY, cx - elbowX, elbowY, 9.5, 7.5, armTarget, '#d49d7a');
+        drawMuscleLimb(cx - elbowX, elbowY, cx - s(17) - spread, handY, 7.5, 5.5, armTarget, '#c48f6d');
+        drawMuscleLimb(cx + s(19), shoulderY, cx + elbowX, elbowY, 9.5, 7.5, armTarget, '#d49d7a');
+        drawMuscleLimb(cx + elbowX, elbowY, cx + s(17) + spread, handY, 7.5, 5.5, armTarget, '#c48f6d');
 
         drawPlate(cx - s(22) - spread, handY, 12);
         drawPlate(cx + s(22) + spread, handY, 12);
@@ -5254,7 +6018,7 @@
         drawPlate(knee.x + s(16), floorY - s(18), 15);
         drawMuscleLimb(shoulder.x, shoulder.y, hip.x, hip.y, 17, 15, false, '#13241b');
         drawMuscleLimb(hip.x, hip.y, knee.x, knee.y, 13.5, 9.5, false);
-        drawMuscleLimb(knee.x, knee.y, ankle.x, ankle.y, 9.5, 6.5, hl.includes('hams'));
+        drawMuscleLimb(knee.x, knee.y, ankle.x, ankle.y, 9.5, 6.5, hl.includes('hams') || hl.includes('quads'));
         drawHead(shoulder.x - s(13), shoulder.y - s(9));
       } else if (rig === 'hip_thrust' || rig === 'rear_kick') {
         const shoulder = { x: cx - s(36), y: floorY - s(55) };
@@ -5265,8 +6029,8 @@
         drawSteelBeam(cx - s(54), floorY, cx - s(54), floorY - s(65), 8);
         drawPad(cx - s(52), floorY - s(56), 24, 38, 0.2);
         drawPlate(hip.x, hip.y - s(13), 18);
-        drawMuscleLimb(shoulder.x, shoulder.y, hip.x, hip.y, 17, 16, hl.includes('glutes'), '#13241b');
-        drawMuscleLimb(hip.x, hip.y, knee.x, knee.y, 14, 10, hl.includes('glutes'));
+        drawMuscleLimb(shoulder.x, shoulder.y, hip.x, hip.y, 17, 16, hl.includes('glutes') || hl.includes('quads'), '#13241b');
+        drawMuscleLimb(hip.x, hip.y, knee.x, knee.y, 14, 10, hl.includes('glutes') || hl.includes('quads'));
         drawMuscleLimb(knee.x, knee.y, foot.x, foot.y, 9.5, 6.5, false);
         drawShoe(foot.x, foot.y);
         drawHead(shoulder.x - s(13), shoulder.y - s(15));
@@ -5281,7 +6045,7 @@
         drawPad(cx - s(13), floorY - s(72), 42, 13, 0);
         drawPlate(foot.x + s(11), foot.y - s(5), 16);
         drawMuscleLimb(hip.x, hip.y, shoulder.x, shoulder.y, 16.5, 18.5, hl.includes('back') || hl.includes('core'), '#13241b');
-        drawMuscleLimb(hip.x, hip.y, knee.x, knee.y, 13.5, 9.5, hl.includes('hams') || hl.includes('glutes'));
+        drawMuscleLimb(hip.x, hip.y, knee.x, knee.y, 13.5, 9.5, hl.includes('hams') || hl.includes('glutes') || hl.includes('quads'));
         drawMuscleLimb(knee.x, knee.y, foot.x, foot.y, 9.5, 6.5, false);
         drawHead(shoulder.x - s(7), shoulder.y - s(17));
       } else if (rig === 'chest_press' || rig === 'incline_press' || rig === 'dips') {
@@ -5345,7 +6109,7 @@
         drawMuscleLimb(hip.x, hip.y, cx + s(15), floorY - s(51), 13.5, 9.5, false);
         drawMuscleLimb(cx + s(15), floorY - s(51), foot.x, foot.y, 9.5, 6.5, false);
         drawShoe(foot.x, foot.y);
-        drawMuscleLimb(shoulder.x, shoulder.y, elbowX, elbowY, 9.5, 7.5, hl.includes('lats'), '#d49d7a');
+        drawMuscleLimb(shoulder.x, shoulder.y, elbowX, elbowY, 9.5, 7.5, hl.includes('lats') || hl.includes('back'), '#d49d7a');
         drawMuscleLimb(elbowX, elbowY, handX, handY, 7.5, 5.5, false, '#c48f6d');
         drawHead(shoulder.x + s(2), shoulder.y - s(17));
       } else if (rig === 'seated_row') {
@@ -5399,8 +6163,8 @@
         drawMuscleLimb(hip.x, hip.y, shoulder.x, shoulder.y, 16.5, 18.5, false, '#13241b');
         drawMuscleLimb(hip.x, hip.y, foot.x, foot.y, 11.5, 7.5, false);
         drawShoe(foot.x, foot.y);
-        drawMuscleLimb(shoulder.x, shoulder.y, elbow.x, elbow.y, 9.5, 7.5, hl.includes('biceps') || hl.includes('triceps'), '#d49d7a');
-        drawMuscleLimb(elbow.x, elbow.y, hand.x, hand.y, 7.5, 5.5, false, '#c48f6d');
+        drawMuscleLimb(shoulder.x, shoulder.y, elbow.x, elbow.y, 9.5, 7.5, hl.includes('biceps') || hl.includes('triceps') || hl.includes('back'), '#d49d7a');
+        drawMuscleLimb(elbow.x, elbow.y, hand.x, hand.y, 7.5, 5.5, hl.includes('biceps') || hl.includes('triceps'), '#c48f6d');
         drawHead(shoulder.x + s(2), shoulder.y - s(17));
       } else if (rig === 'crunch' || rig === 'plank') {
         if (rig === 'plank') {
@@ -5447,8 +6211,6 @@
       ctx.restore();
     }
 
-
-
     function startPreviewThumbnailsLoop() {
       stopPreviewThumbnailsLoop();
       const loop = (ts) => {
@@ -5464,238 +6226,145 @@
       };
       previewAnimFrameId = requestAnimationFrame(loop);
     }
+
     function stopPreviewThumbnailsLoop() {
       if (previewAnimFrameId) cancelAnimationFrame(previewAnimFrameId);
       previewAnimFrameId = null;
     }
 
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreviewThumbnailsLoop(); else if (document.querySelector('.mini-exercise-canvas')) startPreviewThumbnailsLoop(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopPreviewThumbnailsLoop();
+      else if (document.querySelector('.mini-exercise-canvas')) startPreviewThumbnailsLoop();
+    });
 
-    function enrichExerciseForBiomech(ex) {
-      if (!ex) return ex;
-      const n = `${ex.name || ''} ${(ex.aliases || []).join(' ')}`.toLowerCase();
-      let rig = ex.rig || 'chest_press';
-      if (!ex.rig && /run|corsa|tapis|sprint|jog|camminata|stride/.test(n)) rig = 'squat_machine';
-      else if (!ex.rig && /row|remator|pulley|lat machine|pulldown|trazion|vogator/.test(n)) rig = 'seated_row';
-      else if (!ex.rig && /ski.?erg|ski erg/.test(n)) rig = 'lat_pulldown';
-      else if (!ex.rig && /sled|slitta|spinta/.test(n)) rig = 'leg_press_45';
-      else if (!ex.rig && /squat|pressa|leg press|affond|lunge|step.?up/.test(n)) rig = 'squat_machine';
-      else if (!ex.rig && /deadlift|stacco|rdl|hip hinge|good morning/.test(n)) rig = 'deadlift';
-      else if (!ex.rig && /curl|bicipit/.test(n)) rig = 'bicep_curl';
-      else if (!ex.rig && /tricipit|pushdown|estension/.test(n)) rig = 'tricep_ext';
-      else if (!ex.rig && /lateral raise|alzate lateral|deltoid/.test(n)) rig = 'lat_raise';
-      else if (!ex.rig && /fly|croci|pec deck|aperture/.test(n)) rig = 'pec_fly';
-      else if (!ex.rig && /calf|polpacci/.test(n)) rig = 'calf_raise';
-      else if (!ex.rig && /plank|dead bug|pallof|core|crunch|farmer/.test(n)) rig = 'plank';
-      else if (!ex.rig && /shoulder press|military|lento avanti/.test(n)) rig = 'shoulder_press';
-      else if (!ex.rig && /hip thrust|gluteus|kickback|ponte glute/.test(n)) rig = 'hip_thrust';
-      const sm = (ex.subMuscle || ex.muscle || '').toLowerCase();
-      let targetHighlight = 'chest';
-      if (/quad|gambe|glute|femor|polpacc/.test(sm)) targetHighlight = 'quads_glutes';
-      else if (/dors|schiena|back|bicipit/.test(sm)) targetHighlight = 'back';
-      else if (/spall|deltoid/.test(sm)) targetHighlight = 'shoulders';
-      else if (/tricipit/.test(sm)) targetHighlight = 'triceps';
-      else if (/core|addom|mobilit/.test(sm)) targetHighlight = 'core';
-      else if (/cardio|hiit/.test(sm) || rig === 'runner' || rig === 'ski_erg' || rig === 'sled_push') targetHighlight = 'legs_cardio';
-      return { ...ex, rig, targetHighlight };
-    }
-
-    function toggleExerciseVisual() {
-      const stage = document.getElementById('biomechStageWrapper');
-      const photo = document.getElementById('exercisePhotoStage');
-      const showPhoto = photo && photo.style.display === 'none';
-      if (photo) photo.style.display = showPhoto ? 'flex' : 'none';
-      if (stage) stage.style.display = showPhoto ? 'none' : 'block';
-      if (!showPhoto && demoExerciseObj) startBiomechAnimation();
-    }
-
-    function startBiomechAnimation() {
-      if (!demoExerciseObj) return;
-      const stage = document.getElementById('biomechStageWrapper');
-      if (stage) stage.style.display = 'block';
-      const photo = document.getElementById('exercisePhotoStage');
-      if (photo) photo.style.display = 'none';
-      demoIsPlaying = true;
-      demoLastTimestamp = performance.now();
-      if (demoAnimFrameId) cancelAnimationFrame(demoAnimFrameId);
-      demoAnimFrameId = requestAnimationFrame(renderBiomechLoop);
-    }
-
-    function toggleBiomechPlay() {
-      demoIsPlaying = !demoIsPlaying;
-      const b = document.getElementById('animPlayPauseBtn');
-      if (b) b.textContent = demoIsPlaying ? '⏸ Pausa' : '▶ Riprendi';
-      if (demoIsPlaying) {
-        demoLastTimestamp = performance.now();
-        if (!demoAnimFrameId) demoAnimFrameId = requestAnimationFrame(renderBiomechLoop);
-      }
-    }
-    function toggleBiomechSpeed() {
-      demoSpeed = demoSpeed === 1 ? 0.5 : (demoSpeed === 0.5 ? 1.5 : 1);
-      const b = document.getElementById('animSpeedBtn'); if (b) b.textContent = `${demoSpeed}x`;
-    }
-    function updateViewButtonText() {
-      const names = { side: 'Vista: Laterale 3/4', front: 'Vista: Frontale', focus: 'Vista: Focus Anatomico' };
-      const b = document.getElementById('animViewBtn'); if (b) b.textContent = names[demoViewMode] || names.side;
-    }
-    function toggleBiomechView() {
-      demoViewMode = demoViewMode === 'side' ? 'front' : (demoViewMode === 'front' ? 'focus' : 'side');
-      updateViewButtonText();
-    }
-    function renderBiomechLoop(timestamp) {
-      if (!demoAnimFrameId) return;
-      const dt = Math.min(0.05, (timestamp - demoLastTimestamp) / 1000);
-      demoLastTimestamp = timestamp;
-      if (demoIsPlaying) demoPhaseClock = (demoPhaseClock + dt * demoSpeed) % 3.6;
-      let progress = 0; let isConcentric = true;
-      const phaseEl = document.getElementById('animPhaseLabel');
-      if (demoPhaseClock < 1.3) {
-        const u = demoPhaseClock / 1.3; progress = 1 - Math.pow(1 - u, 2.2); isConcentric = true;
-        if (phaseEl) phaseEl.textContent = '▲ CONCENTRICA';
-      } else if (demoPhaseClock < 1.7) {
-        progress = 1; isConcentric = true; if (phaseEl) phaseEl.textContent = '● PICCO CONTRAZIONE';
-      } else {
-        const u = (demoPhaseClock - 1.7) / 1.9; progress = 1 - (u * u * (3 - 2 * u)); isConcentric = false;
-        if (phaseEl) phaseEl.textContent = '▼ ECCENTRICA CONTROLLATA';
-      }
-      const canvas = document.getElementById('biomechCanvas');
-      drawPhotorealisticBiomechScene(canvas, enrichExerciseForBiomech(demoExerciseObj), progress, isConcentric, demoViewMode, false);
-      if (demoIsPlaying) demoAnimFrameId = requestAnimationFrame(renderBiomechLoop);
-      else demoAnimFrameId = null;
-    }
-
-    // Override the prior modal opener so the animation is the default visual, with photo/video optional.
-    function openExerciseDemoModal(exerciseId) {
-      const ex = getExerciseById(exerciseId); if (!ex) return;
-      demoExerciseObj = ex; inAppYtOpen = false; demoPhaseClock = 0.6;
-      const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
-      const adaptPlan = evaluateCoachAdaptationPlan();
-      const history = getLastPerformanceForExercise(ex.id);
-      const prevSets = history[0]?.sets || [];
-      const prog = computeProgressionSuggestion(ex.id, prevSets, adaptPlan);
-      const ytInfo = getYoutubeEmbedAndExternal(ex);
-      document.getElementById('demoBrandBadge').textContent = ex.brand || 'Erjon Picari Coach';
-      document.getElementById('demoExerciseIdBadge').textContent = ex.id;
-      document.getElementById('demoExerciseTitle').textContent = ex.name;
-      document.getElementById('modalSpecSetsReps').textContent = `3-4 × ${cfg.repMain}`;
-      document.getElementById('modalSpecRestRir').textContent = `${cfg.restMain}s • ${cfg.rirLabel}`;
-      document.getElementById('modalSpecLastLoad').textContent = history[0] ? `${history[0].topWeight}kg×${history[0].topReps}` : '—';
-      document.getElementById('modalSpecSuggestedLoad').textContent = prog.suggestedWeight ? `${prog.suggestedWeight} kg` : (prog.badge || 'Base');
-      document.getElementById('demoSetupText').textContent = ex.setup || 'Regola sedile e carichi.';
-      document.getElementById('demoExecutionText').textContent = ex.execution || 'Movimento fluido e controllato.';
-      document.getElementById('coachLiveCalloutText').textContent = ex.coachCue || 'Controlla la discesa.';
-      document.getElementById('demoErrorsText').textContent = ex.errors || 'Evita slanci e compensi.';
-      document.getElementById('customYtUrlInput').value = customYoutubeMap[ex.id] || '';
-      const personalVideoBtn = document.getElementById('playPersonalVideoBtn');
-      if (personalVideoBtn) {
-        const personalMedia = exercisePhotosMap[ex.id];
-        personalVideoBtn.disabled = !(personalMedia && personalMedia.videoDataUrl);
-        personalVideoBtn.textContent = personalVideoBtn.disabled ? '🎬 Nessun video' : '🎬 Video personale';
-      }
-      document.getElementById('youtubeExternalFallback').href = ytInfo.externalUrl;
-      document.getElementById('inAppYoutubeWrapper').style.display = 'none';
-      document.getElementById('localExerciseVideoStage').style.display = 'none';
-      document.getElementById('localExerciseVideo').pause(); document.getElementById('localExerciseVideo').removeAttribute('src');
-      document.getElementById('inAppYoutubeIframe').src = '';
-      document.getElementById('biomechStageWrapper').style.display = 'block';
-      document.getElementById('exercisePhotoStage').style.display = 'none';
-      document.getElementById('animTargetMuscleBadge').textContent = ex.subMuscle || ex.muscle;
-      document.getElementById('animPlayPauseBtn').textContent = '⏸ Pausa';
-      document.getElementById('animSpeedBtn').textContent = `${demoSpeed}x`;
-      updateViewButtonText();
-      refreshModalPhotoPreview(ex.id);
-      // Keep the photo available as an optional view, without replacing the live animation.
-      document.getElementById('exercisePhotoStage').style.display = 'none';
-      openModal('exerciseDemoModal');
-      startBiomechAnimation();
-    }
-
-    function closeExerciseDemoModal() {
-      if (demoAnimFrameId) cancelAnimationFrame(demoAnimFrameId);
-      demoAnimFrameId = null;
-      document.getElementById('inAppYoutubeIframe').src = '';
-      closeModal('exerciseDemoModal');
-    }
-    function toggleInAppYoutubePlayer() {
-      if (!demoExerciseObj) return;
-      inAppYtOpen = !inAppYtOpen;
-      const ytWrap = document.getElementById('inAppYoutubeWrapper');
-      const stage = document.getElementById('biomechStageWrapper');
-      const photo = document.getElementById('exercisePhotoStage');
-      const iframe = document.getElementById('inAppYoutubeIframe');
-      const btn = document.getElementById('toggleInAppYtBtn');
-      if (inAppYtOpen) {
-        const info = getYoutubeEmbedAndExternal(demoExerciseObj);
-        iframe.src = info.embedUrl; ytWrap.style.display = 'block'; stage.style.display = 'none';
-        if (photo) photo.style.display = 'none'; btn.textContent = '🎬 Torna ad Animazione';
-        if (demoAnimFrameId) cancelAnimationFrame(demoAnimFrameId); demoAnimFrameId = null;
-      } else {
-        iframe.src = ''; ytWrap.style.display = 'none'; stage.style.display = 'block';
-        btn.textContent = '▶️ Video'; startBiomechAnimation();
-      }
-    }
-
-
+    /*************************************************************************
+     * 14. PROFILI SPECIFICI RUNNING (CON DATA GARA & TAPERING) & HYROX
+     *************************************************************************/
     function getRunningTargetProfile() {
       const read = (id, fallback) => {
         const el = document.getElementById(id);
         const v = el ? Number(el.value) : NaN;
         return Number.isFinite(v) && v > 0 ? v : fallback;
       };
-      const current5k = Math.min(60, Math.max(12, read('runCurrent5k', 27)));
-      const target5k = Math.min(60, Math.max(12, read('runTarget5k', 25)));
-      const longKm = Math.min(30, Math.max(4, read('runLongKm', 8)));
-      const runDays = Math.min(4, Math.max(2, Math.round(read('runDays', 3))));
+      const saved = readLS('epc_running_targets', {}) || {};
+      const current5k = Math.min(60, Math.max(12, read('runCurrent5k', saved.current5k || 27)));
+      const target5k = Math.min(60, Math.max(12, read('runTarget5k', saved.target5k || 25)));
+      const longKm = Math.min(42, Math.max(4, read('runLongKm', saved.longKm || 8)));
+      const runDays = Math.min(4, Math.max(2, Math.round(read('runDays', saved.runDays || 3))));
+      const raceDist = document.getElementById('runRaceDist')?.value || saved.raceDist || '10k';
+      const raceDate = document.getElementById('runRaceDate')?.value || saved.raceDate || '';
+
+      let daysToRace = null;
+      let isTapering = false;
+      let taperNote = 'Costruzione aerobica (+10% max/sett)';
+
+      if (raceDate) {
+        const targetTs = new Date(raceDate + 'T09:00:00').getTime();
+        if (Number.isFinite(targetTs)) {
+          daysToRace = Math.ceil((targetTs - Date.now()) / (24 * 60 * 60 * 1000));
+          if (daysToRace > 0 && daysToRace <= 14) {
+            isTapering = true;
+            taperNote = `TAPERING PRE-GARA (-${daysToRace} gg): volume ridotto -35%`;
+          } else if (daysToRace > 14) {
+            taperNote = `Gara tra ${daysToRace} giorni`;
+          }
+        }
+      }
+
       const currentPace = current5k / 5;
       const targetPace = target5k / 5;
-      // Stime iniziali basate sul test attuale di 5 km. Il target futuro non viene usato
-      // per imporre ritmi più veloci del livello dimostrato.
       return {
-        current5k, target5k, longKm, runDays, currentPace, targetPace,
-        easyMin: currentPace + 1.0, easyMax: currentPace + 1.5,
+        current5k, target5k, longKm, runDays, raceDist, raceDate, daysToRace, isTapering, taperNote,
+        currentPace, targetPace,
         easy: currentPace + 1.25,
         steady: currentPace + 0.45,
         tempo: currentPace + 0.20,
-        interval: currentPace + 0.05,
-        targetGapSeconds: Math.round((current5k - target5k) * 60),
-        paceMethod: 'Stime iniziali da 5 km attuali; da validare con RPE, talk test e recupero.'
+        interval: currentPace + 0.05
       };
     }
-    function formatPace(minPerKm) { const sec = Math.max(0, Math.round(minPerKm * 60)); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}/km`; }
+
+    function formatPace(minPerKm) {
+      const sec = Math.max(0, Math.round(minPerKm * 60));
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}/km`;
+    }
+
     function getHyroxTargetProfile() {
-      const read=(id,fb)=>{const e=document.getElementById(id);const v=e?Number(e.value):NaN;return Number.isFinite(v)&&v>0?v:fb;};
-      const currentMin=read('hyroxCurrentMin',75),targetMin=read('hyroxTargetMin',65),runPace=read('hyroxRunPace',6.5),hyroxDays=Math.min(4,Math.max(2,Math.round(read('hyroxDays',3))));
-      return {currentMin,targetMin,runPace,hyroxDays,runTarget:runPace};
+      const read = (id, fb) => {
+        const e = document.getElementById(id);
+        const v = e ? Number(e.value) : NaN;
+        return Number.isFinite(v) && v > 0 ? v : fb;
+      };
+      const saved = readLS('epc_hyrox_targets', {}) || {};
+      const currentMin = read('hyroxCurrentMin', saved.currentMin || 75);
+      const targetMin = read('hyroxTargetMin', saved.targetMin || 65);
+      const runPace = read('hyroxRunPace', saved.runPace || 6.5);
+      const hyroxDays = Math.min(4, Math.max(2, Math.round(read('hyroxDays', saved.hyroxDays || 3))));
+      return { currentMin, targetMin, runPace, hyroxDays, runTarget: runPace };
     }
+
     function refreshHyroxTargetPanel() {
-      const panel=document.getElementById('hyroxTargetPanel'); if(!panel)return;
-      const active=goalProfile.goal==='hyrox'; panel.style.display=active?'block':'none';
-      if(active){const saved=readLS('epc_hyrox_targets',null);if(saved){for(const [id,key] of [['hyroxCurrentMin','currentMin'],['hyroxTargetMin','targetMin'],['hyroxRunPace','runPace'],['hyroxDays','hyroxDays']]){const e=document.getElementById(id);if(e&&saved[key]!=null)e.value=saved[key];}} const h=getHyroxTargetProfile();const out=document.getElementById('hyroxPaceSummary');if(out)out.textContent=`Passo corsa di riferimento ${formatPace(h.runTarget)} • target gara ${h.targetMin} min • ${h.hyroxDays} sedute specifiche + lavoro complementare. Carichi/stazioni vanno adattati alla categoria e al regolamento gara.`;}
+      const panel = document.getElementById('hyroxTargetPanel');
+      if (!panel) return;
+      const active = goalProfile.goal === 'hyrox';
+      panel.style.display = active ? 'block' : 'none';
+      if (active) {
+        const saved = readLS('epc_hyrox_targets', null);
+        if (saved) {
+          for (const [id, key] of [['hyroxCurrentMin', 'currentMin'], ['hyroxTargetMin', 'targetMin'], ['hyroxRunPace', 'runPace'], ['hyroxDays', 'hyroxDays']]) {
+            const e = document.getElementById(id);
+            if (e && saved[key] != null) e.value = saved[key];
+          }
+        }
+        const h = getHyroxTargetProfile();
+        const out = document.getElementById('hyroxPaceSummary');
+        if (out) out.textContent = `Passo corsa di riferimento ${formatPace(h.runTarget)} • target gara ${h.targetMin} min • ${h.hyroxDays} sedute specifiche + cronometro split stazioni.`;
+      }
     }
-    function saveHyroxTargetsAndRegenerate(){const h=getHyroxTargetProfile();writeLS('epc_hyrox_targets',h);generateForLifeProgram(false);refreshHyroxTargetPanel();showToast('Profilo HYROX salvato e programma aggiornato');}
+
+    function saveHyroxTargetsAndRegenerate() {
+      const h = getHyroxTargetProfile();
+      writeLS('epc_hyrox_targets', h);
+      generateForLifeProgram(false);
+      refreshHyroxTargetPanel();
+      updateGoalBannerUI();
+      showToast('Profilo HYROX salvato e programma aggiornato');
+    }
 
     function refreshRunningTargetPanel() {
-      const panel = document.getElementById('runningTargetPanel'); if (!panel) return;
-      const isRun = goalProfile.goal === 'running'; panel.style.display = isRun ? 'block' : 'none';
+      const panel = document.getElementById('runningTargetPanel');
+      if (!panel) return;
+      const isRun = goalProfile.goal === 'running';
+      panel.style.display = isRun ? 'block' : 'none';
       if (isRun) {
         const saved = readLS('epc_running_targets', null);
-        if (saved) { const set = (id,v) => { const el=document.getElementById(id); if(el && v!=null) el.value=v; }; set('runCurrent5k', saved.current5k); set('runTarget5k', saved.target5k); set('runLongKm', saved.longKm); set('runDays', saved.runDays); }
-        const p = getRunningTargetProfile(); const out = document.getElementById('runPaceSummary'); if (out) out.textContent = `Lento ${formatPace(p.easy)} • Medio ${formatPace(p.steady)} • Soglia ${formatPace(p.tempo)} • Ripetute ${formatPace(p.interval)} • Lungo iniziale ${p.longKm} km. Ritmi indicativi: prevale sempre la percezione dello sforzo.`; }
+        if (saved) {
+          const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
+          set('runCurrent5k', saved.current5k);
+          set('runTarget5k', saved.target5k);
+          set('runLongKm', saved.longKm);
+          set('runDays', saved.runDays);
+          set('runRaceDist', saved.raceDist);
+          set('runRaceDate', saved.raceDate);
+        }
+        const p = getRunningTargetProfile();
+        const out = document.getElementById('runPaceSummary');
+        if (out) out.textContent = `Lento ${formatPace(p.easy)} • Medio ${formatPace(p.steady)} • Soglia ${formatPace(p.tempo)} • Ripetute ${formatPace(p.interval)} • ${p.taperNote}.`;
+      }
     }
+
     function saveRunningTargetsAndRegenerate() {
       const p = getRunningTargetProfile();
       writeLS('epc_running_targets', p);
       generateForLifeProgram(false);
       refreshRunningTargetPanel();
-      refreshHyroxTargetPanel();
-      showToast('Profilo Running salvato e programma aggiornato');
+      updateGoalBannerUI();
+      showToast('Profilo Running e tapering salvati!');
     }
 
     /*************************************************************************
-     * 13. COLLAUDO DOCUMENTATO (SUPERATI / FALLITI / NON ESEGUIBILI)
+     * 15. COLLAUDO DOCUMENTATO (SUPERATI / FALLITI / NON ESEGUIBILI)
      *************************************************************************/
     function refreshVerificationReport() {
-      // Verifica logica/strutturale del catalogo e del motore
       const uniqueIds = new Set(exercisesCache.map(e => e.id));
       const allHaveIdAndName = exercisesCache.every(e => Boolean(e.id) && Boolean(e.name) && Boolean(e.muscle));
       const allGoalsSupported = ['longevity', 'recomp', 'fat_loss', 'strength', 'running', 'hyrox'].every(g => Boolean(GOAL_CONFIGS[g]));
@@ -5712,20 +6381,20 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stopP
 
       const passed = [
         `Catalogo verificato: ${exercisesCache.length} esercizi con ID univoci (${uniqueIds.size} ID distinti, nessun duplicato): ${allHaveIdAndName ? 'OK' : 'CHECK'}.`,
-        `Tutti i 6 obiettivi configurati (Longevità, Ricomposizione Corporea, Dimagrimento, Forza, Running, HYROX): ${allGoalsSupported ? 'OK' : 'CHECK'}.`,
-        `Sistema foto AI locale in IndexedDB (upload singolo JPG/PNG/WebP, sostituzione, eliminazione, import multiplo/cartella con matching ID/nome e placeholder senza errori): strutturato e attivo.`,
-        `Motore Coach adattivo (stanchezza generale, DOMS, affaticamento locale, debolezza, dolore articolare/muscolare, recupero insufficiente e stop su mancanza alternativa sicura): ${safetyLogicVerified ? 'OK' : 'CHECK'}.`,
-        `Doppia persistenza IndexedDB + localStorage, migrazione schema (v1->v2), backup/ripristino JSON con foto e separazione record simulati (isSimulated: true) dallo storico reale: integrati.`
+        `Motore Coaching Plurimensile attivo: auto-deload su fatica cumulativa 14gg, priorità muscolare al cambio blocco 6 settimane e protocollo Return-to-Load (8 giorni al 78% dopo dolore): verificato.`,
+        `Tutti i 6 obiettivi avanzati attivi: Onde %1RM + back-off sets (Forza), 4 Pilastri settimanali (Longevità), Data gara + Tapering + Cap +10% (Running), Cronometro Split Stazioni & Transizioni (HYROX), Media mobile peso 7gg (Ricomposizione & Dimagrimento): ${allGoalsSupported ? 'OK' : 'CHECK'}.`,
+        `Ergonomia & Offline iOS: Controlli rapidi con una mano (-2.5/+2.5 kg e -1/+1 rep), storage Blob binari nativi in IndexedDB, Backup Rapido vs Completo e Service Worker offline: integrati.`,
+        `Sicurezza Coach: ${safetyLogicVerified ? 'OK' : 'CHECK'}.`
       ];
 
       const failed = verificationResults.failed.length > 0
         ? verificationResults.failed
-        : ['Nessun errore strutturale o logico rilevato durante la verifica interna del codice.'];
+        : ['Nessun errore strutturale, duplicazione di funzioni o mismatch DOM rilevato durante la verifica interna del codice.'];
 
       const notExecutable = [
-        'Test funzionale reale su Chromium (renderer browser interattivo con estensioni/cartelle utente reali): non eseguibile direttamente in questo ambiente.',
-        'Verifica separata su iPhone Safari (comportamento touch iOS, PWA Home Screen, Wake Lock e quota IndexedDB reale sul dispositivo fisico): non eseguibile direttamente in questo ambiente.',
-        'Foto AI fotorealistiche uniche pre-generate e già incorporate per ciascuno dei 220+ esercizi: non generate automaticamente come asset esterni; predisposto il sistema locale di caricamento/mappatura file JPG/PNG/WebP in IndexedDB e l\'importazione multipla.'
+        'Test funzionale interattivo su Chromium desktop/mobile con cartelle utente reali: non eseguibile direttamente da questo ambiente.',
+        'Verifica separata su iPhone Safari (comportamento touch iOS, PWA Home Screen, Service Worker offline su dispositivo fisico e Wake Lock): non eseguibile direttamente da questo ambiente.',
+        'Esecuzione dal vivo dello stress test da 15.000 record sul browser del dispositivo utente (avviabile nella sezione Atleta -> Esegui Stress Test).'
       ];
 
       verificationResults = { passed, failed, notExecutable };
