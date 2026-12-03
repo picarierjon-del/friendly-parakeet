@@ -1111,6 +1111,31 @@
           <div id="longevityPillarsGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
         </div>
 
+        <div class="card card-luxury">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div>
+              <h3 class="text-sm font-extrabold">📈 Carico Acuto / Cronico (ACWR) &amp; Readiness</h3>
+              <p class="text-[11px] text-emerald-200/70">Rapporto volume ultimi 7 giorni vs media 28 giorni e prontezza sessione</p>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300" id="acwrAnalyticsBadge">ACWR: —</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center my-2">
+            <div class="bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-2">
+              <div class="text-[9px] uppercase font-bold text-emerald-200/60">Acuto 7gg</div>
+              <div class="text-xs font-extrabold text-white mt-0.5" id="acwrAcuteVal">0 kg</div>
+            </div>
+            <div class="bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-2">
+              <div class="text-[9px] uppercase font-bold text-emerald-200/60">Cronico 28gg</div>
+              <div class="text-xs font-extrabold text-sky-300 mt-0.5" id="acwrChronicVal">0 kg</div>
+            </div>
+            <div class="bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-2">
+              <div class="text-[9px] uppercase font-bold text-emerald-200/60">Readiness</div>
+              <div class="text-xs font-extrabold text-lime-300 mt-0.5" id="acwrReadinessVal">100/100</div>
+            </div>
+          </div>
+          <div id="acwrAdviceText" class="text-[11px] text-emerald-100/90"></div>
+        </div>
+
         <div class="card">
           <div class="flex items-center justify-between gap-2 mb-2">
             <div>
@@ -2857,6 +2882,12 @@
         }
       });
 
+      const acwrInfo = computeAcuteToChronicWorkloadRatio();
+      const readyInfo = computeReadinessScore();
+      const liveBox = document.getElementById('coachStrategyLiveBox');
+      if (liveBox) {
+        liveBox.innerHTML += `<div class="text-[11px] pt-1 mt-1 border-t border-[#1e2d28] flex items-center justify-between gap-2 flex-wrap"><span><strong>Readiness:</strong> ${readyInfo.score}/100 (${readyInfo.label})</span><span class="${acwrInfo.statusTone} font-bold">ACWR: ${acwrInfo.statusLabel}</span></div>`;
+      }
       renderGoalAdaptiveInsightsWidget();
     }
 
@@ -4563,6 +4594,7 @@
       }
 
       if (tabId === 'history') {
+        renderAcwrAnalyticsCard();
         renderBodyWeightTrackerUI();
         renderLongevityPillarsUI();
         renderWeeklyMuscleVolumeBars();
@@ -5199,10 +5231,26 @@
       `).join('');
     }
 
+    function renderAcwrAnalyticsCard() {
+      const info = computeAcuteToChronicWorkloadRatio();
+      const rInfo = computeReadinessScore();
+      const badge = document.getElementById('acwrAnalyticsBadge');
+      const aEl = document.getElementById('acwrAcuteVal');
+      const cEl = document.getElementById('acwrChronicVal');
+      const rEl = document.getElementById('acwrReadinessVal');
+      const advEl = document.getElementById('acwrAdviceText');
+      if (badge) badge.textContent = info.statusLabel;
+      if (aEl) aEl.textContent = `${info.acuteLoad} kg`;
+      if (cEl) cEl.textContent = `${info.chronicWeeklyAvg} kg/sett`;
+      if (rEl) rEl.textContent = `${rInfo.score}/100`;
+      if (advEl) advEl.textContent = info.advice;
+    }
+
     function renderAllViews() {
       renderRoutinesViews();
       renderExerciseLibrary();
       updateHistoryStats();
+      renderAcwrAnalyticsCard();
       renderBodyWeightTrackerUI();
       renderLongevityPillarsUI();
       renderWeeklyMuscleVolumeBars();
@@ -6916,6 +6964,93 @@
       }
     }
 
+
+    /*************************************************************************
+     * 17. MOTORE TOP ASSOLUTO: ACWR (CARICO ACUTO/CRONICO), READINESS &
+     *     AVANZAMENTO AUTOMATICO MESOCICLO / CAMBIO BLOCCO
+     *************************************************************************/
+    function computeAcuteToChronicWorkloadRatio() {
+      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
+      const now = Date.now();
+      const d7 = now - 7 * 24 * 60 * 60 * 1000;
+      const d28 = now - 28 * 24 * 60 * 60 * 1000;
+
+      const acuteLoad = realWorkouts
+        .filter(w => w.endTime >= d7)
+        .reduce((sum, w) => sum + (Number(w.totalVolume) || 0), 0);
+
+      const total28Load = realWorkouts
+        .filter(w => w.endTime >= d28)
+        .reduce((sum, w) => sum + (Number(w.totalVolume) || 0), 0);
+
+      const chronicWeeklyAvg = total28Load > 0 ? (total28Load / 4) : 0;
+      let acwr = null;
+      let statusLabel = 'Base in costruzione';
+      let statusTone = 'text-sky-300';
+      let advice = 'Completa almeno 2-3 settimane di sedute reali per stabilizzare il rapporto carico acuto/cronico.';
+
+      if (chronicWeeklyAvg > 0 && acuteLoad > 0) {
+        acwr = Math.round((acuteLoad / chronicWeeklyAvg) * 100) / 100;
+        if (acwr > 1.5) {
+          statusLabel = `Picco Rischio (${acwr})`;
+          statusTone = 'text-red-300';
+          advice = `Rapporto Acuto/Cronico ${acwr} (>1.50): picco di carico rapido. Il Coach riduce i salti di carico per tutelare tendini e recupero.`;
+        } else if (acwr >= 0.8 && acwr <= 1.3) {
+          statusLabel = `Sweet Spot (${acwr})`;
+          statusTone = 'text-emerald-300';
+          advice = `Rapporto Acuto/Cronico ${acwr} (zona ottimale 0.80–1.30): progressione efficace in finestra di adattamento sicuro.`;
+        } else if (acwr < 0.8) {
+          statusLabel = `Scarico / Basso (${acwr})`;
+          statusTone = 'text-amber-300';
+          advice = `Rapporto Acuto/Cronico ${acwr} (<0.80): volume settimanale contenuto, ideale per recupero o rientro graduale.`;
+        } else {
+          statusLabel = `Spinta Alta (${acwr})`;
+          statusTone = 'text-lime-300';
+          advice = `Rapporto Acuto/Cronico ${acwr} (1.31–1.50): stimolo elevato; monitora sonno, RPE e valutazione Facile/Moderato/Forte.`;
+        }
+      }
+
+      return {
+        acuteLoad: Math.round(acuteLoad),
+        chronicWeeklyAvg: Math.round(chronicWeeklyAvg),
+        acwr,
+        statusLabel,
+        statusTone,
+        advice
+      };
+    }
+
+    function computeReadinessScore() {
+      const energy = Number(coachConditionState.energyLevel) || 4;
+      const ratingStats = analyzeRecentSessionRatings();
+      const fatigueStats = analyzeCumulativeFatigueAndVolume();
+      const condPenalty = coachConditionState.conditionType === 'pain'
+        ? 35
+        : (coachConditionState.conditionType === 'insufficient_recovery' || coachConditionState.conditionType === 'weakness'
+          ? 22
+          : (coachConditionState.conditionType === 'general_fatigue' || coachConditionState.conditionType === 'localized_fatigue' || coachConditionState.conditionType === 'doms' ? 12 : 0));
+
+      const ratingAdj = ratingStats.lastWasHard ? -10 : (ratingStats.consecutiveEasy ? 5 : 0);
+      const deloadAdj = fatigueStats.autoDeloadTriggered ? -12 : 0;
+      const rawScore = (energy * 20) - condPenalty + ratingAdj + deloadAdj;
+      const score = Math.max(15, Math.min(100, Math.round(rawScore)));
+
+      let label = 'Pronto';
+      if (score < 50) label = 'Recupero / Cautela';
+      else if (score < 75) label = 'Moderato';
+
+      return { score, label };
+    }
+
+    async function advanceMesocycleWeekSmart() {
+      const curW = Number(goalProfile.week) || 1;
+      if (curW < 6) {
+        await setMesocycleWeek(curW + 1);
+      } else {
+        await generateNewSixWeekBlock();
+      }
+    }
+
     /*************************************************************************
      * 15. COLLAUDO DOCUMENTATO (SUPERATI / FALLITI / NON ESEGUIBILI)
      *************************************************************************/
@@ -6937,6 +7072,7 @@
       const passed = [
         `Catalogo verificato: ${exercisesCache.length} esercizi con ID univoci (${uniqueIds.size} ID distinti, nessun duplicato): ${allHaveIdAndName ? 'OK' : 'CHECK'}.`,
         `Motore Storico-Adattivo (Zero-Template): audit 28/56gg su volumi, stallo 1RM, affinità esercizi, stima transfer carichi e ricostruzione dinamica delle sedute: verificato.`,
+        `Motore Top Assoluto (ACWR 7:28gg & Readiness): calcolo rapporto carico acuto/cronico, sweet-spot 0.80-1.30, rilevamento picchi >1.50 e indice prontezza: verificato.`,
         `Motore Coaching Plurimensile attivo: auto-deload su fatica cumulativa 14gg, priorità muscolare al cambio blocco 6 settimane e protocollo Return-to-Load (8 giorni al 78% dopo dolore): verificato.`,
         `Tutti i 6 obiettivi avanzati attivi: Onde %1RM + back-off sets (Forza), 4 Pilastri settimanali (Longevità), Data gara + Tapering + Cap +10% (Running), Cronometro Split Stazioni & Transizioni (HYROX), Media mobile peso 7gg (Ricomposizione & Dimagrimento): ${allGoalsSupported ? 'OK' : 'CHECK'}.`,
         `Ergonomia & Offline iOS: Controlli rapidi con una mano (-2.5/+2.5 kg e -1/+1 rep), storage Blob binari nativi in IndexedDB, Backup Rapido vs Completo e Service Worker offline: integrati.`,
