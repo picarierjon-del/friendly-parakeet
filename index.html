@@ -7044,12 +7044,12 @@
     function getMuscleFreshnessAdjustment(muscleName, freshnessMap) {
       const score = (freshnessMap && typeof freshnessMap[muscleName] === 'number') ? freshnessMap[muscleName] : 100;
       if (score < 35) {
-        return { score, loadMult: 0.85, setAdj: -1, label: `Freschezza bassa (${score}%)` };
+        return { score, loadMult: 0.85, setAdj: -1, label: `Freschezza stimata bassa (${score}% • euristica)` };
       }
       if (score < 55) {
-        return { score, loadMult: 0.92, setAdj: 0, label: `Freschezza moderata (${score}%)` };
+        return { score, loadMult: 0.92, setAdj: 0, label: `Freschezza stimata moderata (${score}% • euristica)` };
       }
-      return { score, loadMult: 1.0, setAdj: 0, label: `Freschezza ${score}%` };
+      return { score, loadMult: 1.0, setAdj: 0, label: `Freschezza stimata ${score}% • euristica` };
     }
 
     function selectSynthesizedExerciseForSlot(slotSpec, audit, adaptPlan, usedIdsSet, seedIdx) {
@@ -7270,80 +7270,7 @@
       return Math.round(loadAU);
     }
 
-    function computeAcuteToChronicWorkloadRatio() {
-      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
-      const now = Date.now();
-      const dayMs = 24 * 60 * 60 * 1000;
-      const d7 = now - 7 * dayMs;
-      const d28 = now - 28 * dayMs;
 
-      // Carico acuto: ultimi 7 giorni (0..7g)
-      const acuteLoad = realWorkouts
-        .filter(w => w.endTime >= d7)
-        .reduce((sum, w) => sum + computeUnifiedSessionLoad(w), 0);
-
-      // Finestra cronica non sovrapposta: giorni 8..28 (21 giorni = 3 settimane)
-      const prior21Workouts = realWorkouts.filter(w => w.endTime >= d28 && w.endTime < d7);
-      const prior21Load = prior21Workouts.reduce((sum, w) => sum + computeUnifiedSessionLoad(w), 0);
-      const chronicWeeklyAvg = prior21Workouts.length > 0 ? (prior21Load / 3) : 0;
-
-      let acwr = null;
-      let statusLabel = 'Base in costruzione';
-      let statusTone = 'text-sky-300';
-      let advice = 'Servono sessioni sia negli ultimi 7 giorni sia nei 21 giorni precedenti (media settimanale cronica non sovrapposta) per calcolare l\'ACWR.';
-
-      if (chronicWeeklyAvg > 0 && acuteLoad > 0) {
-        acwr = Math.round((acuteLoad / chronicWeeklyAvg) * 100) / 100;
-        if (acwr > 1.5) {
-          statusLabel = `Picco Rischio (${acwr})`;
-          statusTone = 'text-red-300';
-          advice = `ACWR unificato ${acwr} (>1.50): picco rispetto alla media cronica 8–28gg. Il Coach riduce i salti di carico per tutelare tendini e recupero.`;
-        } else if (acwr >= 0.8 && acwr <= 1.3) {
-          statusLabel = `Sweet Spot (${acwr})`;
-          statusTone = 'text-emerald-300';
-          advice = `ACWR unificato ${acwr} (finestra ottimale 0.80–1.30 vs media 8–28gg): progressione equilibrata tra pesi, corsa e HYROX.`;
-        } else if (acwr < 0.8) {
-          statusLabel = `Scarico / Basso (${acwr})`;
-          statusTone = 'text-amber-300';
-          advice = `ACWR unificato ${acwr} (<0.80 vs media 8–28gg): carico acuto contenuto, ideale per recupero o rientro graduale.`;
-        } else {
-          statusLabel = `Spinta Alta (${acwr})`;
-          statusTone = 'text-lime-300';
-          advice = `ACWR unificato ${acwr} (1.31–1.50 vs media 8–28gg): stimolo elevato; monitora sonno, RPE e valutazione Facile/Moderato/Forte.`;
-        }
-      }
-
-      return {
-        acuteLoad: Math.round(acuteLoad),
-        chronicWeeklyAvg: Math.round(chronicWeeklyAvg),
-        acwr,
-        statusLabel,
-        statusTone,
-        advice
-      };
-    }
-
-    function computeReadinessScore() {
-      const energy = Number(coachConditionState.energyLevel) || 4;
-      const ratingStats = analyzeRecentSessionRatings();
-      const fatigueStats = analyzeCumulativeFatigueAndVolume();
-      const condPenalty = coachConditionState.conditionType === 'pain'
-        ? 35
-        : (coachConditionState.conditionType === 'insufficient_recovery' || coachConditionState.conditionType === 'weakness'
-          ? 22
-          : (coachConditionState.conditionType === 'general_fatigue' || coachConditionState.conditionType === 'localized_fatigue' || coachConditionState.conditionType === 'doms' ? 12 : 0));
-
-      const ratingAdj = ratingStats.lastWasHard ? -10 : (ratingStats.consecutiveEasy ? 5 : 0);
-      const deloadAdj = fatigueStats.autoDeloadTriggered ? -12 : 0;
-      const rawScore = (energy * 20) - condPenalty + ratingAdj + deloadAdj;
-      const score = Math.max(15, Math.min(100, Math.round(rawScore)));
-
-      let label = 'Pronto';
-      if (score < 50) label = 'Recupero / Cautela';
-      else if (score < 75) label = 'Moderato';
-
-      return { score, label };
-    }
 
     async function advanceMesocycleWeekSmart() {
       const curW = Number(goalProfile.week) || 1;
@@ -7366,143 +7293,216 @@
     const SETUP_NOTES_KEY = 'epu_ult_setup_notes';
     let exerciseSetupNotesMap = readLS(SETUP_NOTES_KEY, {}) || {};
 
-    function diagnoseNoiseVsTruePlateau(exerciseId) {
-      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
-      const exposures = [];
 
-      const chronoWorkouts = [...realWorkouts].sort((a, b) => (Number(a.endTime) || 0) - (Number(b.endTime) || 0));
-      for (const w of chronoWorkouts) {
-        const blk = (w.exercises || []).find(e => e.exerciseId === exerciseId);
-        if (blk && blk.sets && blk.sets.length > 0) {
-          let best1RM = 0;
-          let avgRpe = 0;
-          let rpeCnt = 0;
-          blk.sets.forEach(s => {
-            const est = calculateEpley1RM(s.weight, s.reps);
-            if (est > best1RM) best1RM = est;
-            const rv = parseFloat(s.rpe);
-            if (Number.isFinite(rv) && rv > 0) { avgRpe += rv; rpeCnt++; }
-          });
-          exposures.push({
-            endTime: w.endTime,
-            best1RM,
-            avgRpe: rpeCnt > 0 ? Math.round((avgRpe / rpeCnt) * 10) / 10 : 8,
-            rating: w.sessionRating || 'moderato'
-          });
-        }
-      }
 
-      if (exposures.length === 0) {
-        return { status: 'new', label: 'Nuovo stimolo', detail: 'Nessuna esposizione precedente registrata.' };
-      }
 
-      const last = exposures[exposures.length - 1];
-      const offDayNoise = last.rating === 'forte' && exposures.length >= 2 && last.best1RM < exposures[exposures.length - 2].best1RM;
-      if (offDayNoise) {
-        return {
-          status: 'off_day',
-          label: 'Giorno storto isolato',
-          detail: 'Calo registrato su seduta valutata FORTE: non trattato come stallo strutturale.'
-        };
-      }
 
-      if (exposures.length >= 3) {
-        const last3 = exposures.slice(-3);
-        const span1RM = Math.max(...last3.map(x => x.best1RM)) - Math.min(...last3.map(x => x.best1RM));
-        if (span1RM <= 1.0 && last3.every(x => x.rating !== 'forte')) {
-          return {
-            status: 'true_plateau',
-            label: 'Stallo reale (3 esposizioni)',
-            detail: '1RM stabile entro 1 kg su 3 esposizioni: valuta variazione di range reps, tempo eccentrico o angolo.'
-          };
-        }
-      }
+    /*************************************************************************
+     * 15. COLLAUDO DOCUMENTATO (SUPERATI / FALLITI / NON ESEGUIBILI)
+     *************************************************************************/
 
-      return {
-        status: 'progressing',
-        label: 'Traccia attiva',
-        detail: `Ultimo 1RM stimato: ${last.best1RM} kg (RPE medio ${last.avgRpe}).`
-      };
+    /*************************************************************************
+     * 15. ANALITICA AVANZATA: STIMA FRESCHEZZA EURISTICA, ACWR, READINESS,
+     *     DIAGNOSI STALLO CRONOLOGICA & RAPPORTO COLLAUDO
+     *************************************************************************/
+    exerciseSetupNotesMap = readLS('epu_ult_setup_notes', {}) || {};
+
+    async function saveExerciseSetupNote(exerciseId, noteText) {
+      if (!exerciseId) return;
+      exerciseSetupNotesMap[exerciseId] = String(noteText || '').trim();
+      writeLS('epu_ult_setup_notes', exerciseSetupNotesMap);
+      showToast('Nota di setup salvata nello specchio tecnico');
     }
 
+    // Stima euristica orientativa della freschezza muscolare residua (0-100%),
+    // basata su volume/RPE/rating recenti e decadimento temporale (non misura fisiologica).
     function computeMuscleResidualFreshness() {
-      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
-      const now = Date.now();
       const muscles = ['Gambe & Glutei', 'Petto', 'Schiena', 'Spalle', 'Braccia', 'Core & Funzionale'];
       const freshness = {};
+      const now = Date.now();
+      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
 
       muscles.forEach(m => {
         let fatigueLoad = 0;
         realWorkouts.forEach(w => {
-          const hoursAgo = Math.max(0, (now - w.endTime) / (1000 * 60 * 60));
-          if (hoursAgo > 120) return;
-          const decay = Math.exp(-hoursAgo / 48);
-          const ratingFactor = w.sessionRating === 'forte' ? 1.25 : (w.sessionRating === 'facile' ? 0.8 : 1.0);
+          const ageHours = Math.max(0, (now - (Number(w.endTime) || now)) / 3600000);
+          if (ageHours > 120) return;
+          const timeDecay = Math.exp(-ageHours / 42);
+          const ratingMult = w.sessionRating === 'forte' ? 1.25 : (w.sessionRating === 'facile' ? 0.85 : 1.0);
 
-          (w.exercises || []).forEach(blk => {
-            const ex = getExerciseById(blk.exerciseId);
-            if (ex && ex.muscle === m) {
-              const setsCount = (blk.sets || []).filter(s => (s.tag || 'T') !== 'W').length;
-              fatigueLoad += setsCount * 6 * decay * ratingFactor;
-            }
+          (w.exercises || []).forEach(exBlk => {
+            const ex = getExerciseById(exBlk.exerciseId);
+            if (!ex || ex.muscle !== m) return;
+            const workSets = (exBlk.sets || []).filter(s => (s.tag || 'T') !== 'W');
+            const avgRpe = workSets.length > 0
+              ? workSets.reduce((acc, s) => acc + (parseFloat(s.rpe) || 7.5), 0) / workSets.length
+              : 7.5;
+            const rpeFactor = Math.max(0.6, Math.min(1.45, avgRpe / 7.5));
+            fatigueLoad += workSets.length * 6.5 * timeDecay * rpeFactor * ratingMult;
           });
         });
-        freshness[m] = Math.max(20, Math.min(100, Math.round(100 - fatigueLoad)));
+
+        const score = Math.max(15, Math.min(100, Math.round(100 - fatigueLoad)));
+        freshness[m] = score;
       });
 
       return freshness;
     }
 
-    function saveExerciseSetupNote(exerciseId, noteText) {
-      if (!exerciseId) return;
-      const clean = String(noteText || '').trim();
-      if (clean) {
-        exerciseSetupNotesMap[exerciseId] = clean;
-      } else {
-        delete exerciseSetupNotesMap[exerciseId];
+    function computeAcuteToChronicWorkloadRatio() {
+      const now = Date.now();
+      const d7 = now - 7 * 24 * 60 * 60 * 1000;
+      const d28 = now - 28 * 24 * 60 * 60 * 1000;
+      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
+
+      const sessionLoadAU = (w) => {
+        const setsCount = (w.exercises || []).reduce((acc, e) => acc + ((e.sets || []).length || 0), 0);
+        const rpeAvg = (() => {
+          const rpes = [];
+          (w.exercises || []).forEach(e => (e.sets || []).forEach(s => {
+            const r = parseFloat(s.rpe);
+            if (Number.isFinite(r) && r > 0) rpes.push(r);
+          }));
+          return rpes.length > 0 ? rpes.reduce((a, b) => a + b, 0) / rpes.length : 7.5;
+        })();
+        return Math.round(Math.max(10, setsCount * rpeAvg * 10));
+      };
+
+      const acuteLoad = realWorkouts
+        .filter(w => (Number(w.endTime) || 0) >= d7)
+        .reduce((acc, w) => acc + sessionLoadAU(w), 0);
+
+      const chronic28Total = realWorkouts
+        .filter(w => (Number(w.endTime) || 0) >= d28)
+        .reduce((acc, w) => acc + sessionLoadAU(w), 0);
+
+      const chronicWeeklyAvg = Math.max(1, Math.round(chronic28Total / 4));
+      const ratio = acuteLoad > 0 ? Math.round((acuteLoad / chronicWeeklyAvg) * 100) / 100 : 1.0;
+
+      let statusLabel = `${ratio.toFixed(2)} (Ottimale)`;
+      let statusTone = 'text-emerald-300';
+      let advice = 'Rapporto acuto/cronico in fascia bilanciata (0.80–1.30): continuità sostenibile.';
+
+      if (ratio > 1.35) {
+        statusLabel = `${ratio.toFixed(2)} (Carico Alto)`;
+        statusTone = 'text-amber-300';
+        advice = 'Carico recente elevato rispetto alla media a 28 giorni: valuta prudenza su carichi e recuperi.';
+      } else if (ratio < 0.75 && realWorkouts.length >= 2) {
+        statusLabel = `${ratio.toFixed(2)} (Scarico/Ripresa)`;
+        statusTone = 'text-sky-300';
+        advice = 'Carico acuto inferiore alla media cronica: fase di scarico o rientro graduale.';
       }
-      writeLS(SETUP_NOTES_KEY, exerciseSetupNotesMap);
-      showToast(clean ? 'Specchio Tecnico salvato per l\'esercizio' : 'Nota setup rimossa');
+
+      return { acuteLoad, chronicWeeklyAvg, ratio, statusLabel, statusTone, advice };
+    }
+
+    function computeReadinessScore() {
+      const energy = parseInt(document.getElementById('briefingEnergySelect')?.value || '5', 10);
+      const condType = document.getElementById('coachConditionTypeSelect')?.value || 'optimal';
+      const ratingStats = analyzeRecentSessionRatings();
+      let score = 70 + (energy - 3) * 8;
+
+      if (condType === 'pain') score -= 22;
+      else if (condType === 'insufficient_recovery' || condType === 'general_fatigue' || condType === 'weakness') score -= 14;
+      else if (condType === 'doms' || condType === 'localized_fatigue') score -= 8;
+
+      if (ratingStats.lastRating === 'forte') score -= 6;
+      else if (ratingStats.lastRating === 'facile') score += 4;
+
+      score = Math.max(25, Math.min(100, score));
+      const label = score >= 80 ? 'Prontezza Alta' : (score >= 60 ? 'Prontezza Media' : 'Prontezza Cauta');
+      return { score, label };
     }
 
     function computeSixWeekBlockBalance() {
-      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
-      const w42 = Date.now() - 42 * 24 * 60 * 60 * 1000;
-      const blockSessions = realWorkouts.filter(w => w.endTime >= w42);
-
+      const cutoff = Date.now() - 42 * 24 * 60 * 60 * 1000;
+      const recent = workoutsCache.filter(w => !w.isSimulated && (Number(w.endTime) || 0) >= cutoff);
+      const totalPRs = recent.reduce((acc, w) => acc + (w.prCount || 0), 0);
       const ratingCounts = { facile: 0, moderato: 0, forte: 0 };
-      let totalVol = 0;
-      let totalPRs = 0;
-
-      blockSessions.forEach(w => {
-        totalVol += Number(w.totalVolume) || 0;
-        totalPRs += Number(w.prCount) || 0;
+      recent.forEach(w => {
         if (w.sessionRating && ratingCounts[w.sessionRating] !== undefined) {
           ratingCounts[w.sessionRating]++;
         }
       });
-
-      const bwInfo = getSevenDayBodyWeightSummary();
-      let verdict = 'Consolidamento e progressione equilibrata.';
-      if (ratingCounts.forte > ratingCounts.facile + 2) {
-        verdict = 'Predominanza di sedute FORTI: nel prossimo blocco il Coach privilegia recupero e qualità tecnica.';
-      } else if (ratingCounts.facile >= ratingCounts.forte + 2 && ratingCounts.facile >= 2) {
-        verdict = 'Margine elevato su più sedute FACILI: nel prossimo blocco il Coach spinge di più su carichi e stimoli.';
-      }
+      const bw = getSevenDayBodyWeightSummary();
+      const verdict = recent.length === 0
+        ? 'Nessuna seduta reale registrata negli ultimi 42 giorni.'
+        : (ratingCounts.forte > ratingCounts.facile + 1
+            ? 'Ciclo con percezione di sforzo elevata: monitora il recupero tra le sedute.'
+            : 'Bilancio di fase equilibrato tra stimolo allenante e recupero.');
 
       return {
-        sessionsCount: blockSessions.length,
-        totalVol: Math.round(totalVol),
+        sessionsCount: recent.length,
         totalPRs,
         ratingCounts,
-        weightSummary: bwInfo.summary,
+        weightSummary: bw.avg7d ? `Peso 7gg: ${bw.avg7d} kg` : 'Peso 7gg non registrato',
         verdict
       };
     }
 
-    /*************************************************************************
-     * 15. COLLAUDO DOCUMENTATO (SUPERATI / FALLITI / NON ESEGUIBILI)
-     *************************************************************************/
+    function diagnoseNoiseVsTruePlateau(exerciseId) {
+      const realWorkouts = workoutsCache
+        .filter(w => !w.isSimulated)
+        .sort((a, b) => (Number(a.endTime) || 0) - (Number(b.endTime) || 0));
+
+      const exposures = [];
+      for (const w of realWorkouts) {
+        const blk = (w.exercises || []).find(e => e.exerciseId === exerciseId);
+        if (!blk || !blk.sets || blk.sets.length === 0) continue;
+        let best1RM = 0;
+        let topW = 0;
+        let topR = 0;
+        blk.sets.forEach(s => {
+          const wKg = parseFloat(s.weight) || 0;
+          const rps = parseInt(s.reps, 10) || 0;
+          const est = calculateEpley1RM(wKg, rps);
+          if (est > best1RM) { best1RM = est; topW = wKg; topR = rps; }
+        });
+        if (best1RM > 0) {
+          exposures.push({
+            endTime: Number(w.endTime) || 0,
+            rating: w.sessionRating || 'moderato',
+            best1RM,
+            topW,
+            topR
+          });
+        }
+      }
+
+      if (exposures.length < 3) {
+        return {
+          label: 'Dati Insufficienti',
+          detail: `Servono almeno 3 esposizioni cronologiche su questo esercizio (attuali: ${exposures.length}).`
+        };
+      }
+
+      const last3 = exposures.slice(-3);
+      const latest = last3[2];
+      const prev = last3[1];
+      const earliest = last3[0];
+
+      if (latest.best1RM < prev.best1RM * 0.93 && latest.rating === 'forte') {
+        return {
+          label: 'Possibile Rumore / Fatica Isolata',
+          detail: `Calo nell'ultima esposizione (${latest.topW}×${latest.topR}) in seduta valutata "Forte": non trattare automaticamente come stallo.`
+        };
+      }
+
+      const span = Math.max(latest.best1RM, prev.best1RM, earliest.best1RM) - Math.min(latest.best1RM, prev.best1RM, earliest.best1RM);
+      if (span <= 1.0) {
+        return {
+          label: 'Stallo su 3 Esposizioni',
+          detail: `1RM stimato stabile entro 1 kg sulle ultime 3 sedute cronologiche: valuta variazione di stimolo, tecnica o scarico.`
+        };
+      }
+
+      return {
+        label: 'Trend in Evoluzione',
+        detail: `Variazione rilevata sulle ultime 3 esposizioni (1RM da ${earliest.best1RM} kg a ${latest.best1RM} kg).`
+      };
+    }
+
+
     function refreshVerificationReport() {
       const uniqueIds = new Set(exercisesCache.map(e => e.id));
       const allHaveIdAndName = exercisesCache.every(e => Boolean(e.id) && Boolean(e.name) && Boolean(e.muscle));
@@ -7578,6 +7578,12 @@
     });
 
     document.addEventListener('DOMContentLoaded', bootstrapApp);
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapApp, { once: true });
+    } else {
+      bootstrapApp();
+    }
   </script>
 </body>
 </html>
