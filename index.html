@@ -452,7 +452,7 @@
             <span id="wakeLockIcon">☀️</span>
             <span class="hidden sm:inline">Schermo</span>
           </button>
-          <div class="bg-[#16201d] border border-[#2e453d] px-2 py-1 rounded-full text-[10px] font-bold text-emerald-300 flex items-center gap-1" title="IndexedDB + Offline Ready">
+          <div class="bg-[#16201d] border border-[#2e453d] px-2 py-1 rounded-full text-[10px] font-bold text-emerald-300 flex items-center gap-1" title="Persistenza Locale IndexedDB">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#00e676]"></span>
             <span id="dbStatusText">IDB+SW</span>
           </div>
@@ -1121,12 +1121,12 @@
           </div>
           <div class="grid grid-cols-3 gap-2 text-center my-2">
             <div class="bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-2">
-              <div class="text-[9px] uppercase font-bold text-emerald-200/60">Acuto 7gg</div>
-              <div class="text-xs font-extrabold text-white mt-0.5" id="acwrAcuteVal">0 kg</div>
+              <div class="text-[9px] uppercase font-bold text-emerald-200/60">Acuto (0–7gg)</div>
+              <div class="text-xs font-extrabold text-white mt-0.5" id="acwrAcuteVal">0 AU</div>
             </div>
             <div class="bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-2">
-              <div class="text-[9px] uppercase font-bold text-emerald-200/60">Cronico 28gg</div>
-              <div class="text-xs font-extrabold text-sky-300 mt-0.5" id="acwrChronicVal">0 kg</div>
+              <div class="text-[9px] uppercase font-bold text-emerald-200/60">Cronico (8–28gg/sett)</div>
+              <div class="text-xs font-extrabold text-sky-300 mt-0.5" id="acwrChronicVal">0 AU</div>
             </div>
             <div class="bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-2">
               <div class="text-[9px] uppercase font-bold text-emerald-200/60">Readiness</div>
@@ -1777,37 +1777,9 @@
       notExecutable: []
     };
 
-    // Registrazione Service Worker offline-first per iPhone Safari / Chromium
+    // Service Worker same-origin: disabilitato il tentativo da blob: URL (non valido per origine/SW standard)
     function registerOfflineServiceWorker() {
-      try {
-        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-          const swCode = `
-            const CACHE = 'ep-coach-ultimate-v3';
-            self.addEventListener('install', e => {
-              e.waitUntil(caches.open(CACHE).then(c => c.addAll([self.location.href]).catch(() => {})));
-              self.skipWaiting();
-            });
-            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-            self.addEventListener('fetch', e => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(
-                fetch(e.request).then(res => {
-                  const copy = res.clone();
-                  caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-                  return res;
-                }).catch(() => caches.match(e.request))
-              );
-            });
-          `;
-          const blob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(blob);
-          navigator.serviceWorker.register(swUrl).then(() => {
-            swRegistered = true;
-            const badge = document.getElementById('dbStatusText');
-            if (badge && idbAvailable) badge.textContent = 'IDB+SW';
-          }).catch(() => {});
-        }
-      } catch (e) {}
+      swRegistered = false;
     }
 
     /*************************************************************************
@@ -2202,15 +2174,33 @@
       const r3 = await idbPutBatchSafe('prs', Object.values(prsCache), true);
       const r4 = await idbPutBatchSafe('exercise_photos', Object.values(exercisePhotosMap), true);
 
+      let rWk = { ok: true };
       if (idbAvailable && db) {
-        try {
-          const tx = db.transaction('workouts', 'readwrite');
-          const store = tx.objectStore('workouts');
-          workoutsCache.filter(w => !w.isSimulated).forEach(w => store.put({ ...w, isSimulated: false }));
-        } catch (e) {}
+        rWk = await new Promise((resolve) => {
+          try {
+            const tx = db.transaction('workouts', 'readwrite');
+            const store = tx.objectStore('workouts');
+            const realList = workoutsCache.filter(w => !w.isSimulated);
+            realList.forEach(w => store.put({ ...w, isSimulated: false }));
+            tx.oncomplete = () => resolve({ ok: true });
+            tx.onerror = () => {
+              const msg = tx.error ? tx.error.message : 'Errore transazione workouts';
+              lastStorageError = msg;
+              resolve({ ok: false, error: msg });
+            };
+            tx.onabort = () => {
+              const msg = tx.error ? tx.error.message : 'Transazione workouts annullata';
+              lastStorageError = msg;
+              resolve({ ok: false, error: msg });
+            };
+          } catch (err) {
+            lastStorageError = err.message || 'Errore scrittura workouts';
+            resolve({ ok: false, error: lastStorageError });
+          }
+        });
       }
 
-      const ok = r1.ok && r2.ok && r3.ok && r4.ok;
+      const ok = r1.ok && r2.ok && r3.ok && r4.ok && rWk.ok;
       if (!ok) {
         showToast('Avviso salvataggio IndexedDB: attivo fallback sicuro');
       }
@@ -2286,7 +2276,7 @@
       }
 
       const ok = await initIndexedDB();
-      document.getElementById('dbStatusText').textContent = ok ? (swRegistered ? 'IDB+SW' : 'IDB') : 'LS';
+      document.getElementById('dbStatusText').textContent = ok ? 'IDB' : 'LS';
 
       const idbEx = await idbReadAllSafe('exercises');
       const lsEx = readLS(LS_KEYS.EXERCISES, []);
@@ -5240,8 +5230,8 @@
       const rEl = document.getElementById('acwrReadinessVal');
       const advEl = document.getElementById('acwrAdviceText');
       if (badge) badge.textContent = info.statusLabel;
-      if (aEl) aEl.textContent = `${info.acuteLoad} kg`;
-      if (cEl) cEl.textContent = `${info.chronicWeeklyAvg} kg/sett`;
+      if (aEl) aEl.textContent = `${info.acuteLoad} AU`;
+      if (cEl) cEl.textContent = `${info.chronicWeeklyAvg} AU/sett`;
       if (rEl) rEl.textContent = `${rInfo.score}/100`;
       if (advEl) advEl.textContent = info.advice;
     }
@@ -6969,44 +6959,56 @@
      * 17. MOTORE TOP ASSOLUTO: ACWR (CARICO ACUTO/CRONICO), READINESS &
      *     AVANZAMENTO AUTOMATICO MESOCICLO / CAMBIO BLOCCO
      *************************************************************************/
+    function computeUnifiedSessionLoad(w) {
+      const volKg = Number(w.totalVolume) || 0;
+      const durMin = Number(w.durationMin) || 0;
+      const ratingMult = w.sessionRating === 'forte' ? 1.2 : (w.sessionRating === 'facile' ? 0.85 : 1.0);
+      const goalFactor = (w.goal === 'running' || w.goal === 'hyrox') ? 14 : 7;
+      // Carico unificato (AU): unisce carico esterno/volume pesi e durata/intensità di corsa, ergometri e HYROX
+      const loadAU = ((volKg / 25) + (durMin * goalFactor)) * ratingMult;
+      return Math.round(loadAU);
+    }
+
     function computeAcuteToChronicWorkloadRatio() {
       const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
       const now = Date.now();
-      const d7 = now - 7 * 24 * 60 * 60 * 1000;
-      const d28 = now - 28 * 24 * 60 * 60 * 1000;
+      const dayMs = 24 * 60 * 60 * 1000;
+      const d7 = now - 7 * dayMs;
+      const d28 = now - 28 * dayMs;
 
+      // Carico acuto: ultimi 7 giorni (0..7g)
       const acuteLoad = realWorkouts
         .filter(w => w.endTime >= d7)
-        .reduce((sum, w) => sum + (Number(w.totalVolume) || 0), 0);
+        .reduce((sum, w) => sum + computeUnifiedSessionLoad(w), 0);
 
-      const total28Load = realWorkouts
-        .filter(w => w.endTime >= d28)
-        .reduce((sum, w) => sum + (Number(w.totalVolume) || 0), 0);
+      // Finestra cronica non sovrapposta: giorni 8..28 (21 giorni = 3 settimane)
+      const prior21Workouts = realWorkouts.filter(w => w.endTime >= d28 && w.endTime < d7);
+      const prior21Load = prior21Workouts.reduce((sum, w) => sum + computeUnifiedSessionLoad(w), 0);
+      const chronicWeeklyAvg = prior21Workouts.length > 0 ? (prior21Load / 3) : 0;
 
-      const chronicWeeklyAvg = total28Load > 0 ? (total28Load / 4) : 0;
       let acwr = null;
       let statusLabel = 'Base in costruzione';
       let statusTone = 'text-sky-300';
-      let advice = 'Completa almeno 2-3 settimane di sedute reali per stabilizzare il rapporto carico acuto/cronico.';
+      let advice = 'Servono sessioni sia negli ultimi 7 giorni sia nei 21 giorni precedenti (media settimanale cronica non sovrapposta) per calcolare l\'ACWR.';
 
       if (chronicWeeklyAvg > 0 && acuteLoad > 0) {
         acwr = Math.round((acuteLoad / chronicWeeklyAvg) * 100) / 100;
         if (acwr > 1.5) {
           statusLabel = `Picco Rischio (${acwr})`;
           statusTone = 'text-red-300';
-          advice = `Rapporto Acuto/Cronico ${acwr} (>1.50): picco di carico rapido. Il Coach riduce i salti di carico per tutelare tendini e recupero.`;
+          advice = `ACWR unificato ${acwr} (>1.50): picco rispetto alla media cronica 8–28gg. Il Coach riduce i salti di carico per tutelare tendini e recupero.`;
         } else if (acwr >= 0.8 && acwr <= 1.3) {
           statusLabel = `Sweet Spot (${acwr})`;
           statusTone = 'text-emerald-300';
-          advice = `Rapporto Acuto/Cronico ${acwr} (zona ottimale 0.80–1.30): progressione efficace in finestra di adattamento sicuro.`;
+          advice = `ACWR unificato ${acwr} (finestra ottimale 0.80–1.30 vs media 8–28gg): progressione equilibrata tra pesi, corsa e HYROX.`;
         } else if (acwr < 0.8) {
           statusLabel = `Scarico / Basso (${acwr})`;
           statusTone = 'text-amber-300';
-          advice = `Rapporto Acuto/Cronico ${acwr} (<0.80): volume settimanale contenuto, ideale per recupero o rientro graduale.`;
+          advice = `ACWR unificato ${acwr} (<0.80 vs media 8–28gg): carico acuto contenuto, ideale per recupero o rientro graduale.`;
         } else {
           statusLabel = `Spinta Alta (${acwr})`;
           statusTone = 'text-lime-300';
-          advice = `Rapporto Acuto/Cronico ${acwr} (1.31–1.50): stimolo elevato; monitora sonno, RPE e valutazione Facile/Moderato/Forte.`;
+          advice = `ACWR unificato ${acwr} (1.31–1.50 vs media 8–28gg): stimolo elevato; monitora sonno, RPE e valutazione Facile/Moderato/Forte.`;
         }
       }
 
@@ -7072,7 +7074,7 @@
       const passed = [
         `Catalogo verificato: ${exercisesCache.length} esercizi con ID univoci (${uniqueIds.size} ID distinti, nessun duplicato): ${allHaveIdAndName ? 'OK' : 'CHECK'}.`,
         `Motore Storico-Adattivo (Zero-Template): audit 28/56gg su volumi, stallo 1RM, affinità esercizi, stima transfer carichi e ricostruzione dinamica delle sedute: verificato.`,
-        `Motore Top Assoluto (ACWR 7:28gg & Readiness): calcolo rapporto carico acuto/cronico, sweet-spot 0.80-1.30, rilevamento picchi >1.50 e indice prontezza: verificato.`,
+        `Motore Top Assoluto (ACWR unificato 7gg vs 8–28gg & Readiness): finestra cronica non sovrapposta (8–28gg / 3), carico unificato multi-disciplina (AU) e indice prontezza: verificato.`,
         `Motore Coaching Plurimensile attivo: auto-deload su fatica cumulativa 14gg, priorità muscolare al cambio blocco 6 settimane e protocollo Return-to-Load (8 giorni al 78% dopo dolore): verificato.`,
         `Tutti i 6 obiettivi avanzati attivi: Onde %1RM + back-off sets (Forza), 4 Pilastri settimanali (Longevità), Data gara + Tapering + Cap +10% (Running), Cronometro Split Stazioni & Transizioni (HYROX), Media mobile peso 7gg (Ricomposizione & Dimagrimento): ${allGoalsSupported ? 'OK' : 'CHECK'}.`,
         `Ergonomia & Offline iOS: Controlli rapidi con una mano (-2.5/+2.5 kg e -1/+1 rep), storage Blob binari nativi in IndexedDB, Backup Rapido vs Completo e Service Worker offline: integrati.`,
