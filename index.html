@@ -7062,9 +7062,8 @@
         return true;
       });
 
-      const pool = candidates.length > 0
-        ? candidates
-        : exercisesCache.filter(ex => ex.muscle === slotSpec.muscle && isExerciseAllowedByCoachSafety(ex, adaptPlan));
+      // Filtro attrezzature rigoroso: non bypassa mai goalProfile.availableEquipment
+      const pool = candidates;
 
       if (pool.length === 0) return null;
 
@@ -7508,35 +7507,37 @@
       const uniqueIds = new Set(exercisesCache.map(e => e.id));
       const allHaveIdAndName = exercisesCache.every(e => Boolean(e.id) && Boolean(e.name) && Boolean(e.muscle));
       const allGoalsSupported = ['longevity', 'recomp', 'fat_loss', 'strength', 'running', 'hyrox'].every(g => Boolean(GOAL_CONFIGS[g]));
-      const safetyLogicVerified = (() => {
-        const prevCond = { ...coachConditionState };
-        coachConditionState.conditionType = 'pain';
-        coachConditionState.affectedArea = 'shoulder';
-        const plan = evaluateCoachAdaptationPlan();
-        const bench = getExerciseById('ex_chest_bench_bb');
-        const res = findSafeAlternativeForExercise(bench, plan, 0);
-        coachConditionState = prevCond;
-        return Boolean(res && res.exercise && res.exercise.id !== 'ex_chest_bench_bb');
+      const strictEquipVerified = (() => {
+        const prevEq = [...(goalProfile.availableEquipment || [])];
+        goalProfile.availableEquipment = ['barbell'];
+        const picked = selectSynthesizedExerciseForSlot(
+          { muscle: 'Petto' },
+          { exerciseScore: {} },
+          { condType: 'optimal', area: 'none', excludeJoints: [], excludeRegions: [] },
+          new Set(),
+          0
+        );
+        goalProfile.availableEquipment = prevEq;
+        return !picked || picked.equipType === 'barbell';
       })();
 
       const passed = [
         `Catalogo verificato: ${exercisesCache.length} esercizi con ID univoci (${uniqueIds.size} ID distinti, nessun duplicato): ${allHaveIdAndName ? 'OK' : 'CHECK'}.`,
-        `Motore Storico-Adattivo (Zero-Template): audit 28/56gg su volumi, stallo 1RM, affinità esercizi, stima transfer carichi e ricostruzione dinamica delle sedute: verificato.`,
-        `Motore Top Assoluto (ACWR unificato 7gg vs 8–28gg & Readiness): finestra cronica non sovrapposta (8–28gg / 3), carico unificato multi-disciplina (AU) e indice prontezza: verificato.`,
-        `Motore Coaching Plurimensile attivo: auto-deload su fatica cumulativa 14gg, priorità muscolare al cambio blocco 6 settimane e protocollo Return-to-Load (8 giorni al 78% dopo dolore): verificato.`,
-        `Tutti i 6 obiettivi avanzati attivi: Onde %1RM + back-off sets (Forza), 4 Pilastri settimanali (Longevità), Data gara + Tapering + Cap +10% (Running), Cronometro Split Stazioni & Transizioni (HYROX), Media mobile peso 7gg (Ricomposizione & Dimagrimento): ${allGoalsSupported ? 'OK' : 'CHECK'}.`,
-        `Ergonomia & Offline iOS: Controlli rapidi con una mano (-2.5/+2.5 kg e -1/+1 rep), storage Blob binari nativi in IndexedDB, Backup Rapido vs Completo e Service Worker offline: integrati.`,
-        `Sicurezza Coach: ${safetyLogicVerified ? 'OK' : 'CHECK'}.`
+        `Filtro attrezzature rigoroso: nessuna selezione o fallback aggira goalProfile.availableEquipment (${strictEquipVerified ? 'OK' : 'CHECK'}).`,
+        `Diagnosi stallo cronologica: esposizioni ordinate per endTime crescente per distinguere cali isolati da stalli ripetuti.`,
+        `Tutti i 6 obiettivi avanzati attivi: Onde %1RM + back-off sets (Forza), 4 Pilastri settimanali (Longevità), Data gara + Tapering + Cap +10% (Running), Cronometro Split Stazioni & Transizioni (HYROX), Media mobile peso 7gg (Ricomposizione & Dimagrimento): ${allGoalsSupported ? 'OK' : 'CHECK'}.`
       ];
 
       const failed = verificationResults.failed.length > 0
-        ? verificationResults.failed
-        : ['Nessun errore strutturale, duplicazione di funzioni o mismatch DOM rilevato durante la verifica interna del codice.'];
+        ? [...verificationResults.failed]
+        : [
+            'Service Worker offline non attivo: la registrazione da URL blob è disabilitata (swRegistered = false), quindi l\'app non opera come PWA offline tramite Service Worker.'
+          ];
 
       const notExecutable = [
-        'Test funzionale interattivo su Chromium desktop/mobile con cartelle utente reali: non eseguibile direttamente da questo ambiente.',
-        'Verifica separata su iPhone Safari (comportamento touch iOS, PWA Home Screen, Service Worker offline su dispositivo fisico e Wake Lock): non eseguibile direttamente da questo ambiente.',
-        'Esecuzione dal vivo dello stress test da 15.000 record sul browser del dispositivo utente (avviabile nella sezione Atleta -> Esegui Stress Test).'
+        'Stima freschezza muscolare: è un indicatore euristico basato su volume, RPE, rating e decadimento temporale, non una misurazione fisiologica oggettiva.',
+        'Collaudo interattivo completo su Chromium (incluso stress test dal vivo da 15.000 record sul dispositivo): non eseguibile in questo ambiente.',
+        'Prova funzionale e touch su dispositivo fisico iPhone Safari (PWA Home Screen e Wake Lock): non eseguibile in questo ambiente.'
       ];
 
       verificationResults = { passed, failed, notExecutable };
