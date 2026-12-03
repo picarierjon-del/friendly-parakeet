@@ -440,7 +440,7 @@
               ERJON PICARI <span class="text-emerald-400">COACH</span> <span class="text-lime-400 text-xs">ULTIMATE</span>
             </div>
             <div class="text-[10px] uppercase tracking-wider text-lime-300/90 font-bold mt-0.5" id="headerMesocycleSub">
-              ULTIMATE • Sett. 1/6
+              Intermedio • Blocco #1 • Sett. 1/6
             </div>
           </div>
         </div>
@@ -483,6 +483,18 @@
             <button class="goal-pill" data-goal="strength" onclick="setCoachGoal('strength', true)">Forza</button>
             <button class="goal-pill" data-goal="running" onclick="setCoachGoal('running', true)">Running</button>
             <button class="goal-pill" data-goal="hyrox" onclick="setCoachGoal('hyrox', true)">HYROX</button>
+          </div>
+
+          <div class="mb-2.5">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase text-emerald-200/75 mb-1">
+              <span>Livello Atleta (Calibrazione Progressione &amp; Buffer)</span>
+              <span class="text-sky-300" id="athleteLevelSummaryBadge">Intermedio • RIR 2</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5" id="athleteLevelBar">
+              <button class="week-pill" data-level="beginner" onclick="setAthleteLevel('beginner', true)">Principiante<br><span class="text-[9px] font-normal">Tecnica &amp; Buffer</span></button>
+              <button class="week-pill active" data-level="intermediate" onclick="setAthleteLevel('intermediate', true)">Intermedio<br><span class="text-[9px] font-normal">Progressione Onde</span></button>
+              <button class="week-pill" data-level="advanced" onclick="setAthleteLevel('advanced', true)">Avanzato<br><span class="text-[9px] font-normal">Micro-Carichi &amp; %1RM</span></button>
+            </div>
           </div>
 
           <div class="mb-2.5">
@@ -1137,9 +1149,19 @@
         </div>
 
         <div class="card card-luxury">
-          <div class="mb-3">
-            <label class="block text-[11px] font-extrabold uppercase text-emerald-200/75 mb-1">Nome Atleta</label>
-            <input type="text" id="athleteNameInput" class="input" placeholder="Il tuo nome" onchange="saveUserSettings()" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase text-emerald-200/75 mb-1">Nome Atleta</label>
+              <input type="text" id="athleteNameInput" class="input" placeholder="Il tuo nome" onchange="saveUserSettings()" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase text-emerald-200/75 mb-1">Livello Esperienza</label>
+              <select id="athleteLevelSelect" class="input" onchange="setAthleteLevel(this.value, true)">
+                <option value="beginner">Principiante (Avvio graduale, RIR 3, micro-incrementi)</option>
+                <option value="intermediate" selected>Intermedio (Progressione strutturata, RIR 2)</option>
+                <option value="advanced">Avanzato (Onde %1RM, autoregolazione fine, RIR 1-2)</option>
+              </select>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2.5 mb-3">
             <div>
@@ -1544,6 +1566,47 @@
     </div>
   </div>
 
+
+  <!-- MODALE VALUTAZIONE POST-ALLENAMENTO (FACILE / MODERATO / FORTE) -->
+  <div id="postWorkoutRatingModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="p-4 border-b border-[#1e2d28] flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase text-lime-400">Feedback di Fine Seduta • Coach Adattivo</span>
+          <div class="font-extrabold text-base">Com'è stato l'allenamento di oggi?</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('postWorkoutRatingModal')">Chiudi</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-emerald-200/80">
+          La tua percezione dello sforzo globale aggiorna automaticamente il recupero di domani, il suggerimento di carico e il controllo anti-stallo del Coach.
+        </p>
+        <div class="grid grid-cols-3 gap-2" id="postRatingChoicesGrid">
+          <button type="button" class="p-3 rounded-xl border border-[#2e453d] bg-[#0a0f0d] text-center rating-choice-btn" data-rating="facile" onclick="selectPostWorkoutRating('facile')">
+            <div class="text-xl mb-1">🟢</div>
+            <div class="font-extrabold text-sm text-emerald-300">Facile</div>
+            <div class="text-[10px] text-emerald-200/70 mt-0.5">Ampio margine, sblocca progressione</div>
+          </button>
+          <button type="button" class="p-3 rounded-xl border border-emerald-400 bg-emerald-500/15 text-center rating-choice-btn" data-rating="moderato" onclick="selectPostWorkoutRating('moderato')">
+            <div class="text-xl mb-1">🟡</div>
+            <div class="font-extrabold text-sm text-lime-300">Moderato</div>
+            <div class="text-[10px] text-emerald-200/70 mt-0.5">Dosaggio centrato, ottimo stimolo</div>
+          </button>
+          <button type="button" class="p-3 rounded-xl border border-[#2e453d] bg-[#0a0f0d] text-center rating-choice-btn" data-rating="forte" onclick="selectPostWorkoutRating('forte')">
+            <div class="text-xl mb-1">🔴</div>
+            <div class="font-extrabold text-sm text-red-300">Forte</div>
+            <div class="text-[10px] text-emerald-200/70 mt-0.5">Molto impegnativo, tutela recupero</div>
+          </button>
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-emerald-200/75 mb-1">Nota rapida opzionale (sensazioni, energia, articolazioni)</label>
+          <input type="text" id="postWorkoutNoteInput" class="input text-xs" placeholder="Es. Ottima spinta, spalla stabile, ultimo set impegnativo..." />
+        </div>
+        <button class="btn btn-primary w-full" onclick="confirmAndSaveRatedWorkout()">✓ Salva Allenamento &amp; Aggiorna Coach</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /*************************************************************************
      * 1. ARCHITETTURA DI PERSISTENZA VERSIONATA, BLOB BINARI & SERVICE WORKER
@@ -1573,11 +1636,54 @@
 
     let userSettings = {
       name: 'Atleta Erjon Picari',
+      level: 'intermediate', // 'beginner' | 'intermediate' | 'advanced'
       weight: 75,
       defaultRest: 90,
       soundEnabled: true,
       wakeLockEnabled: true
     };
+
+    const ATHLETE_LEVEL_CONFIGS = {
+      beginner: {
+        label: 'Principiante',
+        badge: 'Principiante • RIR 3 • Avvio Graduale',
+        setOffset: -1,
+        rpeOffset: -1.0,
+        restMult: 1.15,
+        incHeavy: 2.0,
+        incLight: 1.0,
+        waveScale: 0.90,
+        deloadRpeThreshold: 8.5,
+        desc: 'Avvio controllato con buffer tecnico (RIR 3), volume moderato e micro-incrementi graduali per consolidare gli schemi motori.'
+      },
+      intermediate: {
+        label: 'Intermedio',
+        badge: 'Intermedio • RIR 2 • Progressione Onde',
+        setOffset: 0,
+        rpeOffset: 0,
+        restMult: 1.0,
+        incHeavy: 2.5,
+        incLight: 1.25,
+        waveScale: 1.0,
+        deloadRpeThreshold: 9.0,
+        desc: 'Progressione strutturata su 6 settimane con bilanciamento tra volume, intensità e autoregolazione.'
+      },
+      advanced: {
+        label: 'Avanzato',
+        badge: 'Avanzato • RIR 1-2 • Onde %1RM',
+        setOffset: 1,
+        rpeOffset: 0.5,
+        restMult: 1.05,
+        incHeavy: 2.5,
+        incLight: 1.25,
+        waveScale: 1.03,
+        deloadRpeThreshold: 9.2,
+        desc: 'Stimoli ad alta specificità (%1RM, back-off sets, priorità muscolare) con controllo fine della fatica neurale.'
+      }
+    };
+
+    let selectedPostRating = 'moderato';
+    let pendingFinishedWorkoutData = null;
 
     let goalProfile = {
       goal: 'longevity',
@@ -2225,7 +2331,11 @@
     }
 
     function applySettingsToUI() {
+      const lvl = ATHLETE_LEVEL_CONFIGS[userSettings.level] ? userSettings.level : 'intermediate';
+      userSettings.level = lvl;
       document.getElementById('athleteNameInput').value = userSettings.name || '';
+      const lvlSel = document.getElementById('athleteLevelSelect');
+      if (lvlSel) lvlSel.value = lvl;
       document.getElementById('athleteWeightInput').value = userSettings.weight || '';
       document.getElementById('defaultRestSelect').value = String(userSettings.defaultRest || 90);
       document.getElementById('soundEnabledCheck').checked = userSettings.soundEnabled !== false;
@@ -2235,6 +2345,32 @@
       document.getElementById('welcomeTitle').textContent = `Ciao ${firstName}, pronto?`;
       document.getElementById('planDays').value = String(goalProfile.days || 4);
       document.getElementById('planDuration').value = String(goalProfile.duration || 60);
+      updateAthleteLevelUI();
+    }
+
+    function updateAthleteLevelUI() {
+      const lvl = ATHLETE_LEVEL_CONFIGS[userSettings.level] ? userSettings.level : 'intermediate';
+      const lCfg = ATHLETE_LEVEL_CONFIGS[lvl];
+      const badgeEl = document.getElementById('athleteLevelSummaryBadge');
+      if (badgeEl) badgeEl.textContent = lCfg.badge;
+      document.querySelectorAll('#athleteLevelBar .week-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.level === lvl);
+      });
+      const lvlSel = document.getElementById('athleteLevelSelect');
+      if (lvlSel) lvlSel.value = lvl;
+    }
+
+    async function setAthleteLevel(newLevel, triggerRegen = true) {
+      if (!ATHLETE_LEVEL_CONFIGS[newLevel]) return;
+      userSettings.level = newLevel;
+      writeLS(LS_KEYS.SETTINGS, userSettings);
+      updateAthleteLevelUI();
+      updateGoalBannerUI();
+      updatePreWorkoutBriefing();
+      if (triggerRegen) {
+        await generateForLifeProgram(true);
+        showToast(`Profilo atleta impostato su: ${ATHLETE_LEVEL_CONFIGS[newLevel].label}`);
+      }
     }
 
     function saveUserSettings() {
@@ -2593,8 +2729,22 @@
      *    - ROTAZIONE 6 SETTIMANE CON PRIORITÀ MUSCOLARE AUTOMATICA
      *    - ONDE %1RM FORZA, PILASTRI LONGEVITÀ, TAPERING RUNNING, PESO MOBILE
      *************************************************************************/
+    function analyzeRecentSessionRatings() {
+      const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
+      const last = realWorkouts[0] || null;
+      const prev = realWorkouts[1] || null;
+      const lastRating = last?.sessionRating || null;
+      const prevRating = prev?.sessionRating || null;
+      const consecutiveEasy = lastRating === 'facile' && prevRating === 'facile';
+      const lastWasHard = lastRating === 'forte';
+      const consecutiveHard = lastRating === 'forte' && prevRating === 'forte';
+      return { last, lastRating, prevRating, consecutiveEasy, lastWasHard, consecutiveHard };
+    }
+
     function analyzeCumulativeFatigueAndVolume() {
       const realWorkouts = workoutsCache.filter(w => !w.isSimulated);
+      const lCfg = ATHLETE_LEVEL_CONFIGS[userSettings.level] || ATHLETE_LEVEL_CONFIGS.intermediate;
+      const ratingStats = analyzeRecentSessionRatings();
       const twoWeeksAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
       const recent14d = realWorkouts.filter(w => w.endTime >= twoWeeksAgo);
 
@@ -2610,7 +2760,7 @@
       });
 
       const avgRpe14d = rpeCount > 0 ? Math.round((rpeSum / rpeCount) * 10) / 10 : 0;
-      const autoDeloadTriggered = recent14d.length >= 4 && avgRpe14d >= 9.0;
+      const autoDeloadTriggered = (recent14d.length >= 4 && avgRpe14d >= lCfg.deloadRpeThreshold) || ratingStats.consecutiveHard;
 
       // Calcola gruppi sotto volume target negli ultimi 7 giorni per priorità nuovo mesociclo
       const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -2660,13 +2810,25 @@
 
       document.getElementById('coachActiveGoalTitle').textContent = cfg.title;
       document.getElementById('coachGoalMetricsBadge').textContent = cfg.badge;
-      document.getElementById('headerMesocycleSub').textContent = `Blocco #${goalProfile.blockNumber || 1} • Sett. ${goalProfile.week || 1}/6`;
+      const lCfg = ATHLETE_LEVEL_CONFIGS[userSettings.level] || ATHLETE_LEVEL_CONFIGS.intermediate;
+      const ratingStats = analyzeRecentSessionRatings();
+      document.getElementById('headerMesocycleSub').textContent = `${lCfg.label} • Blocco #${goalProfile.blockNumber || 1} • Sett. ${goalProfile.week || 1}/6`;
       document.getElementById('weekPhaseTitleBadge').textContent = wkInfo.name;
       document.getElementById('blockCounterBadge').textContent = `Blocco #${goalProfile.blockNumber || 1} (6 Sett.)`;
 
-      let liveHtml = `<div><strong>Protocollo Erjon Picari (${wkInfo.short}):</strong> ${wkInfo.note} ${cfg.strategy}</div>`;
+      let liveHtml = `<div><strong>Livello ${lCfg.label} • ${wkInfo.short}:</strong> ${lCfg.desc} ${cfg.strategy}</div>`;
+      if (ratingStats.lastRating) {
+        const ratingMap = {
+          facile: ratingStats.consecutiveEasy
+            ? '🟢 Ultime 2 sedute valutate FACILI: progressione attiva sbloccata sui carichi.'
+            : '🟢 Ultima seduta valutata FACILE: buon margine, progressione regolare confermata.',
+          moderato: '🟡 Ultima seduta valutata MODERATA: dosaggio centrato, continuità ottimale.',
+          forte: '🔴 Ultima seduta valutata FORTE: il Coach tutela il recupero e modera i salti di carico.'
+        };
+        liveHtml += `<div class="text-emerald-200 font-semibold mt-1">${ratingMap[ratingStats.lastRating]}</div>`;
+      }
       if (fatigueStats.autoDeloadTriggered) {
-        liveHtml += `<div class="text-amber-300 font-bold mt-1">⚠️ Fatica Cumulativa (RPE medio 14gg: ${fatigueStats.avgRpe14d}): Scarico attivo automatico applicato (-1 serie, -12% carico).</div>`;
+        liveHtml += `<div class="text-amber-300 font-bold mt-1">⚠️ Auto-Deload Attivo (RPE 14gg: ${fatigueStats.avgRpe14d} / soglia ${lCfg.label}): volume e carico ridotti per supercompensazione.</div>`;
       }
       if (Array.isArray(goalProfile.priorityMuscles) && goalProfile.priorityMuscles.length > 0) {
         liveHtml += `<div class="text-sky-300 font-bold mt-1">🎯 Priorità Blocco #${goalProfile.blockNumber}: ${goalProfile.priorityMuscles.join(', ')}.</div>`;
@@ -2841,6 +3003,7 @@
       const energy = parseInt(document.getElementById('briefingEnergySelect')?.value || '5', 10);
       const finPref = document.getElementById('briefingFinisherPref')?.value || 'auto';
       const fatigueStats = analyzeCumulativeFatigueAndVolume();
+      const ratingStats = analyzeRecentSessionRatings();
       const bwSummary = getSevenDayBodyWeightSummary();
 
       coachConditionState = {
@@ -2924,6 +3087,14 @@
       if (goalProfile.goal === 'fat_loss' && bwSummary.rapidDropAlert) {
         setDelta = Math.min(setDelta, -1);
         explanation += ' [Calo peso rapido >0.8%/sett: volume ridotto per preservare massa magra].';
+      }
+
+      // Collegamento diretto con valutazione post-seduta precedente (Facile / Moderato / Forte)
+      if (ratingStats.lastWasHard && condType === 'optimal') {
+        loadFactor = Math.min(loadFactor, 0.96);
+        explanation += ' [Ultima seduta "Forte": carico consolidato e recupero ampliato per evitare sovraccarico].';
+      } else if (ratingStats.consecutiveEasy && condType === 'optimal') {
+        explanation += ' [Ultime 2 sedute "Facili": progressione attiva sbloccata].';
       }
 
       return {
@@ -3024,21 +3195,25 @@
       const history = getLastPerformanceForExercise(exerciseId);
       const knownPR = prsCache[exerciseId];
 
-      // Onde %1RM per obiettivo Forza se esiste un 1RM storico
+      const lCfg = ATHLETE_LEVEL_CONFIGS[userSettings.level] || ATHLETE_LEVEL_CONFIGS.intermediate;
+      const ratingStats = analyzeRecentSessionRatings();
+
+      // Onde %1RM per obiettivo Forza se esiste un 1RM storico (scalate per livello atleta)
       if (goalProfile.goal === 'strength' && knownPR && knownPR.max1RM > 0) {
-        const waveLoad = Math.round((knownPR.max1RM * wk.wavePct * adaptPlan.loadFactor) * 2) / 2;
+        const scaledWavePct = Math.min(0.93, wk.wavePct * lCfg.waveScale);
+        const waveLoad = Math.round((knownPR.max1RM * scaledWavePct * adaptPlan.loadFactor) * 2) / 2;
         const backoffLoad = Math.round((waveLoad * 0.88) * 2) / 2;
         return {
           suggestedWeight: waveLoad,
           backoffWeight: backoffLoad,
           waveReps: wk.waveReps,
-          badge: `${Math.round(wk.wavePct * 100)}% 1RM`,
-          tip: `Onda Forza S${goalProfile.week || 1}: ${waveLoad} kg × ${wk.waveReps} reps + serie back-off a ${backoffLoad} kg.`
+          badge: `${Math.round(scaledWavePct * 100)}% 1RM (${lCfg.label})`,
+          tip: `Onda Forza ${lCfg.label} S${goalProfile.week || 1}: ${waveLoad} kg × ${wk.waveReps} reps + back-off ${backoffLoad} kg.`
         };
       }
 
       if (!prevSets || prevSets.length === 0 || history.length === 0) {
-        return { suggestedWeight: '', badge: '', tip: `Prima esposizione (${cfg.title}): scegli un carico tecnico, lasciando ${cfg.rirLabel}.` };
+        return { suggestedWeight: '', badge: lCfg.label, tip: `Prima esposizione (${lCfg.label} • ${cfg.title}): scegli un carico tecnico con ampio margine.` };
       }
 
       const topSet = (sets) => (sets || []).reduce((best, s) => {
@@ -3058,14 +3233,27 @@
         return { suggestedWeight: adjusted || lastW, badge: 'Consolidamento', tip: `${adaptPlan.explanation} Carico calibrato: ${adjusted || lastW} kg.` };
       }
 
+      // Se l'ultima seduta è stata percepita come "Forte", consolida il carico senza incrementare
+      if (ratingStats.lastWasHard && lastW > 0) {
+        return { suggestedWeight: lastW, badge: 'Post-Forte • Consolida', tip: `Ultima seduta percepita "Forte": mantieni ${lastW} kg per consolidare adattamento e recupero.` };
+      }
+
+      // Se 2 sedute consecutive sono state valutate "Facili" e l'RPE è <= 8, sblocca progressione anche su singola esposizione
+      if (ratingStats.consecutiveEasy && lastW > 0 && (!Number.isFinite(lastRpe) || lastRpe <= 8)) {
+        const inc = lastW >= 50 ? lCfg.incHeavy : lCfg.incLight;
+        const nextW = Math.round((lastW + inc) * 2) / 2;
+        return { suggestedWeight: nextW, badge: `+${inc} kg (Facile×2)`, tip: `2 sedute consecutive valutate "Facili" (${lCfg.label}): progressione sbloccata a ${nextW} kg.` };
+      }
+
       if (history.length >= 2) {
         const previousRpe = Number(previous?.rpe);
-        const bothExposuresReady = lastR >= targetMax && Number.isFinite(lastRpe) && lastRpe <= 8 &&
-          Number(previous?.reps) >= targetMax && Number.isFinite(previousRpe) && previousRpe <= 8;
+        const rpeCap = userSettings.level === 'beginner' ? 7.5 : 8;
+        const bothExposuresReady = lastR >= targetMax && Number.isFinite(lastRpe) && lastRpe <= rpeCap &&
+          Number(previous?.reps) >= targetMax && Number.isFinite(previousRpe) && previousRpe <= rpeCap;
         if (bothExposuresReady && lastW > 0) {
-          const inc = lastW >= 50 ? 2.5 : 1.25;
+          const inc = lastW >= 50 ? lCfg.incHeavy : lCfg.incLight;
           const nextW = Math.round((lastW + inc) * 2) / 2;
-          return { suggestedWeight: nextW, badge: `+${inc} kg`, tip: `Due esposizioni consecutive al limite alto con RPE ≤8: incremento a ${nextW} kg.` };
+          return { suggestedWeight: nextW, badge: `+${inc} kg (${lCfg.label})`, tip: `Due esposizioni consecutive al target con RPE ≤${rpeCap}: incremento a ${nextW} kg.` };
         }
       }
 
@@ -3254,12 +3442,13 @@
       const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
       const wk = MESOCYCLE_WEEKS[goalProfile.week || 1] || MESOCYCLE_WEEKS[1];
 
-      const rawBaseSets = goalProfile.duration === 45 ? 3 : 4;
+      const lCfg = ATHLETE_LEVEL_CONFIGS[userSettings.level] || ATHLETE_LEVEL_CONFIGS.intermediate;
+      const rawBaseSets = (goalProfile.duration === 45 ? 3 : 4) + lCfg.setOffset;
       const baseSets = Math.max(2, rawBaseSets + wk.setDelta);
-      const accSets = Math.max(2, 3 + (wk.setDelta > 0 ? 1 : (wk.setDelta < 0 ? -1 : 0)));
+      const accSets = Math.max(2, 3 + lCfg.setOffset + (wk.setDelta > 0 ? 1 : (wk.setDelta < 0 ? -1 : 0)));
       const hasAcc = goalProfile.duration >= 60;
       const hasExtra = goalProfile.duration >= 75;
-      const calcRpe = Math.min(9.5, Math.max(6.5, cfg.defaultRpe + wk.rpeDelta));
+      const calcRpe = Math.min(9.5, Math.max(6.0, cfg.defaultRpe + wk.rpeDelta + lCfg.rpeOffset));
 
       const templatesByGoal = {
         longevity: [
@@ -4199,10 +4388,11 @@
         prsCache[ex.exerciseId] = { exerciseId: ex.exerciseId, maxWeight: bestWeight, max1RM: best1RM, updatedAt: endTime };
       }
 
-      const finishedLog = {
+      pendingFinishedWorkoutData = {
         id: activeWorkout.id,
         title: document.getElementById('activeWorkoutTitle').value || activeWorkout.title,
         goal: activeWorkout.goal || goalProfile.goal,
+        athleteLevel: userSettings.level || 'intermediate',
         week: activeWorkout.week || goalProfile.week || 1,
         isSimulated: false,
         startTime: activeWorkout.startTime,
@@ -4218,10 +4408,39 @@
         exercises: completedExercises
       };
 
+      selectedPostRating = 'moderato';
+      selectPostWorkoutRating('moderato');
+      const noteEl = document.getElementById('postWorkoutNoteInput');
+      if (noteEl) noteEl.value = '';
+      openModal('postWorkoutRatingModal');
+    }
+
+    function selectPostWorkoutRating(ratingKey) {
+      selectedPostRating = ratingKey;
+      document.querySelectorAll('#postRatingChoicesGrid .rating-choice-btn').forEach(btn => {
+        const isSel = btn.dataset.rating === ratingKey;
+        btn.classList.toggle('border-emerald-400', isSel);
+        btn.classList.toggle('bg-emerald-500/15', isSel);
+        btn.classList.toggle('border-[#2e453d]', !isSel);
+        btn.classList.toggle('bg-[#0a0f0d]', !isSel);
+      });
+    }
+
+    async function confirmAndSaveRatedWorkout() {
+      if (!pendingFinishedWorkoutData) return;
+      const noteText = (document.getElementById('postWorkoutNoteInput')?.value || '').trim();
+      const finishedLog = {
+        ...pendingFinishedWorkoutData,
+        sessionRating: selectedPostRating,
+        sessionNote: noteText
+      };
+
       workoutsCache.unshift(finishedLog);
+      pendingFinishedWorkoutData = null;
       hyroxSessionSplits = [];
       await syncAllToStorage();
 
+      closeModal('postWorkoutRatingModal');
       activeWorkout = null;
       persistActiveDraft();
       stopRestTimer();
@@ -4232,9 +4451,11 @@
       document.getElementById('idleWorkoutContainer').style.display = 'block';
 
       updateGoalBannerUI();
+      updatePreWorkoutBriefing();
       renderAllViews();
       switchTab('history');
-      showToast(`Allenamento salvato! Volume: ${finishedLog.totalVolume} kg`);
+      const ratingLabel = selectedPostRating === 'facile' ? 'Facile' : (selectedPostRating === 'forte' ? 'Forte' : 'Moderato');
+      showToast(`Allenamento (${ratingLabel}) salvato! Volume: ${finishedLog.totalVolume} kg`);
     }
 
     function discardActiveWorkout() {
@@ -5072,8 +5293,10 @@
             </div>
             <div class="flex items-center gap-1.5 flex-wrap mt-2">
               <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">Volume: ${w.totalVolume} kg</span>
+              ${w.sessionRating ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${w.sessionRating === 'facile' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : (w.sessionRating === 'forte' ? 'bg-red-500/20 text-red-300 border border-red-400/40' : 'bg-lime-500/20 text-lime-200 border border-lime-400/40')}">Sforzo: ${w.sessionRating.toUpperCase()}</span>` : ''}
               ${w.prCount > 0 ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300">🏆 ${w.prCount} PR</span>` : ''}
             </div>
+            ${w.sessionNote ? `<div class="text-[11px] italic text-emerald-200/75 mt-1.5">Nota: "${w.sessionNote}"</div>` : ''}
             <div class="mt-2">${exSummary}</div>
           </div>
         `;
@@ -5461,7 +5684,7 @@
       const cfg = GOAL_CONFIGS[goalProfile.goal] || GOAL_CONFIGS.longevity;
       const lines = [
         `🏆 *ERJON PICARI COACH – ULTIMATE*`,
-        `👤 Atleta: ${userSettings.name}`,
+        `👤 Atleta: ${userSettings.name} (${(ATHLETE_LEVEL_CONFIGS[userSettings.level] || ATHLETE_LEVEL_CONFIGS.intermediate).label})`,
         `🎯 Obiettivo: ${cfg.title}`,
         `📅 Mesociclo: Blocco #${goalProfile.blockNumber || 1} — Settimana ${goalProfile.week || 1}/6`,
         `⚡ Parametri: ${cfg.badge}`,
