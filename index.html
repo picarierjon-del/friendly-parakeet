@@ -699,7 +699,7 @@
           </button>
           <div class="bg-[#16201d] border border-[#2e453d] px-2 py-1 rounded-full text-[10px] font-bold text-emerald-300 flex items-center gap-1" title="Persistenza Locale IndexedDB">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#00e676]"></span>
-            <span id="dbStatusText">IDB+SW</span>
+            <span id="dbStatusText">IDB</span>
           </div>
         </div>
       </div>
@@ -723,6 +723,7 @@
 
           <div class="pill-scroll mb-2.5" id="quickGoalBar">
             <button class="goal-pill active" data-goal="longevity" onclick="setCoachGoal('longevity', true)">Longevità</button>
+            <button class="goal-pill" data-goal="hypertrophy" onclick="setCoachGoal('hypertrophy', true)">Massa Muscolare</button>
             <button class="goal-pill" data-goal="recomp" onclick="setCoachGoal('recomp', true)">Ricomposizione Corporea</button>
             <button class="goal-pill" data-goal="fat_loss" onclick="setCoachGoal('fat_loss', true)">Dimagrimento</button>
             <button class="goal-pill" data-goal="strength" onclick="setCoachGoal('strength', true)">Forza</button>
@@ -1132,6 +1133,10 @@
                 <div class="font-extrabold text-sm text-emerald-300">Longevità</div>
                 <div class="text-xs text-emerald-100/80 mt-0.5">4 Pilastri: Forza, Zona 2, VO2max 4×4 e Mobilità articolare</div>
               </button>
+              <button class="text-left p-3 rounded-xl border border-[#1e2d28] bg-[#0a0f0d] goal-card-btn" data-goal="hypertrophy" onclick="setCoachGoal('hypertrophy', true)">
+                <div class="font-extrabold text-sm text-white">Aumento Massa Muscolare</div>
+                <div class="text-xs text-emerald-100/75 mt-0.5">Ipertrofia pura: volume 14-20 serie/sett, tensione meccanica, RIR 1-2 e surplus controllato</div>
+              </button>
               <button class="text-left p-3 rounded-xl border border-[#1e2d28] bg-[#0a0f0d] goal-card-btn" data-goal="recomp" onclick="setCoachGoal('recomp', true)">
                 <div class="font-extrabold text-sm text-white">Ricomposizione Corporea</div>
                 <div class="text-xs text-emerald-100/75 mt-0.5">Ipertrofia + densità metabolica sincronizzata con peso mobile 7gg</div>
@@ -1212,6 +1217,17 @@
             </div>
             <div id="hyroxPaceSummary" class="text-xs text-orange-100/85 mt-2"></div>
             <button class="btn btn-primary btn-sm mt-2" onclick="saveHyroxTargetsAndRegenerate()">Salva profilo e rigenera HYROX</button>
+          </div>
+
+          <div class="mb-3 bg-[#0a0f0d] border border-[#1e2d28] rounded-xl p-2.5">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase text-emerald-200/75 mb-1.5">
+              <span>Motore Generazione Schede</span>
+              <span class="text-lime-300" id="synthesisModeBadge">Sintesi Storico-Adattiva</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="week-pill active" id="modeDynamicBtn" onclick="setProgramGenerationMode(true)">🧠 Sintesi Storico Reale</button>
+              <button type="button" class="week-pill" id="modeTemplateBtn" onclick="setProgramGenerationMode(false)">📐 Struttura Base Guidata</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1980,6 +1996,7 @@
       blockNumber: 1,
       blockVariantSeed: 0,
       priorityMuscles: [],
+      useDynamicSynthesis: true,
       availableEquipment: ['machines', 'barbell', 'dumbbells', 'cables', 'cardio_erg', 'bodyweight']
     };
 
@@ -2071,6 +2088,21 @@
         defaultRpe: 8,
         warmup: { id: 'ex_crd_treadmill_walk', min: 6, pace: '115-128 BPM', level: 'Inc 3% • L5' },
         finisher: { id: 'ex_crd_treadmill_z2', min: 12, pace: '125-138 BPM', level: 'Zona 2 / VO2max 4×4' }
+      },
+      hypertrophy: {
+        title: 'Aumento Massa Muscolare',
+        badge: 'Ipertrofia • 14-20 serie/sett • RIR 1-2',
+        rirLabel: 'RIR 1-2',
+        weeklySetsTarget: [14, 20],
+        strategy: 'Ipertrofia mirata: tensione meccanica progressiva su 6-12 reps, volume accumulato (14-20 serie/gruppo), eccentrica controllata 3s e surplus calorico (+0.2/+0.4% peso/sett).',
+        periodization: 'Ciclo 6 settimane Ipertrofia: S1 Base -> S2-S4 Accumulo Volume -> S5 Picco Metabolico & Tensione -> S6 Scarico per supercompensazione.',
+        repMain: '6-10',
+        repAcc: '10-15',
+        restMain: 120,
+        restAcc: 75,
+        defaultRpe: 8.5,
+        warmup: { id: 'ex_crd_bike_warmup', min: 5, pace: '75 RPM • Z1-Z2', level: 'Res Liv 3' },
+        finisher: { id: 'ex_crd_treadmill_walk', min: 8, pace: '115-125 BPM', level: 'Defaticamento Leggero' }
       },
       recomp: {
         title: 'Ricomposizione Corporea',
@@ -3140,7 +3172,22 @@
       if (liveBox) {
         liveBox.innerHTML += `<div class="text-[11px] pt-1 mt-1 border-t border-[#1e2d28] flex items-center justify-between gap-2 flex-wrap"><span><strong>Readiness:</strong> ${readyInfo.score}/100 (${readyInfo.label})</span><span class="${acwrInfo.statusTone} font-bold">ACWR: ${acwrInfo.statusLabel}</span></div>`;
       }
+      const isDyn = goalProfile.useDynamicSynthesis !== false;
+      const dynBtn = document.getElementById('modeDynamicBtn');
+      const tplBtn = document.getElementById('modeTemplateBtn');
+      const modeBadge = document.getElementById('synthesisModeBadge');
+      if (dynBtn) dynBtn.classList.toggle('active', isDyn);
+      if (tplBtn) tplBtn.classList.toggle('active', !isDyn);
+      if (modeBadge) modeBadge.textContent = isDyn ? 'Sintesi Storico-Adattiva' : 'Struttura Base Guidata';
+
       renderGoalAdaptiveInsightsWidget();
+    }
+
+    async function setProgramGenerationMode(useDynamic) {
+      goalProfile.useDynamicSynthesis = Boolean(useDynamic);
+      writeLS(LS_KEYS.GOAL_PROFILE, goalProfile);
+      updateGoalBannerUI();
+      await generateForLifeProgram(false);
     }
 
     function renderGoalAdaptiveInsightsWidget() {
@@ -3188,6 +3235,17 @@
             <div class="text-[11px] text-emerald-100/90 mt-1">
               Lento <strong>${formatPace(rp.easy)}</strong> • Medio <strong>${formatPace(rp.steady)}</strong> • Soglia <strong>${formatPace(rp.tempo)}</strong> • Ripetute <strong>${formatPace(rp.interval)}</strong>
             </div>
+          </div>
+        `;
+      } else if (g === 'hypertrophy') {
+        const bwInfo = getSevenDayBodyWeightSummary();
+        box.innerHTML = `
+          <div class="bg-[#0a0f0d] border border-emerald-500/35 rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-lime-400">Surplus Ipertrofia &amp; Peso Mobile 7gg</span>
+              <div class="text-[11px] text-emerald-100/90 mt-0.5">Target crescita: +0.2% / +0.4% a settimana • ${bwInfo.summary}</div>
+            </div>
+            <button class="btn btn-secondary btn-xs shrink-0" onclick="switchTab('history')">Registra Peso</button>
           </div>
         `;
       } else if (g === 'recomp' || g === 'fat_loss') {
@@ -3511,6 +3569,20 @@
       const repBounds = String(cfg.repMain || '8-10').match(/(\d+)\s*-\s*(\d+)/);
       const targetMax = repBounds ? Number(repBounds[2]) : (Number(String(cfg.repMain).match(/\d+/)?.[0]) || 10);
 
+      // Calibrazione specifica Ipertrofia: doppia progressione (chiudi il range alto con RPE <= 8.5, poi +carico controllato)
+      if (goalProfile.goal === 'hypertrophy' && lastW > 0 && adaptPlan.loadFactor >= 1 && planIsGoodForProgression(adaptPlan)) {
+        if (ratingStats.lastWasHard) {
+          return { suggestedWeight: lastW, badge: 'Ipertrofia • Consolida', tip: `Ultima seduta "Forte": mantieni ${lastW} kg curando eccentrica 3s e RIR 1-2.` };
+        }
+        const hypReady = lastR >= targetMax && (!Number.isFinite(lastRpe) || lastRpe <= 8.5);
+        if (hypReady) {
+          const inc = lastW >= 50 ? lCfg.incHeavy : lCfg.incLight;
+          const nextW = Math.round((lastW + inc) * 2) / 2;
+          return { suggestedWeight: nextW, badge: `+${inc} kg Ipertrofia`, tip: `Range alto (${lastR} reps @ RPE ${lastRpe || '8'}) raggiunto: aumenta a ${nextW} kg ripartendo dal basso del range.` };
+        }
+        return { suggestedWeight: lastW, badge: 'Doppia Progressione', tip: `Mantieni ${lastW} kg e punta a chiudere ${targetMax} ripetizioni pulite (RIR 1-2) prima di salire di carico.` };
+      }
+
       if (adaptPlan.loadFactor < 1 || !planIsGoodForProgression(adaptPlan)) {
         const adjusted = lastW > 0 ? Math.round(lastW * adaptPlan.loadFactor * 2) / 2 : '';
         return { suggestedWeight: adjusted || lastW, badge: 'Consolidamento', tip: `${adaptPlan.explanation} Carico calibrato: ${adjusted || lastW} kg.` };
@@ -3743,6 +3815,13 @@
           { name: 'Giorno 3 — Upper Body Postura & Spalle', focus: 'Petto Alto, Centro Schiena & Spalle', items: [{ id: 'ex_chest_low_mach', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_back_cable_row', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_sh_press_panatta', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, ...(hasAcc ? [{ id: 'ex_arm_pushdown_cable', sets: 3, reps: '12', rest: 60 }] : [])] },
           { name: 'Giorno 4 — Lower Longevità, Zona 2 & VO2max 4×4', focus: 'Leg Press, Carry & Picco Aerobico', items: [{ id: 'ex_leg_press_45_titan', sets: baseSets, reps: cfg.repMain, rest: Math.round(cfg.restMain * wk.restMult) }, { id: 'ex_leg_curl_seated', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_core_farmer_carry', sets: 4, reps: '40m', rest: 75 }, { id: 'ex_crd_treadmill_hiit', sets: 4, reps: '4 min VO2max / 3 min rec', rest: 180 }] },
           { name: 'Giorno 5 — Core, Mobilità & Zona 2', focus: 'Plank, Back Extension & Ergometri', items: [{ id: 'ex_core_back_ext', sets: 3, reps: '15', rest: 60 }, { id: 'ex_core_plank', sets: 3, reps: '45s', rest: 45 }, { id: 'ex_crd_row_erg', sets: 4, reps: '3 min Z2', rest: 60 }] }
+        ],
+        hypertrophy: [
+          { name: 'Giorno 1 — Petto, Spalle & Tricipiti (Push Ipertrofia)', focus: 'Tensione meccanica e volume upper push', items: [{ id: 'ex_chest_incline_db', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_chest_press_conv', sets: baseSets, reps: '8-12', rest: 90 }, { id: 'ex_sh_lateral_mach', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_chest_pec_fly', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_arm_pushdown_cable', sets: accSets, reps: cfg.repAcc, rest: 60 }] },
+          { name: 'Giorno 2 — Schiena & Bicipiti (Pull Ipertrofia)', focus: 'Ampiezza dorsale, spessore e flessori gomito', items: [{ id: 'ex_back_lat_panatta', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_back_titan_row', sets: baseSets, reps: '8-12', rest: 90 }, { id: 'ex_back_cable_row', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_sh_rear_delt', sets: accSets, reps: cfg.repAcc, rest: 60 }, { id: 'ex_arm_curl_ez', sets: accSets, reps: '10-12', rest: 60 }] },
+          { name: 'Giorno 3 — Quadricipiti, Femorali & Glutei (Lower)', focus: 'Sviluppo completo arti inferiori e polpacci', items: [{ id: 'ex_leg_squat_panatta', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_leg_rdl_bb', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_leg_press_45_titan', sets: accSets, reps: '10-12', rest: 90 }, { id: 'ex_leg_curl_lying', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_leg_calf_standing', sets: 4, reps: '12-15', rest: 60 }] },
+          { name: 'Giorno 4 — Richiamo Upper & Braccia (Densità)', focus: 'Panca, rematore e isolamento braccia/deltoidi', items: [{ id: 'ex_chest_bench_bb', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_back_db_row', sets: baseSets, reps: '8-12', rest: 90 }, { id: 'ex_sh_lateral_db', sets: accSets, reps: '12-15', rest: 60 }, { id: 'ex_arm_curl_mach', sets: accSets, reps: '10-12', rest: 60 }, { id: 'ex_arm_tricep_mach', sets: accSets, reps: '10-12', rest: 60 }] },
+          { name: 'Giorno 5 — Catena Posteriore, Glutei & Core', focus: 'Focus glutei, femorali e stabilità addominale', items: [{ id: 'ex_leg_hip_thrust_mach', sets: baseSets, reps: '8-12', rest: 90 }, { id: 'ex_leg_ext_mach', sets: accSets, reps: '12-15', rest: 60 }, { id: 'ex_leg_curl_seated', sets: accSets, reps: '12-15', rest: 60 }, { id: 'ex_core_crunch_mach', sets: 3, reps: '15', rest: 45 }] }
         ],
         recomp: [
           { name: 'Giorno 1 — Spinta & Quadricipiti', focus: 'Volume bilanciato su petto e gambe', items: [{ id: 'ex_chest_incline_db', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_leg_press_45_titan', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_chest_pec_fly', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }, { id: 'ex_leg_ext_mach', sets: accSets, reps: cfg.repAcc, rest: cfg.restAcc }] },
@@ -7151,6 +7230,32 @@
             slots.push({ muscle: 'Cardio & Finisher', reps: `1 km @ ${pace}`, sets: rounds, rest: 90 });
             slots.push({ muscle: 'Core & Funzionale', reps: '45s', sets: 3, rest: 45 });
           }
+        } else if (goalProfile.goal === 'hypertrophy') {
+          // Programmazione dedicata Ipertrofia / Aumento Massa Muscolare (Push / Pull / Legs / Upper-Braccia / Catena Posteriore)
+          const hypRotation = [
+            ['Petto', 'Spalle', 'Braccia'],
+            ['Schiena', 'Braccia', 'Spalle'],
+            ['Gambe & Glutei', 'Gambe & Glutei', 'Core & Funzionale'],
+            ['Petto', 'Schiena', 'Braccia', 'Spalle'],
+            ['Gambe & Glutei', 'Schiena', 'Petto', 'Core & Funzionale']
+          ];
+          const dayPool = [...hypRotation[d % hypRotation.length]];
+          if (pMuscle && !dayPool.includes(pMuscle)) {
+            dayPool.unshift(pMuscle);
+          }
+          const maxSlots = duration === 45 ? 4 : (duration >= 75 ? 6 : 5);
+          dayPool.slice(0, maxSlots).forEach((m, sIdx) => {
+            const isCompound = sIdx < 2;
+            const subHint = (m === 'Gambe & Glutei' && sIdx === 1) ? 'Femorali' : (m === 'Braccia' && d === 0 ? 'Tricipiti' : (m === 'Braccia' && d === 1 ? 'Bicipiti' : null));
+            slots.push({
+              muscle: m,
+              subMuscle: subHint,
+              strictSub: false,
+              reps: isCompound ? cfg.repMain : cfg.repAcc,
+              sets: Math.max(3, (isCompound ? 4 : 3) + wk.setDelta + lCfg.setOffset),
+              rest: isCompound ? cfg.restMain : cfg.restAcc
+            });
+          });
         } else {
           // Ricostruzione dinamica per Longevity, Recomp, Fat Loss, Strength
           const dayMuscles = [];
@@ -7251,7 +7356,10 @@
       await syncAllToStorage();
       renderRoutinesViews();
       if (!silent) {
-        showToast(`Programmazione ricostruita dallo storico (${audit.totalRealSessions} sedute analizzate)`);
+        const msg = audit.totalRealSessions > 0
+          ? `Sintesi completata su ${audit.totalRealSessions} sedute reali (freq. ~${audit.observedWeeklyFreq}g/sett)`
+          : `Prima sintesi dinamica creata per ${lCfg.label} (${cfg.title})`;
+        showToast(msg);
       }
     }
 
@@ -7576,8 +7684,6 @@
         renderProgressChart();
       }
     });
-
-    document.addEventListener('DOMContentLoaded', bootstrapApp);
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', bootstrapApp, { once: true });
