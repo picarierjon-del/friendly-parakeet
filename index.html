@@ -3593,6 +3593,11 @@
     function findSafeAlternativeForExercise(originalEx, adaptPlan, seedOffset = 0) {
       const avail = goalProfile.availableEquipment || [];
 
+      if (originalEx.muscle === 'Cardio & Finisher' || originalEx.muscle === 'Mobilità Articolare') {
+        const cardSafe = isExerciseAllowedByCoachSafety(originalEx, adaptPlan);
+        if (cardSafe) return { exercise: originalEx, haltedForSafety: false };
+      }
+
       const isCandidateSafe = (cand) =>
         avail.includes(cand.equipType || 'machines') &&
         cand.muscle !== 'Cardio & Finisher' &&
@@ -3759,12 +3764,27 @@
         const prevSets = history[0]?.sets || [];
         const prog = computeProgressionSuggestion(finalEx.id, prevSets, adaptPlan);
 
+        const isCardioItem = finalEx.muscle === 'Cardio & Finisher';
+        const isMobilityItem = finalEx.muscle === 'Mobilità Articolare';
+        const extractedMins = parseInt(String(re.targetReps || '').match(/\d+/)?.[0] || '15', 10) || 15;
         const rawSets = re.targetSets || 3;
-        const count = Math.max(2, rawSets + adaptPlan.setDelta);
+        const count = isCardioItem ? 1 : Math.max(2, rawSets + adaptPlan.setDelta);
         const sets = [];
 
         for (let i = 0; i < count; i++) {
           const prev = prevSets[i];
+          if (isCardioItem) {
+            sets.push({
+              tag: 'T',
+              weight: '',
+              reps: String(extractedMins),
+              rpe: re.targetRpe || String(cfg.defaultRpe),
+              completed: false,
+              isPR: false,
+              prevText: prev ? `${prev.reps} min` : '—'
+            });
+            continue;
+          }
           const isBackoff = (goalProfile.goal === 'strength' && prog.backoffWeight && i === count - 1 && count >= 3);
           let wVal = isBackoff
             ? prog.backoffWeight
@@ -3783,10 +3803,13 @@
 
         return {
           exerciseId: finalEx.id,
+          isCardioBlock: isCardioItem,
+          cardioMinutes: isCardioItem ? extractedMins : 0,
+          cardioTargetLabel: isCardioItem ? String(re.targetReps || `${extractedMins} min`) : '',
           restSeconds: re.restSeconds || cfg.restMain,
-          coachNote: prog.tip,
-          overloadBadge: prog.badge || '',
-          supersetWithNext: false,
+          coachNote: isCardioItem ? `Obiettivo aerobico: ${String(re.targetReps || `${extractedMins} min`)}. Avvia il timer per completare i ${extractedMins} minuti.` : prog.tip,
+          overloadBadge: isCardioItem ? `${extractedMins} MIN` : (prog.badge || ''),
+          supersetWithNext: isMobilityItem ? false : false,
           sets
         };
       });
@@ -4750,6 +4773,22 @@
               <strong>Coach:</strong> ${coachTip}
             </div>
 
+            ${(ex.muscle === 'Cardio & Finisher' || item.isCardioBlock) ? (() => {
+              const mins = Math.max(1, parseInt(item.cardioMinutes || item.sets?.[0]?.reps || '15', 10) || 15);
+              const done = Boolean(item.sets?.[0]?.completed);
+              return `
+                <div class="bg-[#0a0f0d] border border-[#2e453d] rounded-xl p-2.5 flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <div class="text-xs font-extrabold text-emerald-300">${mins} minuti ${item.cardioTargetLabel ? `(${item.cardioTargetLabel})` : ''}</div>
+                    <div class="text-[10px] text-emerald-200/70">Ritmo aerobico controllato • Timer dedicato</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" class="btn btn-primary btn-xs" onclick="startCardioBlockTimer(${exIdx}, ${mins})">⏱ Avvia ${mins} min</button>
+                    <button type="button" class="btn btn-secondary btn-xs" onclick="toggleSetComplete(${exIdx}, 0)">${done ? '✓ Fatto' : 'Segna Fatto'}</button>
+                  </div>
+                </div>
+              `;
+            })() : `
             <table class="w-full border-collapse">
               <thead>
                 <tr class="text-[10px] uppercase tracking-wider text-emerald-200/50 font-extrabold">
@@ -4768,6 +4807,7 @@
               <button class="btn btn-secondary btn-xs flex-1" onclick="copyLastSetToNew(${exIdx})">↻ Duplica Ultima Serie</button>
               <button class="btn btn-secondary btn-xs flex-1" onclick="addSetToActiveExercise(${exIdx})">+ Nuova Serie</button>
             </div>
+            `}
           </div>
         `;
       }).join('');
@@ -4987,6 +5027,16 @@
     /*************************************************************************
      * 9. TIMER RECUPERO & AUDIO
      *************************************************************************/
+    function startCardioBlockTimer(exIdx, minutes) {
+      const secs = Math.max(60, (parseInt(minutes, 10) || 15) * 60);
+      if (activeWorkout && activeWorkout.exercises[exIdx] && activeWorkout.exercises[exIdx].sets[0]) {
+        activeWorkout.exercises[exIdx].sets[0].reps = String(parseInt(minutes, 10) || 15);
+        persistActiveDraft();
+      }
+      startRestTimer(secs);
+      showToast(`Timer avviato: ${parseInt(minutes, 10) || 15} minuti`);
+    }
+
     function startRestTimer(seconds) {
       unlockAudioContext();
       clearInterval(restTimerInterval);
@@ -5809,7 +5859,7 @@
 
       const w = parseFloat(s.weight) || 0;
       const r = parseInt(s.reps, 10) || 0;
-      const rpe = parseFloat(s.rpe) || 8;
+      const rpe = Math.round((parseFloat(s.rpe) || 8) * 10) / 10;
       const nextSet = exBlock.sets[setIdx + 1];
 
       if (rpe <= 6.5 && w > 0 && nextSet && !nextSet.completed) {
