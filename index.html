@@ -729,6 +729,7 @@
             <button class="goal-pill" data-goal="strength" onclick="setCoachGoal('strength', true)">Forza</button>
             <button class="goal-pill" data-goal="running" onclick="setCoachGoal('running', true)">Running</button>
             <button class="goal-pill" data-goal="hyrox" onclick="setCoachGoal('hyrox', true)">HYROX</button>
+            <button class="goal-pill" data-goal="hybrid_for_life" onclick="setCoachGoal('hybrid_for_life', true)">⚡ Hybrid For Life</button>
           </div>
 
           <div class="mb-2.5">
@@ -903,10 +904,33 @@
           <div id="phasePanel3" class="card p-3" style="display: none;">
             <div class="flex items-center justify-between gap-2 mb-2.5 px-1">
               <div>
-                <span class="text-[11px] font-extrabold uppercase text-emerald-400">Fase 3 • Allenamento Principale</span>
+                <span class="text-[11px] font-extrabold uppercase text-emerald-400">Fase 3 • Allenamento Principale &amp; Coaching In-Set</span>
                 <div class="text-[11px] text-emerald-200/75">Tag: <strong>T</strong> Target • <strong>B</strong> Back-off • <strong>W</strong> Warmup • <strong>D</strong> Drop • <strong>F</strong> Cedimento</div>
               </div>
               <button class="btn btn-secondary btn-sm" onclick="completePhaseAndNext(3, 4)">Finisher →</button>
+            </div>
+
+            <!-- Metronomo TUT (Tempo Sotto Tensione) & Regola Dinamica RIR/RPE In-Set -->
+            <div class="bg-[#0a0f0d] border border-emerald-500/35 rounded-xl p-2.5 mb-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase text-lime-400"> metronomo TUT</span>
+                  <select id="tutTempoPresetSelect" class="input text-xs py-1 px-2 w-auto" onchange="setTutTempoPreset(this.value)">
+                    <option value="3-1-1-0" selected>3-1-1-0 (Ipertrofia)</option>
+                    <option value="4-1-1-0">4-1-1-0 (Controllo/Artic.)</option>
+                    <option value="2-0-1-0">2-0-1-0 (Forza/Dinamico)</option>
+                    <option value="3-2-1-0">3-2-1-0 (Fermo Lungo)</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span id="tutLivePhaseBadge" class="text-xs font-black px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 tabular-nums">Pronto</span>
+                  <button type="button" class="btn btn-primary btn-xs" id="tutMetronomeToggleBtn" onclick="toggleTutMetronome()">▶ TUT</button>
+                  <button type="button" class="btn btn-ghost btn-xs" onclick="stopTutMetronome()">Stop</button>
+                </div>
+              </div>
+              <div id="inSetRirLiveBanner" class="text-[11px] text-emerald-100/90 bg-[#111815] border border-[#1e2d28] rounded-lg px-2.5 py-1.5">
+                <strong>Coach In-Set (RIR/RPE):</strong> Completa una serie e imposta Reps/RPE per ricevere l'adattamento immediato per la serie successiva.
+              </div>
             </div>
 
             <div id="activeExercisesList"></div>
@@ -965,6 +989,7 @@
                 </div>
               </div>
               <div id="hyroxRecordedSplitsList" class="space-y-1 text-[11px]"></div>
+              <div id="hyroxStationBenchmarkComparison" class="mt-2 pt-2 border-t border-orange-500/25 text-[11px] text-orange-100/90"></div>
             </div>
 
             <div id="finisherControlsBody">
@@ -1086,6 +1111,30 @@
               <div class="bg-[#111815] border border-[#2e453d] rounded-lg p-2.5 text-xs text-emerald-100/95" id="briefingAdviceText">
                 <strong>Diagnosi Coach:</strong> Condizioni ottimali: progressione attiva sul carico/ripetizioni nel rispetto del RIR.
               </div>
+
+              <div class="bg-[#111815] border border-[#2e453d] rounded-lg p-2.5 text-xs text-sky-200" id="preSessionDiffSummaryBox">
+                <strong>Impatto sulla Scheda:</strong> Nessuna riduzione rispetto alla scheda base del blocco.
+              </div>
+
+              <!-- Diario Dolori, Fastidi & Note Tecniche per Esercizio/Distretto -->
+              <div class="bg-[#111815] border border-[#2e453d] rounded-lg p-2.5 space-y-2">
+                <div class="text-[10px] font-extrabold uppercase text-amber-300">🩺 Diario Fastidi Articolari / Note Tecniche</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                  <select id="discomfortAreaInput" class="input text-xs py-1.5">
+                    <option value="Spalla">Spalla</option>
+                    <option value="Ginocchio">Ginocchio</option>
+                    <option value="Lombare / Schiena">Lombare / Schiena</option>
+                    <option value="Gomito / Polso">Gomito / Polso</option>
+                    <option value="Anca / Femorale">Anca / Femorale</option>
+                  </select>
+                  <input type="text" id="discomfortNoteInput" class="input text-xs py-1.5 sm:col-span-2" placeholder="Es. Lieve fastidio cuffia in extrarotazione..." />
+                </div>
+                <div class="flex justify-between items-center gap-2">
+                  <span class="text-[10px] text-emerald-200/65">Visibile nelle sedute successive</span>
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="saveDiscomfortJournalEntry()">+ Salva Nota Fastidio</button>
+                </div>
+                <div id="discomfortJournalList" class="space-y-1 text-[11px]"></div>
+              </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
@@ -1156,6 +1205,10 @@
               <button class="text-left p-3 rounded-xl border border-[#1e2d28] bg-[#0a0f0d] goal-card-btn" data-goal="hyrox" onclick="setCoachGoal('hyrox', true)">
                 <div class="font-extrabold text-sm text-white">HYROX</div>
                 <div class="text-xs text-emerald-100/75 mt-0.5">8×1000m + 8 stazioni ufficiali con cronometro transizioni Roxzone</div>
+              </button>
+              <button class="text-left p-3 rounded-xl border border-[#1e2d28] bg-[#0a0f0d] goal-card-btn" data-goal="hybrid_for_life" onclick="setCoachGoal('hybrid_for_life', true)">
+                <div class="font-extrabold text-sm text-lime-300">⚡ Hybrid Progressivo For Life</div>
+                <div class="text-xs text-emerald-100/75 mt-0.5">Forza, ipertrofia estetica, Zona 2, VO2max e mobilità: si adatta allo storico e rigenera nuove sedute</div>
               </button>
             </div>
           </div>
@@ -1403,6 +1456,28 @@
             </div>
           </div>
           <div id="acwrAdviceText" class="text-[11px] text-emerald-100/90"></div>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-sm font-extrabold">⚖️ Bilanciamento Spinta / Tirata &amp; Catene (7gg)</h3>
+              <p class="text-[11px] text-emerald-200/70">Controllo simmetria push/pull e anterior/posterior per prevenire squilibri</p>
+            </div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300" id="pushPullRatioBadge">Ratio: —</span>
+          </div>
+          <div id="pushPullBalanceDetails" class="text-xs text-emerald-100/90 space-y-1"></div>
+        </div>
+
+        <div class="card card-luxury">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-sm font-extrabold">🏁 Confronto Storico Split HYROX per Stazione</h3>
+              <p class="text-[11px] text-emerald-200/70">Miglior tempo, media e ultimo parziale registrato per stazione</p>
+            </div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-orange-500/15 text-orange-300" id="hyroxHistoryStatsBadge">0 split</span>
+          </div>
+          <div id="hyroxStationHistoryTable" class="space-y-1.5 text-xs"></div>
         </div>
 
         <div class="card">
@@ -2012,6 +2087,11 @@
     let recoveryHoldState = null; // { area, startedAt, expiresAt }
     let bodyWeightLogs = [];      // [{ dateStr, ts, weight }]
     let hyroxSessionSplits = [];  // [{ station, sec, formatted }]
+    let hyroxStationHistory = readLS('epu_ult_hyrox_station_hist', {}) || {};
+    let discomfortJournal = readLS('epu_ult_discomfort_journal', []) || [];
+    let tutTempoPreset = '3-1-1-0';
+    let tutMetronomeInterval = null;
+    let tutBeatElapsed = 0;
     let hyroxSplitInterval = null;
     let hyroxSplitSeconds = 0;
 
@@ -2163,6 +2243,21 @@
         defaultRpe: 8,
         warmup: { id: 'ex_crd_treadmill_walk', min: 6, pace: 'Z1-Z2', level: 'Inc 2%' },
         finisher: { id: 'ex_crd_treadmill_z2', min: 15, pace: 'Ritmo Costante', level: 'Corsa Aerobica' }
+      },
+      hybrid_for_life: {
+        title: 'Hybrid Progressivo For Life',
+        badge: 'Estetica + Forza + Cardio • Evolutivo',
+        rirLabel: 'RIR 1-2',
+        weeklySetsTarget: [12, 16],
+        strategy: 'Protocollo ibrido evolutivo: unisce ipertrofia estetica (spalle, petto alto, dorso, glutei), forza sui multiarticolari, condizionamento Zona 2/VO2max e mobilità. Il Coach analizza le tue ultime sedute, ruota gli esercizi in stallo e genera nuovi blocchi progressivi.',
+        periodization: 'Ciclo continuo 6 settimane: S1 Adattamento -> S2-S4 Costruzione Estetica & Engine -> S5 Intensificazione -> S6 Deload attivo con cambio automatico stimoli.',
+        repMain: '6-10',
+        repAcc: '10-15',
+        restMain: 90,
+        restAcc: 60,
+        defaultRpe: 8.2,
+        warmup: { id: 'ex_crd_row_erg', min: 5, pace: '22 SPM • Z1-Z2', level: 'Damper 4-5' },
+        finisher: { id: 'ex_crd_treadmill_z2', min: 10, pace: 'Zona 2 / 4×4', level: 'Engine Aerobico' }
       },
       hyrox: {
         title: 'HYROX',
@@ -3248,6 +3343,25 @@
             <button class="btn btn-secondary btn-xs shrink-0" onclick="switchTab('history')">Registra Peso</button>
           </div>
         `;
+      } else if (g === 'hybrid_for_life') {
+        const pillars = computeLongevityFourPillars();
+        const doneCount = pillars.filter(p => p.done).length;
+        const bwInfo = getSevenDayBodyWeightSummary();
+        box.innerHTML = `
+          <div class="bg-[#0a0f0d] border border-lime-400/40 rounded-xl p-2.5 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase text-lime-400">⚡ Hybrid Progressivo For Life (Salute + Fisico)</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Pilastri: ${doneCount}/4</span>
+            </div>
+            <div class="text-[11px] text-emerald-100/90">
+              Blocco evolutivo <strong>#${goalProfile.blockNumber || 1}</strong> • Settimana <strong>${goalProfile.week || 1}/6</strong> • ${bwInfo.summary}
+            </div>
+            <div class="flex items-center gap-1.5 pt-1">
+              <button type="button" class="btn btn-primary btn-xs flex-1" onclick="generateNewSixWeekBlock()">🔄 Genera Nuovi Allenamenti Progressivi</button>
+              <button type="button" class="btn btn-secondary btn-xs" onclick="reconstructHistoricalProgram(false)">🧠 Adatta da Storico</button>
+            </div>
+          </div>
+        `;
       } else if (g === 'recomp' || g === 'fat_loss') {
         const bwInfo = getSevenDayBodyWeightSummary();
         box.innerHTML = `
@@ -3456,6 +3570,7 @@
       const plan = evaluateCoachAdaptationPlan();
       const adviceEl = document.getElementById('briefingAdviceText');
       if (adviceEl) adviceEl.innerHTML = `<strong>Diagnosi Coach:</strong> ${plan.explanation}`;
+      updatePreSessionDiffSummary(plan);
     }
 
     function isExerciseAllowedByCoachSafety(ex, adaptPlan) {
@@ -3844,6 +3959,13 @@
           { name: 'Giorno 4 — Forza Upper & Core', focus: 'Spinte, trazione e stabilità', items: [{ id: 'ex_chest_incline_db', sets: 3, reps: '6-8', rest: 120 }, { id: 'ex_back_titan_row', sets: 3, reps: '8', rest: 120 }, { id: 'ex_core_farmer_carry', sets: 3, reps: '30m', rest: 90 }] },
           { name: 'Giorno 5 — Complementari Forza', focus: 'Consolidamento tecnico', items: [{ id: 'ex_leg_hip_thrust_mach', sets: 3, reps: '8', rest: 120 }, { id: 'ex_arm_curl_ez', sets: 3, reps: '8', rest: 90 }, { id: 'ex_core_pallof', sets: 3, reps: '10/lato', rest: 75 }] }
         ],
+        hybrid_for_life: [
+          { name: 'Hybrid A — Upper Estetica & Spinta (Petto/Spalle/Braccia)', focus: 'Petto alto, deltoidi laterali, tricipiti e core', items: [{ id: 'ex_chest_incline_db', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_chest_press_conv', sets: accSets, reps: '8-12', rest: 90 }, { id: 'ex_sh_lateral_mach', sets: accSets, reps: '12-15', rest: 60 }, { id: 'ex_arm_pushdown_cable', sets: 3, reps: '12-15', rest: 60 }, { id: 'ex_core_pallof', sets: 3, reps: '12/lato', rest: 45 }] },
+          { name: 'Hybrid B — Lower Forza & Engine Aerobico', focus: 'Quadricipiti, glutei, femorali + Zona 2', items: [{ id: 'ex_leg_squat_panatta', sets: baseSets, reps: cfg.repMain, rest: 105 }, { id: 'ex_leg_rdl_bb', sets: baseSets, reps: '8-10', rest: 105 }, { id: 'ex_leg_hip_thrust_mach', sets: accSets, reps: '10-12', rest: 75 }, { id: 'ex_leg_calf_standing', sets: 3, reps: '15', rest: 60 }, { id: 'ex_crd_treadmill_z2', sets: 1, reps: '15 min Z2', rest: 0 }] },
+          { name: 'Hybrid C — Pull Estetica & Postura (Schiena/Bicipiti)', focus: 'Ampiezza dorsale, deltoide posteriore e bicipiti', items: [{ id: 'ex_back_lat_panatta', sets: baseSets, reps: cfg.repMain, rest: cfg.restMain }, { id: 'ex_back_titan_row', sets: baseSets, reps: '8-12', rest: 90 }, { id: 'ex_sh_rear_delt', sets: accSets, reps: '15', rest: 60 }, { id: 'ex_arm_curl_ez', sets: 3, reps: '10-12', rest: 60 }, { id: 'ex_mob_thoracic_foam', sets: 2, reps: '8 controllate', rest: 30 }] },
+          { name: 'Hybrid D — Conditioning Atletica & Full Body', focus: 'Sled/ergometri, carry, gambe e VO2max', items: [{ id: 'ex_crd_sled_push', sets: 4, reps: '20m controllato', rest: 75 }, { id: 'ex_leg_bulgarian_db', sets: 3, reps: '10/lato', rest: 75 }, { id: 'ex_core_farmer_carry', sets: 4, reps: '40m', rest: 60 }, { id: 'ex_crd_ski_erg', sets: 4, reps: '400m sostenuto', rest: 75 }] },
+          { name: 'Hybrid E — Richiamo Estetico, Core & Mobilità', focus: 'Spalle, braccia, addome e recupero attivo', items: [{ id: 'ex_sh_lateral_db', sets: 4, reps: '12-15', rest: 60 }, { id: 'ex_chest_cable_fly', sets: 3, reps: '12-15', rest: 60 }, { id: 'ex_core_plank', sets: 3, reps: '45s', rest: 45 }, { id: 'ex_crd_bike_warmup', sets: 1, reps: '15 min Z2', rest: 0 }] }
+        ],
         running: [],
         hyrox: []
       };
@@ -3958,21 +4080,27 @@
 
       const customOnly = routinesCache.filter(r => !r.isGenerated);
 
-      const generated = selectedTemplates.map((tpl, idx) => ({
-        id: `rt_${goalProfile.goal}_b${goalProfile.blockNumber || 1}_${Date.now()}_${idx}`,
-        name: tpl.name,
-        focus: tpl.focus,
-        tag: `${cfg.title} • S${goalProfile.week || 1}/6`,
-        goalKey: goalProfile.goal,
-        isGenerated: true,
-        exercises: tpl.items.map((it, itemIdx) => ({
-          exerciseId: pickCompatibleVariant(it.id, idx + itemIdx),
-          targetSets: it.sets,
-          targetReps: it.reps,
-          restSeconds: it.rest || cfg.restMain,
-          targetRpe: String(calcRpe)
-        })).filter(item => Boolean(item.exerciseId))
-      }));
+      const maxExercisesByDur = goalProfile.duration <= 45 ? 3 : (goalProfile.duration >= 75 ? 6 : 5);
+      const durSetDelta = goalProfile.duration <= 45 ? -1 : (goalProfile.duration >= 75 ? 1 : 0);
+
+      const generated = selectedTemplates.map((tpl, idx) => {
+        const slicedItems = tpl.items.slice(0, maxExercisesByDur);
+        return {
+          id: `rt_${goalProfile.goal}_b${goalProfile.blockNumber || 1}_${Date.now()}_${idx}`,
+          name: tpl.name,
+          focus: `${tpl.focus} • Target ~${goalProfile.duration} min`,
+          tag: `${cfg.title} • ${goalProfile.duration}m • S${goalProfile.week || 1}/6`,
+          goalKey: goalProfile.goal,
+          isGenerated: true,
+          exercises: slicedItems.map((it, itemIdx) => ({
+            exerciseId: pickCompatibleVariant(it.id, idx + itemIdx),
+            targetSets: Math.max(2, (it.sets || 3) + (it.muscle === 'Cardio & Finisher' ? 0 : durSetDelta)),
+            targetReps: it.reps,
+            restSeconds: it.rest || cfg.restMain,
+            targetRpe: String(calcRpe)
+          })).filter(item => Boolean(item.exerciseId))
+        };
+      });
 
       routinesCache = [...generated, ...customOnly];
       await syncAllToStorage();
@@ -4019,7 +4147,11 @@
       const managerEl = document.getElementById('routinesManagerList');
       const subEl = document.getElementById('activeBlockSubtitle');
       if (subEl) {
-        subEl.textContent = `Blocco #${goalProfile.blockNumber || 1} • Sett. ${goalProfile.week || 1}/6 (${goalProfile.availableEquipment.length} categorie attrezzi)`;
+        const auditInfo = computeHistoricalAudit();
+        const freqNote = (auditInfo.sessions28d > 0 && auditInfo.observedWeeklyFreq !== (goalProfile.days || 4))
+          ? ` • Freq. reale rilevata: ~${auditInfo.observedWeeklyFreq}g/sett`
+          : '';
+        subEl.textContent = `Blocco #${goalProfile.blockNumber || 1} • Sett. ${goalProfile.week || 1}/6 • ${goalProfile.duration || 60}m${freqNote}`;
       }
 
       if (routinesCache.length === 0) {
@@ -4368,8 +4500,14 @@
       const delta = hyroxSplitSeconds - targetAvgSec;
       const deltaTag = hyroxSplitSeconds > 0 ? (delta <= 0 ? `(${delta}s vs target)` : `(+${delta}s vs target)`) : '';
 
-      hyroxSessionSplits.push({ station, sec: hyroxSplitSeconds, formatted, deltaTag });
+      const recordedSec = hyroxSplitSeconds;
+      hyroxSessionSplits.push({ station, sec: recordedSec, formatted, deltaTag });
       writeLS(LS_KEYS.HYROX_SPLITS, hyroxSessionSplits);
+      if (!hyroxStationHistory[station]) hyroxStationHistory[station] = [];
+      hyroxStationHistory[station].push(recordedSec);
+      hyroxStationHistory[station] = hyroxStationHistory[station].slice(-25);
+      writeLS('epu_ult_hyrox_station_hist', hyroxStationHistory);
+      renderPushPullAndHyroxAnalytics();
 
       const listEl = document.getElementById('hyroxRecordedSplitsList');
       if (listEl) {
@@ -4643,6 +4781,7 @@
       activeWorkout.exercises[exIdx].sets[setIdx][field] = value;
       persistActiveDraft();
       renderActiveExercises();
+      updateInSetRirCoaching(exIdx, setIdx);
     }
 
     function calculateEpley1RM(weight, reps) {
@@ -4660,6 +4799,7 @@
       setObj.completed = !setObj.completed;
 
       if (setObj.completed) {
+        updateInSetRirCoaching(exIdx, setIdx);
         const w = parseFloat(setObj.weight) || 0;
         const r = parseInt(setObj.reps, 10) || 0;
         const est1RM = calculateEpley1RM(w, r);
@@ -5592,6 +5732,202 @@
       if (advEl) advEl.textContent = info.advice;
     }
 
+    
+    function setTutTempoPreset(preset) {
+      tutTempoPreset = preset || '3-1-1-0';
+      stopTutMetronome();
+      const el = document.getElementById('tutLivePhaseBadge');
+      if (el) el.textContent = `Tempo ${tutTempoPreset}`;
+    }
+
+    function playTutTick(freq = 660, dur = 0.07) {
+      if (!userSettings.soundEnabled) return;
+      try {
+        unlockAudioContext();
+        const ctx = sharedAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur + 0.01);
+      } catch (e) {}
+    }
+
+    function toggleTutMetronome() {
+      const btn = document.getElementById('tutMetronomeToggleBtn');
+      if (tutMetronomeInterval) {
+        stopTutMetronome();
+        return;
+      }
+      const parts = (tutTempoPreset || '3-1-1-0').split('-').map(n => Math.max(0, parseInt(n, 10) || 0));
+      const [ecc, pauseBot, conc, pauseTop] = [parts[0] || 3, parts[1] || 0, parts[2] || 1, parts[3] || 0];
+      const cycleSec = Math.max(1, ecc + pauseBot + conc + pauseTop);
+      tutBeatElapsed = 0;
+      if (btn) btn.textContent = '⏸ TUT';
+      playTutTick(580, 0.08);
+
+      tutMetronomeInterval = setInterval(() => {
+        tutBeatElapsed = (tutBeatElapsed + 1) % cycleSec;
+        const badge = document.getElementById('tutLivePhaseBadge');
+        if (tutBeatElapsed < ecc) {
+          if (badge) badge.textContent = `▼ Eccentrica ${tutBeatElapsed + 1}/${ecc}s`;
+          playTutTick(520, 0.06);
+        } else if (tutBeatElapsed < ecc + pauseBot) {
+          if (badge) badge.textContent = `⏸ Fermo Basso ${tutBeatElapsed - ecc + 1}/${pauseBot}s`;
+          playTutTick(660, 0.06);
+        } else if (tutBeatElapsed < ecc + pauseBot + conc) {
+          if (badge) badge.textContent = `▲ Concentrica ${tutBeatElapsed - ecc - pauseBot + 1}/${conc}s`;
+          playTutTick(880, 0.08);
+        } else {
+          if (badge) badge.textContent = `● Picco ${tutBeatElapsed - ecc - pauseBot - conc + 1}/${pauseTop}s`;
+          playTutTick(760, 0.06);
+        }
+      }, 1000);
+    }
+
+    function stopTutMetronome() {
+      clearInterval(tutMetronomeInterval);
+      tutMetronomeInterval = null;
+      const btn = document.getElementById('tutMetronomeToggleBtn');
+      if (btn) btn.textContent = '▶ TUT';
+      const badge = document.getElementById('tutLivePhaseBadge');
+      if (badge) badge.textContent = `Tempo ${tutTempoPreset}`;
+    }
+
+    function updateInSetRirCoaching(exIdx, setIdx) {
+      const banner = document.getElementById('inSetRirLiveBanner');
+      if (!banner || !activeWorkout || !activeWorkout.exercises[exIdx]) return;
+      const exBlock = activeWorkout.exercises[exIdx];
+      const ex = getExerciseById(exBlock.exerciseId);
+      const s = exBlock.sets[setIdx];
+      if (!s) return;
+
+      const w = parseFloat(s.weight) || 0;
+      const r = parseInt(s.reps, 10) || 0;
+      const rpe = parseFloat(s.rpe) || 8;
+      const nextSet = exBlock.sets[setIdx + 1];
+
+      if (rpe <= 6.5 && w > 0 && nextSet && !nextSet.completed) {
+        const inc = w >= 50 ? 2.5 : 1.25;
+        const recW = Math.round((w + inc) * 2) / 2;
+        banner.innerHTML = `<strong>Coach In-Set:</strong> Serie ${setIdx + 1} su <em>${ex.name}</em> chiusa a RPE ${rpe} (ampio margine). Valuta <strong>${recW} kg</strong> per la serie ${setIdx + 2}.`;
+      } else if (rpe >= 9.5 && w > 0 && nextSet && !nextSet.completed) {
+        const cutW = Math.max(0, Math.round((w * 0.925) * 2) / 2);
+        banner.innerHTML = `<strong>Coach In-Set:</strong> Serie ${setIdx + 1} su <em>${ex.name}</em> a RPE ${rpe} (sforzo elevato). Riduco il suggerimento a <strong>${cutW} kg</strong> per tutelare la tecnica.`;
+      } else if (r > 0) {
+        banner.innerHTML = `<strong>Coach In-Set:</strong> Registrati ${r} reps @ RPE ${rpe} su <em>${ex.name}</em>. Mantieni ritmo ${tutTempoPreset} e qualità esecutiva.`;
+      }
+    }
+
+    function saveDiscomfortJournalEntry() {
+      const area = document.getElementById('discomfortAreaInput')?.value || 'Generale';
+      const note = (document.getElementById('discomfortNoteInput')?.value || '').trim();
+      if (!note) {
+        showToast('Scrivi una breve nota sul fastidio o sulla tecnica');
+        return;
+      }
+      const dateStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' });
+      discomfortJournal.unshift({ id: `disc_${Date.now()}`, dateStr, area, note });
+      discomfortJournal = discomfortJournal.slice(0, 30);
+      writeLS('epu_ult_discomfort_journal', discomfortJournal);
+      const inp = document.getElementById('discomfortNoteInput');
+      if (inp) inp.value = '';
+      renderDiscomfortJournalUI();
+      showToast(`Nota registrata per ${area}`);
+    }
+
+    function deleteDiscomfortJournalEntry(id) {
+      discomfortJournal = discomfortJournal.filter(d => d.id !== id);
+      writeLS('epu_ult_discomfort_journal', discomfortJournal);
+      renderDiscomfortJournalUI();
+    }
+
+    function renderDiscomfortJournalUI() {
+      const el = document.getElementById('discomfortJournalList');
+      if (!el) return;
+      if (!Array.isArray(discomfortJournal) || discomfortJournal.length === 0) {
+        el.innerHTML = `<div class="text-[10px] text-emerald-200/60">Nessun fastidio annotato al momento.</div>`;
+        return;
+      }
+      el.innerHTML = discomfortJournal.slice(0, 5).map(d => `
+        <div class="flex items-center justify-between gap-2 bg-[#0a0f0d] border border-[#1e2d28] rounded-lg px-2 py-1">
+          <span class="truncate"><strong class="text-amber-300">${d.area}</strong> (${d.dateStr}): ${d.note}</span>
+          <button type="button" class="btn btn-ghost btn-xs text-red-300" onclick="deleteDiscomfortJournalEntry('${d.id}')">×</button>
+        </div>
+      `).join('');
+    }
+
+    function updatePreSessionDiffSummary(plan) {
+      const box = document.getElementById('preSessionDiffSummaryBox');
+      if (!box || !plan) return;
+      const pctAdj = Math.round((1 - plan.loadFactor) * 100);
+      const diffs = [];
+      if (pctAdj > 0) diffs.push(`carichi calibrati -${pctAdj}%`);
+      if (plan.setDelta < 0) diffs.push(`${plan.setDelta} serie/esercizio`);
+      if (plan.excludeJoints && plan.excludeJoints.length > 0) diffs.push(`escluse articolazioni: ${plan.excludeJoints.join(', ')}`);
+      if (plan.excludeRegions && plan.excludeRegions.length > 0) diffs.push(`scarico distretti: ${plan.excludeRegions.join(', ')}`);
+
+      box.innerHTML = diffs.length > 0
+        ? `<strong>Impatto sulla Scheda:</strong> ${diffs.join(' • ')}.`
+        : `<strong>Impatto sulla Scheda:</strong> Nessuna riduzione rispetto alla scheda base del blocco.`;
+    }
+
+    function renderPushPullAndHyroxAnalytics() {
+      const ppBadge = document.getElementById('pushPullRatioBadge');
+      const ppBox = document.getElementById('pushPullBalanceDetails');
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      let pushSets = 0;
+      let pullSets = 0;
+
+      workoutsCache.filter(w => !w.isSimulated && w.endTime >= sevenDaysAgo).forEach(w => {
+        (w.exercises || []).forEach(exItem => {
+          const ex = getExerciseById(exItem.exerciseId);
+          const wSets = (exItem.sets || []).filter(s => (s.tag || 'T') !== 'W').length;
+          if (ex.bodyRegion === 'upper_push' || ex.muscle === 'Petto') pushSets += wSets;
+          if (ex.bodyRegion === 'upper_pull' || ex.muscle === 'Schiena') pullSets += wSets;
+        });
+      });
+
+      if (ppBadge && ppBox) {
+        const ratio = pullSets > 0 ? (pushSets / pullSets).toFixed(2) : (pushSets > 0 ? '∞' : '1.00');
+        ppBadge.textContent = `Push/Pull: ${ratio}`;
+        let balanceNote = 'Rapporto equilibrato tra spinta e tirata superiore.';
+        if (pullSets > 0 && pushSets / pullSets > 1.35) balanceNote = 'Spinta superiore prevalente: aumenta la tirata (row/pulley/deltoidi posteriori).';
+        else if (pushSets > 0 && pullSets / pushSets > 1.45) balanceNote = 'Tirata superiore prevalente: mantieni il controllo scapolare e bilancia le spinte.';
+        ppBox.innerHTML = `<div>Spinta superiore: <strong>${pushSets} serie</strong> • Tirata superiore: <strong>${pullSets} serie</strong></div><div class="text-[11px] text-emerald-200/80">${balanceNote}</div>`;
+      }
+
+      const hBadge = document.getElementById('hyroxHistoryStatsBadge');
+      const hTable = document.getElementById('hyroxStationHistoryTable');
+      const entries = Object.entries(hyroxStationHistory || {});
+      const totalSplits = entries.reduce((acc, [, arr]) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+      if (hBadge) hBadge.textContent = `${totalSplits} split`;
+      if (hTable) {
+        if (entries.length === 0) {
+          hTable.innerHTML = `<div class="text-[11px] text-emerald-200/70">Registra split nella tab Allenati (fase HYROX) per confrontare best, media e ultimo parziale per stazione.</div>`;
+        } else {
+          hTable.innerHTML = entries.map(([station, secs]) => {
+            const arr = Array.isArray(secs) ? secs : [];
+            const bestSec = Math.min(...arr);
+            const avgSec = Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+            const lastSec = arr[arr.length - 1];
+            const fmt = (v) => `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
+            return `
+              <div class="flex items-center justify-between bg-[#0a0f0d] border border-[#1e2d28] rounded-lg px-2.5 py-1.5">
+                <span class="font-bold text-orange-200">${station}</span>
+                <span class="font-mono text-[11px] text-emerald-200">Best <strong>${fmt(bestSec)}</strong> • Avg ${fmt(avgSec)} • Last ${fmt(lastSec)}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
     function renderAllViews() {
       renderRoutinesViews();
       renderExerciseLibrary();
@@ -5602,6 +5938,8 @@
       renderWeeklyMuscleVolumeBars();
       renderHistoryView();
       renderPRWall();
+      renderDiscomfortJournalUI();
+      renderPushPullAndHyroxAnalytics();
       updateMappedPhotosCounter();
       updateSimulatedCounterBadge();
     }
@@ -6831,17 +7169,29 @@
       ctx.restore();
     }
 
+    let lastCatalogScrollTs = 0;
+    window.addEventListener('scroll', () => { lastCatalogScrollTs = performance.now(); }, { passive: true });
+
     function startPreviewThumbnailsLoop() {
       stopPreviewThumbnailsLoop();
       const loop = (ts) => {
-        const phase = ((ts / 1000) % 3.6) / 3.6;
-        const progress = phase < 0.5 ? phase * 2 : 2 - phase * 2;
-        document.querySelectorAll('.mini-exercise-canvas').forEach(cv => {
-          const r = cv.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > window.innerHeight || r.width < 2) return;
-          const ex = getExerciseById(cv.dataset.exid);
-          if (ex) drawPhotorealisticBiomechScene(cv, enrichExerciseForBiomech(ex), progress, phase < 0.5, 'side', true);
-        });
+        // Risparmio CPU/batteria su iPhone: mette in pausa le miniature durante lo scroll rapido
+        if (ts - lastCatalogScrollTs > 140) {
+          const phase = ((ts / 1000) % 3.6) / 3.6;
+          const progress = phase < 0.5 ? phase * 2 : 2 - phase * 2;
+          let drawn = 0;
+          const nodes = document.querySelectorAll('.mini-exercise-canvas');
+          for (let i = 0; i < nodes.length && drawn < 6; i++) {
+            const cv = nodes[i];
+            const r = cv.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > window.innerHeight || r.width < 2) continue;
+            const ex = getExerciseById(cv.dataset.exid);
+            if (ex) {
+              drawPhotorealisticBiomechScene(cv, enrichExerciseForBiomech(ex), progress, phase < 0.5, 'side', true);
+              drawn++;
+            }
+          }
+        }
         previewAnimFrameId = requestAnimationFrame(loop);
       };
       previewAnimFrameId = requestAnimationFrame(loop);
